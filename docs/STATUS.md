@@ -1,29 +1,36 @@
-# Implementation status
+﻿# Current implementation status
 
-## Working starter code
+HawkerFlow uses 14 MariaDB application tables and MongoDB review/profile documents.
+The active roles are Admin, Staff and Customer. The current permission matrix is
+ROLE_PERMISSIONS.md; historical implementation notes are in evidence/HISTORY.md.
 
-- SQL model with 12 tables, one-to-many and many-to-many relations, DECIMAL money, foreign keys, checks, unique keys and indexes.
-- Manager menu create/read/update/delete. Deleting an item used by historical sales is blocked; it can instead be marked inactive.
-- Customer create/read/update, order history, points ledger, ingredient stock and audited receipts.
-- Atomic checkout with recipe-based deduction, locked stock/customer records, a unique request key, payload comparison on retry and snapshotted prices.
-- MongoDB review create/read/update/delete, manager replies, customer preferences, validators and indexes.
-- Negative-tag aggregation and monthly ratings; SQL reporting views, join aggregates, CTE/window ranking and a nested aggregate query.
-- Synthetic seed: five fictional branches, 50 customers, 20 menu items, 15 ingredients, 200 orders; 40 synthetic purchase reviews and 50 preference documents when MongoDB is configured.
-- Browser login, data tables, multi-item checkout with named selectors, quantities, points previews, receipt display and safe retries, plus restock and review submission.
-- Runnable matched benchmark and opt-in real DBMS tests. These are experiment tools, not measured findings.
+Implemented: customer signup/birthday, protected account management, menu editing,
+Admin-only recipe editing, multi-item checkout, saved receipts, audited stock and
+points corrections, delivery retry protection, stock movements, reorder warnings,
+historical-average forecasts, purchase-linked review CRUD, anonymous shared feedback,
+Staff replies, preferences, SQL views/CTEs/window rankings/nested spending queries,
+MongoDB aggregation, text sentiment, pagination/filters and interactive report charts.
 
-## Intentionally unfinished
+The recent forecasting fixture uses normal deliveries, checkout, points and stock
+movement services. It labels its own dish/ingredients/reviews and preserves original
+balances. It is explicitly created through the CLI and never runs on app startup.
 
-1. Recipe create/update/delete and branch/ingredient administration screens. Recipes are currently seeded and readable; a new menu item cannot be sold until its recipe is configured. Add recipe editing with validation and consistent locking before changing recipes during live checkout.
-2. Multi-item checkout is now implemented. Menu/customer editing and review/reply/profile controls also exist in the current UI; verify role-specific behaviour against the current code rather than the original starter checklist.
-3. Real DBMS concurrency, validation, outage and performance evidence on your machines.
-4. The actual UCI Yelp sentence dataset. Only the supplied readme is bundled. The import command fails clearly if the real data is absent or its row count is wrong.
-5. Migration tooling: `create_all()` constructs missing tables but does not migrate existing columns. Add Alembic or versioned migrations before evolving the schema with retained data.
-6. Account management, password resets, per-cashier branch assignment, pagination beyond the first 100 API rows, production deployment hardening, and conflict-aware review editing.
-7. Optional extra-credit analytics, if chosen after the core features work: rolling ingredient usage forecast and explainable reorder suggestions. Expiry-batch allocation, refunds and payment gateways remain outside the initial proposal scope.
+## Limits to explain honestly
 
-## Evidence boundary
+- Completed orders cannot be edited, deleted, refunded or voided through the app.
+- There is no payment gateway. Checkout records cash sales.
+- Forecasts assume demand resembles the selected historical period. Supplier lead
+  times, spoilage, future deliveries and seasonality are excluded.
+- VADER is a rule-based English estimate. Its compound score is not confidence.
+- SQL and MongoDB do not share a distributed transaction. Review creation verifies
+  the SQL purchase first; MongoDB failure does not reverse a completed SQL sale.
+- Pagination uses offsets. New records can shift later pages while someone browses.
+- Expiry batches, supplier purchase orders, stock transfers and production hosting
+  remain outside this implementation.
+- A native-browser visual audit and a teammate's fresh-machine rehearsal require
+  access to those environments; DOM checks are not screenshot proof.
+- The optional external UCI dataset is not bundled. Its importer requires the real
+  attributed 1,000-row source. External sentences never impersonate purchases.
 
-The local automated suite exercises domain/API behavior using SQLite and checks pipeline construction. It does not verify MariaDB/InnoDB locking, MariaDB CHECK enforcement or MongoDB server validators. Real-server tests are explicitly marked `integration` and opt-in. This environment has no Docker engine, so no real MariaDB/MongoDB benchmark, throughput result or concurrency success is claimed by this package. Generate and retain those results using docs/TESTING.md.
-
-All records seeded by this package are synthetic except the historical NEA address snapshot. The UCI collection, when imported, is external sentiment data and is never linked to fictional orders or branches.
+Use evidence/CURRENT_VERIFICATION.md for actual test/evaluation results. Do not
+quote historical pass counts or an unrun integration suite as current evidence.

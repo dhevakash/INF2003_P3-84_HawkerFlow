@@ -115,16 +115,21 @@ export function mockedApp(role = 'admin') {
     const request = {path, method, body, headers: options.headers};
     mock.requests.push(request);
     let result;
-    const override = mock.overrides.get(method + ' ' + path);
+    const basePath = path.split('?')[0];
+    const override = mock.overrides.get(method + ' ' + path) || mock.overrides.get(method + ' ' + basePath);
     if (override) result = await override(request);
     else if (path === 'auth/login') result = {access_token: 'test-token', role: mock.role, customer_id: mock.role === 'customer' ? 1 : null};
     else if (path === 'auth/me') result = mock.expired ? {status: 401, data: {detail: 'Expired'}} :
       {id: mock.role === 'customer' ? 2 : 4, role: mock.role, customer_id: mock.role === 'customer' ? 1 : null};
     else if (path === 'auth/signup') result = {id: 88, email: body.email, role: 'customer', customer_id: 88};
     else if (path === 'orders' && method === 'POST') result = {order_id: 99};
-    else result = method === 'GET' ? (defaults[path] ?? []) : {ok: true};
+    else result = method === 'GET' ? (defaults[path] ?? defaults[basePath] ?? []) : {ok: true};
+    if (method === 'GET' && path.includes('paged=true') && Array.isArray(result)) {
+      const params = new URLSearchParams(path.split('?')[1]);
+      result = {items: result, total: result.length, offset:Number(params.get('offset')), limit:Number(params.get('limit'))};
+    }
     const status = result?.status || 200;
     return {ok: status >= 200 && status < 300, status, json: async () => result?.data ?? result};
   });
-  return {...app, mock, requests: (path, method = 'POST') => mock.requests.filter(request => request.path === path && request.method === method)};
+  return {...app, mock, requests: (path, method = 'POST') => mock.requests.filter(request => (request.path === path || request.path.split('?')[0] === path) && request.method === method)};
 }

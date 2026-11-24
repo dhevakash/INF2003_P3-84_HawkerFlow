@@ -1,28 +1,43 @@
-# Working demo walkthrough
+﻿# Connected demonstration walkthrough
 
-## SQL sale and inventory
+Use fictional, clearly labelled records. Rehearse within the brief's presentation
+time limit, and give every team member a clear contribution to explain.
 
-1. Run schema initialization and seed, then check `/api/health`.
-2. Sign in as Staff or Admin. Open Customers and note Alicia Tan's points. Open Stock and note the ingredient amounts for Adam Road Kitchen.
-3. Open Orders. Choose Adam Road Kitchen and Alicia Tan, add Hainanese Chicken Rice and Chicken Noodles to the bill, change a quantity, and optionally redeem available points. Check the estimated total, then Complete cash sale. One receipt opens with both dishes. Stock should decrease by the combined recipe requirements, and points should change by redeemed points plus the whole-dollar net total earned.
-4. In `/docs`, authenticate using the bearer token returned by `/api/auth/login`. Submit the same checkout request key/payload twice. Expect one order and no second stock/points change.
-5. Submit a cart that requires more stock than available. Expect rejection and unchanged order, stock and points counts. Use dedicated test data for this scenario.
-6. Record a receipt. Stock rises and its movement references the receipt. Inspect `/api/stock/movements`.
-7. Use `/api/menu` POST, PUT and DELETE on a temporary unused menu item to demonstrate SQL CRUD. Historical items cannot be physically deleted.
-8. Open Sales insights: explain SQL views, joins, aggregates, revenue ranking and the above-average-customer nested query using the source code.
+1. Introduce the problem: sales consume shared ingredients, points must stay
+   consistent, and customer feedback should be useful to branch staff.
+2. Explain the database split: MariaDB owns the connected operational records;
+   MongoDB owns reviews, nested replies, preferences and predicted sentiment.
+3. Customer signs up and signs in. Show the four-second confirmation, their own
+   points and order history. Show that management reports are unavailable to them.
+4. Admin creates a Staff account or explains its protected creation. Demonstrate
+   that Staff cannot manage accounts, correct points or edit recipes.
+5. Staff adds/edits a dish; Admin configures its recipe. Explain the menu/ingredient
+   many-to-many relationship and why a sale needs a configured recipe.
+6. Staff selects named branch/customer choices and adds two different dishes to
+   one bill. Adjust a quantity, redeem available points and complete the cash sale.
+   Reopen the saved receipt: paid prices are snapshots, not today's menu prices.
+7. Show corresponding stock deductions and points entries. Use an ingredient
+   delivery to explain the difference between a balance and movement history.
+8. Open Stock forecast and select a `(sample)` ingredient. The 28-day fixture
+   gives about 2-6 days of stock across branches. Explain average daily use,
+   days remaining, reorder threshold and coverage target. Receiving a real sample
+   delivery increases stock; refresh the forecast to see its effect. Avoid calling
+   this a trained demand model.
+9. In Sales insights, explain the view, CTE/window rank and above-average-spend
+   query. Apply branch/date filters, change bar sorting and activate a bar to
+   inspect the corresponding orders. Show older orders through Next/Previous.
+10. Customer writes or edits a review for an owned purchase. Everyone can read
+    anonymous shared feedback. Staff adds a separate business reply.
+11. Feedback insights: toggle rating lines, focus/tap points, filter the period,
+    inspect positive/neutral/negative shares and open a selected sentiment's reviews.
+    Explain MongoDB match/group/unwind/facet operations. The star rating is not the
+    input to the text classifier; pending analysis is separate from neutral.
+12. Show actual verification evidence: final-portion concurrency, retries,
+    rollback, permissions, MongoDB validation and matched-query timings. Explain
+    the sentiment spot-check mistakes and benchmark limits candidly.
+13. Finish with current limitations and one justified improvement, rather than
+    claiming every possible business function is complete.
 
-## NoSQL review and preferences
-
-1. Note the new order ID, sign out and sign in as `customer1@hawkerflow.local`.
-2. Submit a review for that new order. A review for another customer's order must fail. A duplicate review for the same order must fail.
-3. In `/docs`, edit and delete a review using the same customer's token. Re-create it for the reply demo.
-4. Save and retrieve preferences with `/api/profiles/me`.
-5. Sign in as manager. Use `/api/reviews/{order_id}/replies`, then show that the reply is embedded in the review document.
-6. Open Feedback insights. Explain negative-tag counts and monthly branch ratings. Do not treat the separate UCI examples as purchase feedback.
-7. Run real integration tests to demonstrate server-side document rejection and unique indexes, not only API input checks.
-
-## Evaluation
-
-Run `python scripts/benchmark.py --rows 10000 --repetitions 20` with real MariaDB/MongoDB configuration. Open the resulting JSON from `evidence/`. Explain equal inputs, verified equal results, indexes, warmups, alternating timing order and scope. Record CPU/RAM/container limits and repeat at more than one data size. Do not generalize one workload into a universal SQL/NoSQL winner.
-
-For the eventual presentation follow the brief's order: background/data, relational design and demo, NoSQL design and demo, then optional evaluation. All five members must appear. Slides, video and final report are separate future deliverables.
+Use background -> SQL -> NoSQL -> optional evaluation as required by the brief.
+Native-browser screenshots and a teammate fresh-machine rehearsal are separate
+from automated DOM tests. Do not present the small synthetic dataset as real usage.

@@ -40,9 +40,10 @@ implicit Admin or use a default Admin password.
 
 Complete the role migration and deploy the upgraded app together before running
 `init-admin` against the intended upgraded database. The current migration script
-is intentionally a **test rehearsal** and refuses live database names; see
-[ROLE_MIGRATION.md](ROLE_MIGRATION.md). Do not bypass that guard or recreate the
-database. Initial Admin setup refuses legacy/unknown stored roles.
+is described in the [coordinated rollout guide](ACCOUNT_ACTIVATION_AND_ROLLOUT.md).
+The older standalone migration 001 is a test rehearsal; use the coordinated
+upgrade entry point for an existing installation. Initial Admin setup refuses
+legacy/unknown stored roles and does not recreate accounts or the database.
 
 Existing `manager` and `cashier` accounts become Staff in place. Their IDs,
 passwords, emails, customer links and historical order references remain intact.
@@ -108,7 +109,7 @@ database is removed by its fixture. The expanded
 sign-in against the restored MariaDB data with rollback, alongside real MongoDB
 review/profile permission checks.
 
-See [the Step 6 verification evidence](../evidence/account-setup-step6.md) for
+See [the Step 6 verification evidence](../evidence/HISTORY.md) for
 the actual results and preservation checks. No persistent initial Admin has been
 created in the live database during these tests.
 

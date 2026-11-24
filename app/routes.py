@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from sqlalchemy import delete, func, select, text
@@ -10,7 +10,9 @@ from app.database import engine, get_session
 from app.models import (Branch, BranchStock, Customer, Ingredient, LoyaltyAdjustment, LoyaltyTransaction,
                         MenuItem, Order, OrderLine, RecipeComponent, StockAdjustment, StockMovement,
                         StockReceipt, User)
-from app.nosql import complaint_pipeline, mongo_db, monthly_pipeline
+from app.nosql import complaint_pipeline, mongo_db, monthly_pipeline, feedback_pipeline
+from app.reporting import date_bounds, sql_filters, mongo_filters, page_result, record_filters
+from app.services.sentiment import analyse_text
 from app.roles import Role
 from app.schemas import (AccountCreateInput, AccountDetailsInput, AccountListResult, AccountPasswordInput,
                          AccountResult, AccountRoleInput, AccountStatusInput, CheckoutInput, CustomerInput, Login,
@@ -56,6 +58,8 @@ def public_review(doc):
     Replies keep only their text and timestamps.
     """
     return {'rating': doc.get('rating'), 'text': doc.get('text'),
+            **({'sentiment': {k: doc['sentiment_analysis'][k] for k in ['label','score','method']}}
+                if doc.get('sentiment_analysis') else {}),
             'tags': doc.get('tags', []), 'category_ratings': doc.get('category_ratings', {}),
             'branch_id': doc.get('branch_id'), 'created_at': doc.get('created_at'),
             'replies': [{'text': reply.get('text'), 'created_at': reply.get('created_at'),
@@ -352,19 +356,23 @@ def replenish(payload: RestockInput, user=Operations, session: Session = Depends
 
 
 @router.get('/stock/movements')
-def movements(user=Operations, session: Session = Depends(get_session)):
+def movements(user=Operations, session: Session = Depends(get_session), filters=Depends(record_filters)):
+    f = filters
     query = (select(StockMovement, StockAdjustment, StockReceipt)
         .outerjoin(StockAdjustment, StockMovement.adjustment_id == StockAdjustment.id)
         .outerjoin(StockReceipt, StockMovement.receipt_id == StockReceipt.id)
-        .order_by(StockMovement.id.desc()).limit(100))
-    return [{**fields(m, 'id', 'branch_id', 'ingredient_id', 'delta', 'order_id', 'receipt_id', 'adjustment_id', 'created_at'),
+        .order_by(StockMovement.id.desc()))
+    query = sql_filters(query, StockMovement, f['branch_id'], f['start'], f['end'])
+    total = session.scalar(select(func.count()).select_from(query.subquery()))
+    items = [{**fields(m, 'id', 'branch_id', 'ingredient_id', 'delta', 'order_id', 'receipt_id', 'adjustment_id', 'created_at'),
              'kind': 'adjustment' if a else 'receipt' if receipt else 'sale',
              'actor_user_id': a.actor_user_id if a else receipt.actor_user_id if receipt else None,
              'reason': a.reason if a else receipt.note if receipt else None,
               'reference': receipt.reference if receipt else None,
              'previous_quantity': a.previous_quantity if a else None,
              'quantity': a.quantity if a else None}
-            for m, a, receipt in session.execute(query)]
+            for m, a, receipt in session.execute(query.offset(f['offset']).limit(f['limit']))]
+    return page_result(items, total, f['offset'], f['limit'], f['paged'])
 
 
 @router.put('/stock/{branch_id}/{ingredient_id}')
@@ -379,12 +387,16 @@ def create_order(payload: CheckoutInput, user=Operations, session: Session = Dep
 
 
 @router.get('/orders')
-def orders(user=Depends(current_user), session: Session = Depends(get_session)):
+def orders(user=Depends(current_user), session: Session = Depends(get_session), filters=Depends(record_filters)):
+    f = filters
     query = select(Order)
     if user.role == 'customer':
         query = query.where(Order.customer_id == user.customer_id)
-    return [{**order_result(o), 'created_at': o.created_at.isoformat() + 'Z'}
-            for o in session.scalars(query.order_by(Order.id.desc()).limit(100))]
+    query = sql_filters(query, Order, f['branch_id'], f['start'], f['end'])
+    total = session.scalar(select(func.count()).select_from(query.subquery()))
+    items = [{**order_result(o), 'created_at': o.created_at.isoformat() + 'Z'}
+            for o in session.scalars(query.order_by(Order.id.desc()).offset(f['offset']).limit(f['limit']))]
+    return page_result(items, total, f['offset'], f['limit'], f['paged'])
 
 
 @router.get('/orders/{order_id}')
@@ -399,16 +411,27 @@ def order_receipt(order_id: int = Path(gt=0), user=Depends(current_user),
 
 
 @router.get('/loyalty')
-def loyalty(user=Depends(current_user), session: Session = Depends(get_session)):
+def loyalty(user=Depends(current_user), session: Session = Depends(get_session), filters=Depends(record_filters)):
+    f = filters
     query = select(LoyaltyTransaction)
     corrections = select(LoyaltyAdjustment)
     if user.role == 'customer':
         query = query.where(LoyaltyTransaction.customer_id == user.customer_id)
         corrections = corrections.where(LoyaltyAdjustment.customer_id == user.customer_id)
+    if f['branch_id'] is not None:
+        query = query.join(Order, Order.id == LoyaltyTransaction.order_id).where(Order.branch_id == f['branch_id'])
+        corrections = corrections.where(text('1=0'))
+    for model, name in [(LoyaltyTransaction, 'entries'), (LoyaltyAdjustment, 'corrections')]:
+        selected = query if name == 'entries' else corrections
+        if f['start']: selected = selected.where(model.created_at >= f['start'])
+        if f['end']: selected = selected.where(model.created_at < f['end'])
+        if name == 'entries': query = selected
+        else: corrections = selected
+    total = sum(session.scalar(select(func.count()).select_from(q.subquery())) for q in [query, corrections])
     entries = [{**fields(t, 'id', 'customer_id', 'order_id', 'kind', 'delta'),
                 'created_at': t.created_at.isoformat(timespec='microseconds') + 'Z', 'adjustment_id': None}
-        for t in session.scalars(query.order_by(LoyaltyTransaction.created_at.desc(), LoyaltyTransaction.id.desc()).limit(100))]
-    for adjustment in session.scalars(corrections.order_by(LoyaltyAdjustment.created_at.desc(), LoyaltyAdjustment.id.desc()).limit(100)):
+        for t in session.scalars(query.order_by(LoyaltyTransaction.created_at.desc(), LoyaltyTransaction.id.desc()).limit(f['offset']+f['limit']))]
+    for adjustment in session.scalars(corrections.order_by(LoyaltyAdjustment.created_at.desc(), LoyaltyAdjustment.id.desc()).limit(f['offset']+f['limit'])):
         entry = {'id': None, 'adjustment_id': adjustment.id, 'customer_id': adjustment.customer_id,
                  'order_id': None, 'kind': 'adjustment', 'delta': adjustment.delta,
                  'created_at': adjustment.created_at.isoformat(timespec='microseconds') + 'Z'}
@@ -417,7 +440,7 @@ def loyalty(user=Depends(current_user), session: Session = Depends(get_session))
         entries.append(entry)
     entries.sort(key=lambda entry: (entry['created_at'], entry['adjustment_id'] is not None,
                                    entry['adjustment_id'] or entry['id']), reverse=True)
-    return entries[:100]
+    return page_result(entries[f['offset']:f['offset']+f['limit']], total, f['offset'], f['limit'], f['paged'])
 
 
 @router.put('/loyalty/customers/{customer_id}/points')
@@ -433,24 +456,37 @@ def remove_customer_points(payload: PointsRemovalInput, customer_id: int = Path(
 
 
 @router.get('/analytics/sql')
-def sql_analytics(user=Operations, session: Session = Depends(get_session)):
-    return {'branches': analytics.rows(session, analytics.RANKED_SALES),
-            'items': analytics.rows(session, 'SELECT * FROM v_item_sales ORDER BY gross_sales DESC'),
-            'above_average_customers': analytics.rows(session, analytics.ABOVE_AVERAGE_CUSTOMERS)}
+def sql_analytics(branch_id: int | None = Query(default=None, gt=0), start_date: date | None = None,
+                  end_date: date | None = None, user=Operations, session: Session = Depends(get_session)):
+    start, end = date_bounds(start_date, end_date)
+    return analytics.sales_report(session, branch_id, start, end)
 
 
 @router.get('/reviews')
-def reviews(user=Depends(current_user)):
-    query = {'customer_id': user.customer_id} if user.role == 'customer' else {}
-    return [document(d) for d in mongo_db().reviews.find(query).sort('created_at', -1).limit(100)]
+def reviews(user=Depends(current_user), filters=Depends(record_filters)):
+    return review_records(user, filters, False)
 
 
 @router.get('/reviews/shared')
-def shared_reviews(branch_id: int | None = Query(default=None, gt=0), user=Depends(current_user)):
+def shared_reviews(user=Depends(current_user), filters=Depends(record_filters)):
     # Shared feedback visible to every role, anonymised via public_review() so no
     # customer can see another customer's identity or private purchase reference.
-    query = {} if branch_id is None else {'branch_id': branch_id}
-    return [public_review(d) for d in mongo_db().reviews.find(query).sort('created_at', -1).limit(100)]
+    return review_records(user, filters, True)
+
+
+def review_records(user, f, shared):
+    start, end = (v.replace(tzinfo=timezone.utc) if v else None for v in [f['start'], f['end']])
+    query = mongo_filters(f['branch_id'], start, end)
+    if f['sentiment']:
+        query['sentiment_analysis.label'] = ({'$nin': ['positive', 'neutral', 'negative']}
+                                            if f['sentiment'] == 'unanalysed' else f['sentiment'])
+    if not shared and user.role == 'customer': query['customer_id'] = user.customer_id
+    collection = mongo_db().reviews
+    cursor = collection.find(query).sort([('created_at', -1), ('_id', -1)])
+    if f['offset']: cursor = cursor.skip(f['offset'])
+    items = [(public_review(d) if shared else document(d)) for d in cursor.limit(f['limit'])]
+    total = collection.count_documents(query) if f['paged'] else len(items)
+    return page_result(items, total, f['offset'], f['limit'], f['paged'])
 
 
 @router.post('/reviews', status_code=201)
@@ -459,6 +495,7 @@ def add_review(payload: ReviewInput, user=CustomerOrAdmin, session: Session = De
     doc = {**payload.model_dump(), 'customer_id': order.customer_id,
            'branch_id': order.branch_id, 'created_at': datetime.now(timezone.utc),
            'source': 'application_purchase', 'replies': [], 'created_by_user_id': user.id}
+    doc['sentiment_analysis'] = analyse_text(payload.text)
     result = mongo_db().reviews.insert_one(doc)
     return {'id': str(result.inserted_id), 'order_id': order.id}
 
@@ -469,6 +506,7 @@ def edit_review(order_id: int, payload: ReviewInput, user=CustomerOrAdmin, sessi
     if order_id != payload.order_id:
         raise HTTPException(422, 'Body order_id must match the path.')
     changes = payload.model_dump(exclude={'order_id'})
+    changes['sentiment_analysis'] = analyse_text(payload.text)
     changes['updated_at'] = datetime.now(timezone.utc)
     changes['updated_by_user_id'] = user.id
     result = mongo_db().reviews.update_one({'order_id': order_id, 'customer_id': order.customer_id}, {'$set': changes})
@@ -587,10 +625,11 @@ def delete_customer_profile(customer_id: int, user=AdminOnly, session: Session =
 
 
 @router.get('/analytics/mongo')
-def mongo_analytics(branch_id: int | None = Query(default=None, gt=0), user=Operations):
+def mongo_analytics(branch_id: int | None = Query(default=None, gt=0), start_date: date | None = None,
+                    end_date: date | None = None, user=Operations):
     db = mongo_db()
-    # Optional branch_id narrows the complaint breakdown to one branch; monthly ratings
-    # stay cross-branch so the overview is preserved.
-    return {'branch_id': branch_id,
-            'negative_tags': list(db.reviews.aggregate(complaint_pipeline(branch_id))),
-            'monthly_ratings': list(db.reviews.aggregate(monthly_pipeline()))}
+    start, end = date_bounds(start_date, end_date, aware=True)
+    result = next(iter(db.reviews.aggregate(feedback_pipeline(mongo_filters(branch_id, start, end)))), {})
+    result['branch_id'] = branch_id
+    result['total_reviews'] = next(iter(result.pop('total', [])), {}).get('count', 0)
+    return result

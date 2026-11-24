@@ -7,7 +7,7 @@ from app.models import BranchStock, StockAdjustment, StockMovement, StockReceipt
 from app.services.checkout import BusinessError
 
 
-def restock(session, payload, actor_id):
+def restock(session, payload, actor_id, *, created_at=None):
     content = payload.model_dump(mode='json', exclude={'request_key'})
     content.update(quantity=format(payload.quantity, '.3f'), actor_user_id=actor_id)
     digest = hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
@@ -32,11 +32,13 @@ def restock(session, payload, actor_id):
                 raise BusinessError('The resulting stock quantity exceeds the supported limit.', 422)
             receipt = StockReceipt(**payload.model_dump(), request_hash=digest,
                                    balance_after=balance, actor_user_id=actor_id)
+            if created_at is not None:
+                receipt.created_at = created_at
             session.add(receipt)
             session.flush()
             stock.quantity = balance
             session.add(StockMovement(branch_id=payload.branch_id,
-                ingredient_id=payload.ingredient_id, delta=payload.quantity, receipt_id=receipt.id))
+                ingredient_id=payload.ingredient_id, delta=payload.quantity, receipt_id=receipt.id, created_at=receipt.created_at))
             return {'receipt_id': receipt.id, 'quantity': format(balance, '.3f')}
     except IntegrityError:
         session.rollback()

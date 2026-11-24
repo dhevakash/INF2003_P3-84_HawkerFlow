@@ -15,11 +15,11 @@
       type="font/woff2"
       crossorigin=""
     />
-    <link rel="stylesheet" href="/static/style.css?v=20261124-navigation" />
-    <script src="/static/app.js?v=20261124-navigation" defer=""></script>
+    <link rel="stylesheet" href="/static/style.css?v=20261125-insights" />
+    <script src="/static/app.js?v=20261125-insights" defer=""></script>
     <script
       type="module"
-      src="/static/experience.js?v=20261124-navigation"
+      src="/static/experience.js?v=20261125-insights"
     ></script>
   </head>
   <body>
@@ -617,7 +617,7 @@
             data-roles="admin staff"
             hidden=""
           >
-            <h3>Receive ingredients</h3>
+            <h3>Record ingredient delivery</h3>
             <form id="restock" class="form-grid">
               <label
                 >Branch<select name="branch_id" required="">
@@ -648,7 +648,7 @@
                   placeholder="e.g. supplier delivery note"
               /></label>
               <label>Note<input name="note" maxlength="255" /></label
-              ><button type="submit">Record receipt</button>
+              ><button type="submit">Save delivery</button>
             </form>
             <p id="restock-quantity-help" class="muted">
               Use numbers only, with up to three decimal places. If the
@@ -745,7 +745,7 @@
             <p id="stock-quantity-help" class="muted">
               Use numbers only, with up to three decimal places. Zero is
               allowed. Each correction records who changed the quantity and why.
-              To add a delivery, use Receive ingredients.
+              To add a delivery, use Record ingredient delivery.
             </p>
           </section>
           <section
