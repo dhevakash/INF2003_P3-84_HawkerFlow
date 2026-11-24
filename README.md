@@ -141,4 +141,31 @@ keep the page open and use **Retry sale safely** to confirm the same sale withou
 duplicating it. Refreshing the browser or signing out clears the in-memory draft.
 After a successful sale, the cart clears and that receipt remains available in Orders.
 
+Charts are available to Staff/Admin in **Sales insights** (branch revenue ranking)
+and **Feedback insights** (monthly average rating by branch). Revenue is after
+points discounts; monthly review dates follow the existing UTC aggregation.
+Hover over a ratings marker for its average and review count, or expand **View
+exact monthly ratings and review counts** below the chart. Missing review months
+remain gaps. The charts use local HTML/SVG without another chart library or CDN.
+
+The header's **Navigation** button slides the workspace sidebar open or closed.
+On screens up to 900px wide, it opens as an overlay; choose a page, press Escape,
+tap outside, or use the close button to dismiss it. Navigation scrolls vertically.
+Wide tables have their own horizontal scroll area, keeping page headings and
+explanations stationary. Focus a table area to scroll it with the keyboard.
+
+To give every branch at least three sample reviews per month in the existing
+seed-purchase period (July-September 2026), run:
+
+```powershell
+docker compose exec app python -m app.cli fill-review-months
+```
+
+Fresh MongoDB seeding includes this coverage automatically. This command adds
+visibly labelled `[Sample review]` entries linked to unused seed purchases in the
+matching branch and month. It preserves existing reviews and all SQL records,
+and repeating it adds nothing once coverage is complete. It reports any missing
+purchase coverage instead of inventing links or creating sales. It does not
+create reviews for months outside the seed-purchase period or classify sentiment.
+
 Follow [docs/DEMO_WALKTHROUGH.md](docs/DEMO_WALKTHROUGH.md), then take the P0 tasks in [docs/BACKLOG.md](docs/BACKLOG.md). Capture real MariaDB and MongoDB evidence before claiming those features are verified. The package includes setup and code documentation, not your final report, slides or video.

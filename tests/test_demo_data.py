@@ -148,3 +148,45 @@ def test_fresh_seed_has_readable_data_and_does_not_duplicate_sales(tmp_path, mon
             assert len(snapshot(s, User)) == 52
     finally:
         engine.dispose()
+
+
+def test_monthly_review_fill_uses_real_unused_seed_orders_and_is_repeatable():
+    from copy import deepcopy
+    from datetime import datetime, timezone
+    from collections import Counter
+    from app.demo_data import monthly_review_plan
+    orders = []
+    for branch in [1, 2]:
+        for month in [7, 8, 9]:
+            for day in [5, 10, 15, 20]:
+                id = len(orders) + 1
+                orders.append(SimpleNamespace(id=id, branch_id=branch, customer_id=100+id,
+                    request_key=f'seed-order-{id:06d}', created_at=datetime(2026, month, day, 12)))
+    existing = [dict(order_id=1, branch_id=1, created_at=datetime(2026, 7, 5, 12, tzinfo=timezone.utc),
+                     text='Keep my review', replies=['Keep my reply'])]
+    before = deepcopy(existing)
+    additions, missing = monthly_review_plan(orders, existing, {1, 2})
+    assert missing == []
+    assert len(additions) == 17 and len({doc['order_id'] for doc in additions}) == 17
+    assert existing == before
+    assert 1 not in {doc['order_id'] for doc in additions}
+    for doc in additions:
+        order = next(row for row in orders if row.id == doc['order_id'])
+        assert (doc['branch_id'], doc['customer_id']) == (order.branch_id, order.customer_id)
+        assert doc['created_at'] == order.created_at.replace(tzinfo=timezone.utc)
+        assert doc['text'].startswith('[Sample review]') and doc['source'] == 'synthetic_purchase'
+    counts = Counter((doc['branch_id'], doc['created_at'].month) for doc in existing+additions)
+    assert set(counts.values()) == {3} and len(counts) == 6
+    assert monthly_review_plan(orders, existing+additions, {1, 2}) == ([], [])
+
+
+def test_monthly_review_fill_reports_missing_purchases_without_inventing_them():
+    from datetime import datetime
+    from app.demo_data import monthly_review_plan
+    orders = [SimpleNamespace(id=1, branch_id=1, customer_id=1, request_key='seed-order-000001', created_at=datetime(2026, 7, 1)),
+              SimpleNamespace(id=2, branch_id=2, customer_id=2, request_key='ordinary-sale', created_at=datetime(2026, 7, 1))]
+    additions, missing = monthly_review_plan(orders, [], {1, 2})
+    assert len(additions) == 1
+    assert missing == [{'branch_id': 1, 'month': '2026-07', 'shortfall': 2},
+                       {'branch_id': 2, 'month': '2026-07', 'shortfall': 3}]
+    assert monthly_review_plan([], [], {1, 2}) == ([], [])
