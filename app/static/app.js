@@ -12,6 +12,27 @@
   const byId = id => document.getElementById(id);
   const OPERATIONS = ['admin', 'staff'], REVIEWERS = ['admin', 'customer'];
   const ROLES = ['admin', 'staff', 'customer'];
+  const sidebarMedia = window.matchMedia?.('(max-width: 900px)');
+  let sidebarOpen = false;
+  const compactSidebar = () => sidebarMedia ? sidebarMedia.matches : window.innerWidth <= 900;
+  function sidebarState(open, focus = false) {
+    const sidebar = byId('workspace-sidebar'), toggle = byId('sidebar-toggle');
+    sidebarOpen = Boolean(open && principal);
+    const modal = sidebarOpen && compactSidebar();
+    document.body.dataset.sidebarOpen = String(sidebarOpen);
+    document.body.classList.toggle('navigation-modal', modal);
+    toggle.hidden = !principal; toggle.setAttribute('aria-expanded', String(sidebarOpen));
+    toggle.setAttribute('aria-label', sidebarOpen ? 'Close navigation' : 'Open navigation');
+    sidebar.inert = !sidebarOpen; sidebar.setAttribute('aria-hidden', String(!sidebarOpen));
+    if (modal) { sidebar.setAttribute('role', 'dialog'); sidebar.setAttribute('aria-modal', 'true'); }
+    else { sidebar.removeAttribute('role'); sidebar.removeAttribute('aria-modal'); }
+    byId('sidebar-backdrop').hidden = !modal;
+    for (const element of document.querySelectorAll('.workspace-content, .site-header, .site-footer')) element.inert = modal;
+    if (focus) {
+      if (modal) byId('sidebar-close').focus({preventScroll: true});
+      else if (!sidebarOpen && principal) toggle.focus({preventScroll: true});
+    }
+  }
   const VIEWS = {
     menu: ['Menu', ROLES], orders: ['Orders', ROLES], stock: ['Stock', OPERATIONS],
     'analytics/stock-forecast': ['Stock forecast', OPERATIONS],
@@ -329,6 +350,7 @@
     document.body.classList.remove('is-authenticated');
     document.dispatchEvent(new CustomEvent('hawkerflow:session', {detail: {signedIn: false}}));
     token = null; principal = null; pendingSale = null; pendingDelivery = null; stockRows = []; loyaltyBalances = []; accountRows = []; clearRecipeCache();
+    sidebarState(false);
     sessionVersion++; viewVersion++; currentView = 'menu';
     byId('workspace').hidden = true; byId('login-card').hidden = false;
     byId('signup-card').hidden = true; byId('results').replaceChildren();
@@ -349,6 +371,7 @@
     document.dispatchEvent(new CustomEvent('hawkerflow:session', {detail: {signedIn: true}}));
     byId('workspace-role').textContent = titleCase(user.role);
     if (changed) {
+      sidebarState(!compactSidebar());
       sessionVersion++; viewVersion++; pendingSale = null; pendingDelivery = null; stockRows = []; loyaltyBalances = []; accountRows = []; clearRecipeCache();
       byId('results').replaceChildren();
       clearCustomerSummary();
@@ -479,7 +502,10 @@
     if (!data.length) { target.textContent = 'No records yet.'; return; }
     const result = node('table'), head = node('thead'), headings = node('tr');
     const columns = [...new Set(data.flatMap(row => Object.keys(row)))];
-    for (const key of columns) headings.append(node('th', key.replaceAll('_', ' ')));
+    for (const key of columns) {
+      const heading = node('th', key.replaceAll('_', ' ')); heading.scope = 'col'; heading.dataset.column = key;
+      headings.append(heading);
+    }
     if (rowActions) headings.append(node('th', 'Actions'));
     head.append(headings); result.append(head);
     const body = node('tbody');
@@ -487,14 +513,20 @@
       const tr = node('tr');
       for (const key of columns) {
         const value = typeof row[key] === 'object' ? JSON.stringify(row[key]) : String(row[key] ?? '');
-        tr.append(node('td', value));
+        const cell = node('td', value); cell.dataset.column = key;
+        if (typeof row[key] === 'number' || /^-?\d+(?:\.\d+)?$/.test(value)) cell.classList.add('numeric-cell');
+        tr.append(cell);
       }
       if (rowActions) {
         const cell = node('td'); rowActions(row, cell); tr.append(cell);
       }
       body.append(tr);
     }
-    result.append(body); target.append(result);
+    result.append(body);
+    const scroll = node('div', undefined, 'table-wrap data-table-scroll');
+    scroll.tabIndex = 0; scroll.setAttribute('role', 'region');
+    scroll.setAttribute('aria-label', (VIEWS[currentView]?.[0] || 'Data') + ' table; scroll horizontally for more columns');
+    scroll.append(result); target.append(scroll);
   }
   function render(data, target, rowActions) {
     target.replaceChildren();
@@ -505,6 +537,106 @@
       if (Array.isArray(value)) render(value, section);
       else section.append(node('pre', JSON.stringify(value, null, 2)));
     }
+  }
+  function reportFigure(title, description, className) {
+    const figure = node('figure', undefined, 'report-chart ' + className), caption = node('figcaption');
+    caption.append(node('h3', title), node('p', description, 'muted')); figure.append(caption);
+    return figure;
+  }
+  function reportTable(parent, label, rows) {
+    const details = node('details', undefined, 'chart-data'), content = node('div', undefined, 'table-wrap');
+    details.append(node('summary', label), content); table(rows, content); parent.append(details);
+  }
+  function renderSalesInsights(data, target) {
+    target.replaceChildren();
+    const branches = [...(data.branches || [])].sort((a,b) => Number(b.revenue) - Number(a.revenue) || a.branch_id - b.branch_id);
+    const figure = reportFigure('Branch sales ranking', 'All-time revenue in SGD, after points discounts. Equal revenues share the same rank.', 'sales-ranking');
+    const currency = value => new Intl.NumberFormat('en-SG', {style: 'currency', currency: 'SGD'}).format(Number(value));
+    if (!branches.length) figure.append(node('p', 'No branch sales data yet.', 'chart-empty'));
+    else {
+      const max = Math.max(...branches.map(row => Number(row.revenue)), 0), list = node('ol', undefined, 'branch-bars');
+      for (const row of branches) {
+        const item = node('li'), label = node('div', undefined, 'branch-bar-label'), track = node('div', undefined, 'branch-bar-track');
+        item.dataset.branchId = row.branch_id;
+        label.append(node('span', '#' + row.revenue_rank, 'branch-rank'), node('span', row.branch), node('strong', currency(row.revenue)));
+        const fill = node('span', undefined, 'branch-bar-fill');
+        fill.style.width = (max ? Math.max(0, Number(row.revenue) / max) * 100 : 0) + '%';
+        track.setAttribute('aria-hidden', 'true'); track.append(fill);
+        item.append(label, track, node('p', row.orders + (Number(row.orders) === 1 ? ' order' : ' orders'), 'muted')); list.append(item);
+      }
+      figure.append(list);
+      if (!max) figure.append(node('p', 'No sales recorded yet. All branch revenues are zero.', 'chart-empty'));
+      reportTable(figure, 'View exact branch figures', branches.map(row => ({rank: row.revenue_rank, branch: row.branch, orders: row.orders, revenue_SGD: Number(row.revenue).toFixed(2)})));
+    }
+    target.append(figure);
+    const other = node('section'); target.append(other);
+    render({dish_sales_before_points_discounts: data.items || [], above_average_customers: data.above_average_customers || []}, other);
+  }
+  function svgNode(tag, attrs = {}, text) {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, String(value));
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+  function monthNumber(month) {
+    const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(month || '');
+    return match ? Number(match[1]) * 12 + Number(match[2]) - 1 : null;
+  }
+  function monthLabel(index) {
+    const year = Math.floor(index / 12), month = index % 12;
+    return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][month] + ' ' + year;
+  }
+  function renderFeedbackInsights(data, branches, target) {
+    target.replaceChildren();
+    const names = new Map(branches.map(branch => [branch.id, branch.name]));
+    const figure = reportFigure('Monthly branch ratings', 'Average customer rating out of 5. Months use UTC review dates; gaps mean no reviews, not a zero rating.', 'monthly-ratings');
+    const points = (data.monthly_ratings || []).map(row => ({id: row._id?.branch_id, month: monthNumber(row._id?.month),
+      rating: Number(row.average_rating), reviews: row.reviews})).filter(row => row.month !== null && Number.isFinite(row.rating) && row.rating >= 1 && row.rating <= 5)
+      .sort((a,b) => a.month - b.month || a.id - b.id);
+    if (!points.length) figure.append(node('p', 'No monthly reviews yet. Ratings will appear after reviews are recorded.', 'chart-empty'));
+    else {
+      const colors = ['#652936', '#14766e', '#ad5b11', '#405ba8', '#803e93', '#536c26'];
+      const ids = [...new Set(points.map(row => row.id))].sort((a,b) => a-b), min = points[0].month, max = points.at(-1).month;
+      const x = month => max === min ? 428 : 56 + (month - min) / (max - min) * 744;
+      const y = rating => 250 - (rating - 1) / 4 * 220;
+      const chart = svgNode('svg', {viewBox: '0 0 840 320', role: 'img', 'aria-labelledby': 'monthly-chart-title monthly-chart-desc'});
+      chart.append(svgNode('title', {id: 'monthly-chart-title'}, 'Monthly average rating by branch'),
+        svgNode('desc', {id: 'monthly-chart-desc'}, 'Ratings from 1 to 5. Each branch has its own line and markers. Exact ratings and review counts are available in the table below.'));
+      for (let rating = 1; rating <= 5; rating++) {
+        chart.append(svgNode('line', {x1:56, x2:800, y1:y(rating), y2:y(rating), class:'chart-gridline'}),
+          svgNode('text', {x:40, y:y(rating)+5, 'text-anchor':'end', class:'chart-axis'}, rating));
+      }
+      const tickStep = Math.max(1, Math.ceil((max - min) / 6)), ticks = new Set();
+      for (let tick = min; tick <= max; tick += tickStep) ticks.add(tick);
+      ticks.add(max);
+      for (const tick of ticks) chart.append(svgNode('text', {x:x(tick), y:282, 'text-anchor':'middle', class:'chart-axis'}, monthLabel(tick)));
+      const legend = node('ul', undefined, 'chart-legend');
+      ids.forEach((id, index) => {
+        const color = colors[index % colors.length], series = points.filter(row => row.id === id), group = svgNode('g', {'data-branch-id':id});
+        let previous = null, path = '';
+        for (const point of series) {
+          path += (previous !== null && point.month === previous + 1 ? ' L ' : ' M ') + x(point.month) + ' ' + y(point.rating);
+          previous = point.month;
+        }
+        group.append(svgNode('path', {d:path.trim(), fill:'none', stroke:color, 'stroke-width':3, 'stroke-linecap':'round', 'stroke-linejoin':'round'}));
+        for (const point of series) {
+          const marker = svgNode('circle', {cx:x(point.month), cy:y(point.rating), r:5, fill:color, stroke:'white', 'stroke-width':2});
+          marker.append(svgNode('title', {}, (names.get(id) || 'Branch ' + id) + ' · ' + monthLabel(point.month) + ': ' + point.rating.toFixed(2) + '/5 from ' + point.reviews + ' reviews'));
+          group.append(marker);
+        }
+        chart.append(group);
+        const entry = node('li'), swatch = node('span', undefined, 'chart-swatch'); swatch.style.backgroundColor = color; swatch.setAttribute('aria-hidden','true');
+        entry.append(swatch, node('span', names.get(id) || 'Branch ' + id)); legend.append(entry);
+      });
+      const plot = node('div', undefined, 'rating-plot'); plot.append(chart); figure.append(plot, legend);
+      if (min === max) figure.append(node('p', 'Only one month has reviews so far. Markers show the available averages.', 'muted'));
+      reportTable(figure, 'View exact monthly ratings and review counts', points.map(row => ({month:monthLabel(row.month), branch:names.get(row.id) || 'Branch ' + row.id,
+        average_rating_out_of_5:row.rating.toFixed(2), reviews:row.reviews})));
+    }
+    target.append(figure);
+    const complaints = node('section'); complaints.append(node('h4', 'Common tags on 1–2 star reviews'));
+    const content = node('div', undefined, 'table-wrap'); table((data.negative_tags || []).map(row => ({tag:row._id, reviews:row.count})), content);
+    complaints.append(content); target.append(complaints);
   }
   function updateAccountCreateRole() {
     const form = byId('account-editor'), customer = field(form, 'role').value === 'customer';
@@ -876,6 +1008,9 @@
       const path = VIEWS[requested] && allowed(VIEWS[requested][1]) ? requested : 'menu';
       request = ++viewVersion; version = sessionVersion;
       currentView = path; updateVisibility();
+      if (compactSidebar() && sidebarOpen) {
+        sidebarState(false); byId('view-title').focus({preventScroll: true});
+      }
       if (path !== 'accounts') { resetEditor('account-details'); resetEditor('account-password'); }
       byId('view-title').textContent = VIEWS[path][0];
       byId('results').replaceChildren(node('p', 'Loading…', 'loading'));
@@ -883,6 +1018,13 @@
       if (request !== viewVersion || version !== sessionVersion) return;
       const target = byId('results');
       if (path === 'reviews') { renderReviews(data, target); if (allowed(['customer'])) fillOwnOrderOptions(); }
+      else if (path === 'analytics/sql') renderSalesInsights(data, target);
+      else if (path === 'analytics/mongo') {
+        let branches = [];
+        try { branches = await api('branches'); } catch (error) { if (error instanceof Cancelled) return; }
+        if (request !== viewVersion || version !== sessionVersion) return;
+        renderFeedbackInsights(data, branches, target);
+      }
       else if (path === 'reviews/shared') await renderSharedReviews(data, target);
       else if (path === 'orders') {
         if (allowed(OPERATIONS)) {
@@ -993,6 +1135,23 @@
     message('Signed in.'); await loadView('menu');
   });
   byId('logout').onclick = () => { endSession(); message('Signed out.'); };
+  byId('sidebar-toggle').onclick = () => sidebarState(!sidebarOpen, true);
+  byId('sidebar-close').onclick = () => sidebarState(false, true);
+  byId('sidebar-backdrop').onclick = () => sidebarState(false, true);
+  const resizeSidebar = () => sidebarState(!compactSidebar(), true);
+  if (sidebarMedia?.addEventListener) sidebarMedia.addEventListener('change', resizeSidebar);
+  else window.addEventListener('resize', resizeSidebar);
+  document.addEventListener('keydown', event => {
+    if (!sidebarOpen) return;
+    if (event.key === 'Escape' && !document.querySelector('dialog[open]')) {
+      event.preventDefault(); sidebarState(false, true);
+    } else if (event.key === 'Tab' && compactSidebar()) {
+      const controls = [...byId('workspace-sidebar').querySelectorAll('button:not([disabled])')].filter(button => !button.closest('[hidden]'));
+      const first = controls[0], last = controls.at(-1);
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    }
+  });
   byId('cart-add').onclick = () => {
     if (!allowed(OPERATIONS) || byId('checkout').dataset.busy || pendingSale?.uncertain) return;
     try {
@@ -1175,6 +1334,7 @@
     accountFilter = accountFilter === 'active' ? 'disabled' : 'active';
     field(byId('account-search'), 'query').value = ''; renderAccounts(accountRows, byId('results'));
   }).catch(showError));
+  sidebarState(false);
   updateVisibility();
   api('health').then(status => {
     const ready = status.sql === 'connected' && status.mongo === 'connected';

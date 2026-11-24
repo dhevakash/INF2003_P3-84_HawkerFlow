@@ -23,7 +23,7 @@ from app.schemas import CheckoutInput, InitialAdminInput
 from app.services.accounts import AccountSetupError, bootstrap_admin
 from app.services.checkout import checkout
 from app.demo_data import (BRANCH_NAMES, CUSTOMER_NAMES, INGREDIENT_NAMES, MENU,
-                           sample_review, refresh_demo_sql, refresh_demo_reviews)
+                           sample_review, refresh_demo_sql, refresh_demo_reviews, monthly_review_plan)
 
 
 def seed_sql():
@@ -98,6 +98,22 @@ def seed_mongo():
         db.profiles.update_one({'customer_id': customer_id}, {'$setOnInsert': {
             'dietary_preferences': [], 'favourite_tags': ['food']}}, upsert=True)
     print({'reviews': db.reviews.count_documents({}), 'profiles': db.profiles.count_documents({})})
+    fill_review_months()
+
+
+def fill_review_months():
+    db = mongo_db()
+    with SessionLocal() as session:
+        orders = list(session.scalars(select(Order).where(Order.request_key.like('seed-order-%')).order_by(Order.id)))
+        branch_ids = set(session.scalars(select(Branch.id)))
+    existing = list(db.reviews.find({}, {'order_id': 1, 'branch_id': 1, 'created_at': 1}))
+    additions, missing = monthly_review_plan(orders, existing, branch_ids)
+    added = 0
+    for doc in additions:
+        result = db.reviews.update_one({'order_id': doc['order_id']}, {'$setOnInsert': doc}, upsert=True)
+        added += result.upserted_id is not None
+    print({'sample_reviews_added': added, 'reviews': db.reviews.count_documents({}),
+           'minimum_per_branch_month': 3, 'unfillable': missing})
 
 
 def import_uci(path):
@@ -140,7 +156,7 @@ def admin_credentials(email):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['init-db', 'init-admin', 'seed', 'refresh-demo-data', 'export-schema', 'import-uci'])
+    parser.add_argument('command', choices=['init-db', 'init-admin', 'seed', 'refresh-demo-data', 'fill-review-months', 'export-schema', 'import-uci'])
     parser.add_argument('--sql-only', action='store_true', help='SQLite/local SQL preview only; not a complete DBMS demo')
     parser.add_argument('--file', help='Path to the real yelp_labelled.txt for import-uci')
     parser.add_argument('--email', help='Initial Admin email for init-admin; prompts if omitted')
@@ -172,6 +188,10 @@ def main():
                 orders = list(session.scalars(select(Order).where(Order.request_key.like('seed-order-%')).order_by(Order.id).limit(40)))
             counts['review_texts'] = refresh_demo_reviews(db.reviews, orders)
         print(counts)
+    elif args.command == 'fill-review-months':
+        if args.sql_only:
+            parser.error('fill-review-months requires MongoDB; remove --sql-only.')
+        fill_review_months()
     elif args.command == 'seed':
         seed_sql()
         if not args.sql_only:

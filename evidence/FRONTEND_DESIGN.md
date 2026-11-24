@@ -108,3 +108,66 @@ combined stock movement and two points entries. The actual receipt opened and
 the cart cleared. Only those temporary records were removed afterwards. Native
 browser visual checks remain unavailable; no schema, roles or MongoDB changes
 were needed. Docker was rebuilt and the updated app is served on localhost:8080.
+
+## Sales and ratings charts
+
+Added a horizontal branch revenue ranking chart to Sales insights and a multi-series
+monthly branch-rating SVG line chart to Feedback insights. These use the existing
+SQL view/CTE/ranking results and MongoDB monthly aggregation; queries, permissions
+and database records were unchanged. Charts have readable branch names, legends,
+exact-data tables, no-data states and local responsive styling without a chart
+library or animation. Revenue uses SGD after points discounts; ratings use a 1-5
+scale and the existing UTC month boundaries. Missing review months break lines;
+a single month renders markers without inventing a trend. Marker titles include
+average ratings and review counts.
+
+Six new interaction tests cover ranking order/ties, zero sales, exact figures,
+branch labels, rating scale, missing/single months, empty results, safe text,
+permissions and stale navigation. All 83 UI tests passed. A read-only live HTTP/
+DOM check matched 5 bars and 12 rating markers to actual MariaDB/MongoDB report
+results and verified that the served script matches the local source. Both database
+health checks passed. Native-browser visual verification remains unavailable.
+The local Docker application was rebuilt; changes have not been committed or pushed.
+
+## Complete sample monthly review coverage
+
+The explicit CLI command `python -m app.cli fill-review-months` now fills branch/
+month review coverage across the existing seed-purchase period. Fresh MongoDB
+seeding also calls it. It uses only unreviewed seed purchases with matching branch,
+customer and purchase-month dates, and adds visibly labelled `[Sample review]`
+MongoDB documents with synthetic provenance. It never invents purchases or changes
+SQL records. Insufficient purchase coverage is reported instead of fabricated.
+
+Applied locally: 13 new sample reviews, increasing the total from 40 to 53. All five
+branches now have at least three reviews in each of July, August and September
+2026 (15 branch-month aggregates). Every original review/document field and every
+SQL table hash matched its pre-update snapshot. Purchase references and dates were
+verified on the real databases. A repeat run added zero documents. Seven Python
+sample-data tests passed. The live chart check matched all 15 markers to MongoDB
+results; the existing chart logic still leaves genuine missing-data months as gaps.
+Existing-record snapshots are outside Git. Changes are local, not pushed.
+
+## Sliding navigation and clipped-table fixes
+
+Added a header Navigation toggle with slide/collapse behaviour on desktop and a
+fixed drawer on viewports up to 900px. Mobile navigation includes a close button,
+backdrop, Escape dismissal, focus containment, inert background, selection dismissal
+and focus return. Sidebar state is reset on sign-out, account/role changes and
+responsive breakpoint changes. Drawer content scrolls vertically with padded focus
+outlines; reduced-motion settings disable transitions.
+
+The results container previously scrolled as a whole, allowing explanatory text
+and the first columns to move out of view. Removed its shared scroll class. Generic
+data tables now receive their own labelled, keyboard-focusable horizontal scroll
+region. Text cells preserve whole words; branch/ingredient/basis columns have useful
+minimum widths and numeric values stay together. Descriptive paragraphs remain in
+normal document flow outside table scrolling. Database logic and records are unchanged.
+
+Five new navigation/table tests passed, bringing the UI regression suite to 88/88.
+Read-only live HTTP/DOM checks confirmed all 75 forecast rows, table-local scrolling,
+full explanatory text, desktop toggle, mobile modal state and selection dismissal.
+The Docker app was rebuilt and served JavaScript matched the local source.
+Computer-use inventory was attempted; the browser access host reported unavailable,
+so a native browser screenshot/visual confirmation could not be completed. The user's
+screenshot was the visual evidence used to diagnose the original clipping.
+Changes remain local and have not been pushed.

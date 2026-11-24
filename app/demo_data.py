@@ -1,5 +1,7 @@
 """Fictional, readable sample data. Existing logins and historical IDs stay stable."""
 import random
+from collections import Counter, defaultdict
+from datetime import timezone
 from decimal import Decimal
 
 from sqlalchemy import select
@@ -58,6 +60,52 @@ REVIEW_TEXTS = {
 def sample_review(index, rating):
     choices = REVIEW_TEXTS[rating]
     return choices[(index // 5) % len(choices)]
+
+
+def monthly_review_plan(orders, existing_reviews, branch_ids, minimum=3):
+    """Fill the seed purchase period using unreviewed purchases, never fake links.
+
+    Existing review dates/counts are authoritative. New synthetic reviews use the
+    actual seed purchase date and are visibly labelled. No SQL records are edited.
+    """
+    if minimum < 1:
+        raise ValueError('Minimum reviews must be positive.')
+    candidates = [order for order in orders if order.branch_id in branch_ids
+                  and order.request_key.startswith('seed-order-')]
+    if not candidates:
+        return [], []
+    def month_index(date):
+        date = date.replace(tzinfo=timezone.utc) if date.tzinfo is None else date.astimezone(timezone.utc)
+        return date.year * 12 + date.month - 1
+    first = min(month_index(order.created_at) for order in candidates)
+    last = max(month_index(order.created_at) for order in candidates)
+    counts = Counter((doc['branch_id'], month_index(doc['created_at'])) for doc in existing_reviews)
+    used = {doc['order_id'] for doc in existing_reviews}
+    available = defaultdict(list)
+    for order in sorted(candidates, key=lambda row: row.id):
+        if order.id not in used:
+            available[order.branch_id, month_index(order.created_at)].append(order)
+    additions, missing = [], []
+    for branch_id in sorted(branch_ids):
+        for month in range(first, last + 1):
+            needed = max(0, minimum - counts[branch_id, month])
+            selected = available[branch_id, month][:needed]
+            for order in selected:
+                rating = 1 + (branch_id * 7 + month + order.id) % 5
+                additions.append({
+                    'order_id': order.id, 'customer_id': order.customer_id,
+                    'branch_id': branch_id, 'rating': rating,
+                    'text': '[Sample review] ' + sample_review(order.id, rating),
+                    'tags': ['waiting-time', 'service'] if rating <= 2 else ['food'],
+                    'category_ratings': {'food': rating}, 'replies': [],
+                    'source': 'synthetic_purchase', 'demo_batch': 'monthly-review-coverage-v1',
+                    'created_at': (order.created_at.replace(tzinfo=timezone.utc) if order.created_at.tzinfo is None
+                                   else order.created_at.astimezone(timezone.utc)),
+                })
+            if len(selected) < needed:
+                missing.append({'branch_id': branch_id, 'month': f'{month // 12:04d}-{month % 12 + 1:02d}',
+                                'shortfall': needed - len(selected)})
+    return additions, missing
 
 
 def refresh_demo_reviews(collection, orders):
