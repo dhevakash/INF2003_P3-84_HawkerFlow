@@ -50,6 +50,7 @@ erDiagram
         int branch_id PK,FK
         int ingredient_id PK,FK
         decimal quantity
+        decimal reorder_level
     }
     ORDERS {
         int id PK
@@ -72,6 +73,10 @@ erDiagram
         int ingredient_id FK
         int actor_user_id FK
         decimal quantity
+        string reference
+        string request_key UK
+        string request_hash
+        decimal balance_after
     }
     STOCK_MOVEMENTS {
         int id PK

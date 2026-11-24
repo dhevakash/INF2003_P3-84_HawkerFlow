@@ -2,7 +2,7 @@
 
 
 def test_page_and_assets_require_cache_revalidation(client):
-    for path in ('/', '/static/style.css?v=20261104-2', '/static/app.js'):
+    for path in ('/', '/static/style.css?v=20261104-2', '/static/app.js', '/static/experience.js'):
         response = client.get(path)
         assert response.status_code == 200
         assert response.headers['cache-control'] == 'no-cache'

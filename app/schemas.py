@@ -1,6 +1,7 @@
 from decimal import Decimal
 from datetime import date, datetime, timedelta, timezone
 import re
+from uuid import uuid4
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
 from app.roles import Role
@@ -224,12 +225,24 @@ def plain_stock_decimal(value):
 
 
 class RestockInput(StrictModel):
+    request_key: str = Field(default_factory=lambda: uuid4().hex, min_length=8, max_length=80)
     branch_id: int = Field(gt=0, strict=True)
     ingredient_id: int = Field(gt=0, strict=True)
     quantity: Decimal = Field(gt=0, max_digits=14, decimal_places=3)
     note: str = Field(default='', max_length=255)
+    reference: str = Field(default='', max_length=100)
 
     @field_validator('quantity', mode='before')
+    @classmethod
+    def plain_quantity(cls, value):
+        return plain_stock_decimal(value)
+
+
+class ReorderLevelInput(StrictModel):
+    reorder_level: Decimal = Field(ge=0, max_digits=14, decimal_places=3)
+    expected_reorder_level: Decimal = Field(ge=0, max_digits=14, decimal_places=3)
+
+    @field_validator('reorder_level', 'expected_reorder_level', mode='before')
     @classmethod
     def plain_quantity(cls, value):
         return plain_stock_decimal(value)

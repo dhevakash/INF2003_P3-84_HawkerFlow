@@ -56,8 +56,10 @@ CREATE TABLE branch_stock (
 	branch_id INTEGER NOT NULL,
 	ingredient_id INTEGER NOT NULL,
 	quantity NUMERIC(14, 3) NOT NULL,
+	reorder_level NUMERIC(14, 3) NOT NULL DEFAULT 0,
 	PRIMARY KEY (branch_id, ingredient_id),
 	CONSTRAINT ck_stock_quantity CHECK (quantity >= 0),
+	CONSTRAINT ck_stock_reorder_level CHECK (reorder_level >= 0),
 	FOREIGN KEY(branch_id) REFERENCES branches (id),
 	FOREIGN KEY(ingredient_id) REFERENCES ingredients (id)
 )ENGINE=InnoDB
@@ -169,9 +171,14 @@ CREATE TABLE stock_receipts (
 	quantity NUMERIC(14, 3) NOT NULL,
 	actor_user_id INTEGER NOT NULL,
 	note VARCHAR(255) NOT NULL,
+	reference VARCHAR(100) NOT NULL DEFAULT '',
+	request_key VARCHAR(80),
+	request_hash VARCHAR(64),
+	balance_after NUMERIC(14, 3),
 	created_at DATETIME NOT NULL,
 	PRIMARY KEY (id),
 	CONSTRAINT ck_receipt_quantity CHECK (quantity > 0),
+	CONSTRAINT uq_stock_receipt_request UNIQUE (request_key),
 	FOREIGN KEY(branch_id) REFERENCES branches (id),
 	FOREIGN KEY(ingredient_id) REFERENCES ingredients (id),
 	FOREIGN KEY(actor_user_id) REFERENCES users (id)

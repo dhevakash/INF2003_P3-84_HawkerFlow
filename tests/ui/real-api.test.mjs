@@ -380,12 +380,14 @@ integration('Staff website handles stock receipts, customer records and a cash s
   const app = appFor(t); await login(app, 'manager@hawkerflow.local', 'DemoPass123!');
   await view(app, 'stock');
   await submit(app, 'restock', {branch_id: '1', ingredient_id: '1', quantity: '10', note: 'UI test receipt'});
-  assert.match(app.id('message').textContent, /Receipt recorded/);
+  assert.match(app.id('message').textContent, /Delivery recorded once/);
   await view(app, 'customers');
   await submit(app, 'customer-editor', {name: 'Operational customer', email: uniqueEmail()});
   assert.match(app.id('message').textContent, /record saved/);
   await view(app, 'orders');
-  await submit(app, 'checkout', {branch_id: '1', customer_id: String(me.customer_id), menu_item_id: '1', quantity: '1', redeem_points: '0'});
+  fill(app, 'checkout', {branch_id: '1', customer_id: String(me.customer_id), menu_item_id: '1', quantity: '1', redeem_points: '0'});
+  app.id('cart-add').click();
+  await submit(app, 'checkout');
   assert.match(app.id('message').textContent, /Sale completed. Order \d+/);
   await view(app, 'analytics/sql');
   assert.equal(app.id('results').textContent.includes('gross sales'), true);

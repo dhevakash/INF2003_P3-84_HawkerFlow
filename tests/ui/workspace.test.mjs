@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {beginSubmit, button, confirm, fill, idle, login, mockedApp, submit, view, visible, visibleViews, waitFor} from './helpers.mjs';
 
-const allViews = ['menu','orders','stock','recipes','stock/movements','customers','loyalty','reviews','analytics/sql','analytics/mongo','profiles/me','profiles','accounts'];
+const allViews = ['menu','orders','stock','analytics/stock-forecast','recipes','stock/movements','customers','loyalty','reviews','reviews/shared','analytics/sql','analytics/mongo','profiles/me','profiles','accounts'];
 const password = 'NewCustomerPass123!';
 
 test('Admin selects branch and ingredient directly to unlock a stock correction', async t => {
@@ -116,7 +116,7 @@ test('Admin order records have no edit or delete action', async t => {
   const app = mockedApp(); t.after(app.close); await login(app);
   app.mock.overrides.set('GET orders', () => [{order_id: 7, total: '5.00'}]);
   await view(app, 'orders');
-  assert.equal(app.id('results').querySelector('button'), null);
+  assert.deepEqual([...app.id('results').querySelectorAll('button')].map(button => button.textContent), ['View receipt']);
 });
 
 for (const role of ['admin', 'staff', 'customer']) test(role + ' signs in and out with a named id control shadowing the form id', async t => {
@@ -173,7 +173,7 @@ test('signup password mismatch makes no request', async t => {
 
 for (const role of ['admin', 'staff', 'customer']) test(role + ' has the agreed navigation and menu controls', async t => {
   const app = mockedApp(role); t.after(app.close); await login(app);
-  const expected = role === 'customer' ? ['menu','orders','loyalty','reviews','profiles/me'] :
+  const expected = role === 'customer' ? ['menu','orders','loyalty','reviews','reviews/shared','profiles/me'] :
     allViews.filter(path => role === 'admin' ? path !== 'profiles/me' : !['profiles/me','profiles','accounts'].includes(path));
   assert.deepEqual(visibleViews(app), expected);
   assert.equal(visible(app.document.querySelector('[data-panel="menu"]')), role !== 'customer');
@@ -340,6 +340,7 @@ test('cash-sale retry preserves request key after network failure', async t => {
   let first = true;
   app.mock.overrides.set('POST orders', () => { if (first) { first = false; throw new Error('Network failure'); } return {order_id: 99}; });
   const cart = {branch_id: '1', customer_id: '1', menu_item_id: '1', quantity: '1', redeem_points: '0'};
+  fill(app, 'checkout', cart); app.id('cart-add').click();
   await submit(app, 'checkout', cart);
   await submit(app, 'checkout', cart);
   const calls = app.requests('orders');

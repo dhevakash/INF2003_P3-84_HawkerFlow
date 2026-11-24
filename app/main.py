@@ -16,7 +16,7 @@ app.mount('/static', StaticFiles(directory=ROOT / 'app/static'), name='static')
 @app.middleware('http')
 async def revalidate_page_assets(request: Request, call_next):
     response = await call_next(request)
-    if request.url.path in {'/', '/static/style.css', '/static/app.js'}:
+    if request.url.path in {'/', '/static/style.css', '/static/app.js', '/static/experience.js'}:
         response.headers['Cache-Control'] = 'no-cache'
     return response
 

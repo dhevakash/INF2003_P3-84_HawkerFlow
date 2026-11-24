@@ -15,11 +15,12 @@ from app.roles import Role
 from app.schemas import (AccountCreateInput, AccountDetailsInput, AccountListResult, AccountPasswordInput,
                          AccountResult, AccountRoleInput, AccountStatusInput, CheckoutInput, CustomerInput, Login,
                          MenuInput, PointsEditInput, PointsRemovalInput, ProfileInput, RecipeInput, ReplyInput, RestockInput,
-                         ReviewInput, SignupInput, SignupResult, StockAdjustmentInput)
+                         ReviewInput, SignupInput, SignupResult, StockAdjustmentInput, ReorderLevelInput)
 from app.services.accounts import AccountEmailConflict
 from app.services.account_management import create_account, delete_unused_account, edit_details, lock_account
 from app.services.checkout import checkout, order_detail, order_result
-from app.services.inventory import adjust_stock, restock
+from app.services.inventory import adjust_stock, restock, set_reorder_level
+from app.services.forecast import stock_forecast
 from app.services.loyalty import correct_points
 from app.services.recipes import save_recipe
 
@@ -316,10 +317,33 @@ def update_customer(customer_id: int, payload: CustomerInput, user=Operations, s
 
 @router.get('/stock')
 def stock(user=Operations, session: Session = Depends(get_session)):
-    return analytics.rows(session, '''SELECT s.branch_id, b.name AS branch, s.ingredient_id,
-        i.name AS ingredient, i.unit, s.quantity FROM branch_stock s
+    rows = analytics.rows(session, '''SELECT s.branch_id, b.name AS branch, s.ingredient_id,
+        i.name AS ingredient, i.unit, s.quantity, s.reorder_level FROM branch_stock s
         JOIN branches b ON b.id=s.branch_id JOIN ingredients i ON i.id=s.ingredient_id
         ORDER BY s.branch_id, s.ingredient_id''')
+    for row in rows:
+        quantity, threshold = Decimal(str(row['quantity'])), Decimal(str(row['reorder_level']))
+        row.update(quantity=format(quantity, '.3f'), reorder_level=format(threshold, '.3f'),
+            is_low=quantity <= threshold,
+            status='Out of stock' if not quantity else 'Low stock' if quantity <= threshold else 'In stock',
+            shortfall=format(max(Decimal(0), threshold-quantity), '.3f'))
+    return rows
+
+
+@router.put('/stock/{branch_id}/{ingredient_id}/reorder-level')
+def reorder_level(payload: ReorderLevelInput, branch_id: int = Path(gt=0), ingredient_id: int = Path(gt=0),
+                  user=Operations, session: Session = Depends(get_session)):
+    return set_reorder_level(session, branch_id, ingredient_id, payload)
+
+
+@router.get('/analytics/stock-forecast')
+def forecast(branch_id: int | None = Query(default=None, gt=0),
+             lookback_days: int = Query(default=28, ge=7, le=90),
+             cover_days: int = Query(default=7, ge=1, le=30),
+             user=Operations, session: Session = Depends(get_session)):
+    if branch_id is not None and session.get(Branch, branch_id) is None:
+        raise HTTPException(404, 'Branch not found.')
+    return stock_forecast(session, branch_id=branch_id, lookback_days=lookback_days, cover_days=cover_days)
 
 
 @router.post('/stock/receipts', status_code=201)
@@ -337,6 +361,7 @@ def movements(user=Operations, session: Session = Depends(get_session)):
              'kind': 'adjustment' if a else 'receipt' if receipt else 'sale',
              'actor_user_id': a.actor_user_id if a else receipt.actor_user_id if receipt else None,
              'reason': a.reason if a else receipt.note if receipt else None,
+              'reference': receipt.reference if receipt else None,
              'previous_quantity': a.previous_quantity if a else None,
              'quantity': a.quantity if a else None}
             for m, a, receipt in session.execute(query)]
