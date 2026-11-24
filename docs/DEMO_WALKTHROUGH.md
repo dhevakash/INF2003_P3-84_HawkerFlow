@@ -3,8 +3,8 @@
 ## SQL sale and inventory
 
 1. Run schema initialization and seed, then check `/api/health`.
-2. Sign in as manager. Open Customers and note Customer 1's points. Open Stock and note the ingredient amounts for branch 1.
-3. Complete a sale for branch 1/customer 1/menu item 1. Orders should show the new order, stock should decrease according to its three recipe components, and points should increase by the whole-dollar net total.
+2. Sign in as Staff or Admin. Open Customers and note Alicia Tan's points. Open Stock and note the ingredient amounts for Adam Road Kitchen.
+3. Open Orders. Choose Adam Road Kitchen and Alicia Tan, add Hainanese Chicken Rice and Chicken Noodles to the bill, change a quantity, and optionally redeem available points. Check the estimated total, then Complete cash sale. One receipt opens with both dishes. Stock should decrease by the combined recipe requirements, and points should change by redeemed points plus the whole-dollar net total earned.
 4. In `/docs`, authenticate using the bearer token returned by `/api/auth/login`. Submit the same checkout request key/payload twice. Expect one order and no second stock/points change.
 5. Submit a cart that requires more stock than available. Expect rejection and unchanged order, stock and points counts. Use dedicated test data for this scenario.
 6. Record a receipt. Stock rises and its movement references the receipt. Inspect `/api/stock/movements`.

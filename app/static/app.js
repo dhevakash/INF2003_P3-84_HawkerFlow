@@ -1,18 +1,20 @@
 (() => {
   'use strict';
   // Credentials and tokens live in memory only. Refresh requires sign-in.
-  let token = null, principal = null, currentView = 'menu', pendingSale = null;
+  let token = null, principal = null, currentView = 'menu', pendingSale = null, pendingDelivery = null;
   let sessionVersion = 0, viewVersion = 0;
   let stockRows = [];
   let recipeRows = [], recipeMenu = [], recipeIngredients = [], recipeBase = null;
   let loyaltyBalances = [];
   let accountRows = [], accountFilter = 'active';
+  let saleMenu = [], saleCustomers = [], saleBranches = [], saleLines = new Map(), saleCatalogReady = false;
   const MAX_POINTS = 2147483647;
   const byId = id => document.getElementById(id);
   const OPERATIONS = ['admin', 'staff'], REVIEWERS = ['admin', 'customer'];
   const ROLES = ['admin', 'staff', 'customer'];
   const VIEWS = {
     menu: ['Menu', ROLES], orders: ['Orders', ROLES], stock: ['Stock', OPERATIONS],
+    'analytics/stock-forecast': ['Stock forecast', OPERATIONS],
     recipes: ['Recipes', OPERATIONS], 'stock/movements': ['Stock movements', OPERATIONS],
     customers: ['Customers', OPERATIONS], loyalty: ['Points history', ROLES],
     reviews: ['My feedback', ROLES], 'reviews/shared': ['Others\u2019 feedback', ROLES],
@@ -45,6 +47,7 @@
     // A control named "id" shadows form.id in browsers. Read the attribute instead.
     const id = form.getAttribute('id');
     form.reset();
+    if (id === 'checkout') clearCheckout();
     if (id === 'account-editor') updateAccountCreateRole();
     if (id === 'account-details' || id === 'account-password') {
       byId(id + '-card').hidden = true; byId(id + '-context').textContent = '';
@@ -218,6 +221,65 @@
     field(form, 'ingredient_id').value = String(stock.ingredient_id); updateStockSelection(form);
     focusEditor('stock-editor'); field(form, 'quantity').focus();
   }
+  function renderStock(data, target) {
+    target.replaceChildren();
+    const low = data.filter(row => row.is_low).length;
+    target.append(node('p', data.length + ' stock records · ' + low + ' at or below their reorder level.', 'stock-summary'));
+    target.append(node('p', 'Reorder level means “warn me at this quantity or below”. It does not change the stock balance.', 'muted'));
+    const controls = node('div', undefined, 'toolbar'), branchLabel = node('label', 'Branch'), branch = node('select');
+    branch.id = 'stock-branch-filter';
+    setChoices(branch, new Map(data.map(row => [row.branch_id, row.branch])), 'All branches');
+    branchLabel.append(branch);
+    const lowLabel = node('label', undefined, 'checkbox-label'), onlyLow = node('input');
+    onlyLow.type = 'checkbox'; onlyLow.id = 'stock-low-only'; lowLabel.append(onlyLow, node('span', 'Show low stock only'));
+    controls.append(branchLabel, lowLabel); target.append(controls);
+    const list = node('div'); target.append(list);
+    const paint = () => {
+      const filtered = data.filter(row => (!branch.value || String(row.branch_id) === branch.value) && (!onlyLow.checked || row.is_low));
+      const rows = filtered.map(row => ({branch: row.branch, ingredient: row.ingredient, unit: row.unit,
+        quantity: row.quantity, reorder_level: row.reorder_level ?? '0.000', status: row.status ?? 'In stock',
+        shortfall_to_threshold: row.shortfall ?? '0.000'}));
+      render(rows, list, (row, cell) => {
+        const stock = filtered.find(item => item.branch === row.branch && item.ingredient === row.ingredient);
+        const form = node('form', undefined, 'inline-form'), label = node('label', 'Reorder level (' + row.unit + ')');
+        const input = node('input'); input.name = 'reorder_level'; input.type = 'text'; input.inputMode = 'decimal';
+        input.required = true; input.maxLength = 15; input.value = stock.reorder_level ?? '0.000';
+        installStockDecimalInput(input); label.append(input);
+        const save = node('button', 'Save reorder level'); save.type = 'submit'; form.append(label, save);
+        handleForm(form, OPERATIONS, async data => {
+          validateStockQuantity(data.reorder_level, true);
+          await api('stock/' + stock.branch_id + '/' + stock.ingredient_id + '/reorder-level', 'PUT',
+            {reorder_level: data.reorder_level, expected_reorder_level: stock.reorder_level ?? '0.000'});
+          message('Reorder level saved. Stock quantity has not changed.'); await loadView('stock');
+        });
+        cell.append(form);
+        if (allowed(['admin'])) cell.append(action('Edit stock', () => run(['admin'], () => chooseStockRow(stock))));
+      });
+      [...list.querySelectorAll('tbody tr')].forEach((row, index) => row.classList.toggle('low-stock', Boolean(filtered[index].is_low)));
+      if (!filtered.length) list.textContent = 'No stock records match these filters.';
+    };
+    branch.onchange = paint; onlyLow.onchange = paint; paint();
+  }
+  function forecastQuery() {
+    const data = values(byId('forecast-filters')), params = new URLSearchParams();
+    for (const key of ['branch_id', 'lookback_days', 'cover_days']) if (data[key]) params.set(key, data[key]);
+    return 'analytics/stock-forecast?' + params.toString();
+  }
+  function renderForecast(data, target) {
+    target.replaceChildren();
+    target.append(node('p', 'Usage: ' + data.usage_start + ' to ' + data.usage_end + ' · Singapore dates · ' + data.lookback_days +
+      ' completed days. Current stock as of ' + data.as_of + '. Target: ' + data.cover_days + ' days of stock.'));
+    if (!data.items.length) { target.append(node('p', 'No configured stock for this branch.')); return; }
+    if (data.items.every(item => item.orders_using_ingredient === 0)) target.append(node('p',
+      'No recorded sales in this period. Try 60 or 90 days for older demonstration data. Any restock suggestion below uses the reorder threshold only.', 'forecast-notice'));
+    const table = node('div'); target.append(table);
+    render(data.items.map(item => ({branch: item.branch, ingredient: item.ingredient, unit: item.unit,
+      current_stock: item.quantity, used_in_period: item.used, average_per_day: item.average_daily_usage,
+      estimated_days_left: item.estimated_days_remaining ?? 'No recent usage',
+      suggested_restock: item.suggested_restock, basis: item.basis})), table);
+    const explanation = node('details'); explanation.append(node('summary', 'How is this calculated?'), node('p', data.assumptions));
+    target.append(explanation);
+  }
   function validateStockQuantity(value, allowZero) {
     if (typeof value !== 'string' || !/^[0-9]{1,11}(?:\.[0-9]{1,3})?$/.test(value) ||
         (!allowZero && !/[1-9]/.test(value))) {
@@ -264,7 +326,9 @@
     });
   }
   function endSession() {
-    token = null; principal = null; pendingSale = null; stockRows = []; loyaltyBalances = []; accountRows = []; clearRecipeCache();
+    document.body.classList.remove('is-authenticated');
+    document.dispatchEvent(new CustomEvent('hawkerflow:session', {detail: {signedIn: false}}));
+    token = null; principal = null; pendingSale = null; pendingDelivery = null; stockRows = []; loyaltyBalances = []; accountRows = []; clearRecipeCache();
     sessionVersion++; viewVersion++; currentView = 'menu';
     byId('workspace').hidden = true; byId('login-card').hidden = false;
     byId('signup-card').hidden = true; byId('results').replaceChildren();
@@ -272,6 +336,7 @@
     document.querySelectorAll('form[id]').forEach(form => resetEditor(form));
     if (byId('confirmation').open) byId('confirmation').close('cancel');
     updateVisibility();
+    byId('access')?.scrollIntoView({block: 'start'});
   }
   function applyPrincipal(user) {
     if (!ROLES.includes(user.role) || !Number.isInteger(user.id) || user.id <= 0) {
@@ -280,14 +345,18 @@
     }
     const changed = !principal || principal.id !== user.id || principal.role !== user.role;
     principal = user;
+    document.body.classList.add('is-authenticated');
+    document.dispatchEvent(new CustomEvent('hawkerflow:session', {detail: {signedIn: true}}));
+    byId('workspace-role').textContent = titleCase(user.role);
     if (changed) {
-      sessionVersion++; viewVersion++; pendingSale = null; stockRows = []; loyaltyBalances = []; accountRows = []; clearRecipeCache();
+      sessionVersion++; viewVersion++; pendingSale = null; pendingDelivery = null; stockRows = []; loyaltyBalances = []; accountRows = []; clearRecipeCache();
       byId('results').replaceChildren();
       clearCustomerSummary();
       document.querySelectorAll('#workspace form[id]').forEach(form => resetEditor(form));
       if (!allowed(VIEWS[currentView][1])) currentView = 'menu';
     }
     byId('workspace').hidden = false; byId('login-card').hidden = true; byId('signup-card').hidden = true;
+    if (changed) byId('workspace').scrollIntoView({block: 'start'});
     byId('welcome').textContent = titleCase(user.role) + ' workspace';
     byId('view-title').textContent = VIEWS[currentView][0];
     byId('role-description').textContent = {
@@ -364,11 +433,15 @@
       if (form.dataset.busy) return;
       form.dataset.busy = 'true'; buttons.forEach(button => { button.disabled = true; });
       const submitted = snapshot(form);
+      if (form === byId('checkout')) updateCheckoutSummary();
       try {
         if (roles) await run(roles, () => work(submitted, form));
         else await work(submitted, form);
       } catch (error) { await showError(error); }
-      finally { delete form.dataset.busy; buttons.forEach(button => { button.disabled = false; }); }
+      finally {
+        delete form.dataset.busy; buttons.forEach(button => { button.disabled = false; });
+        if (form === byId('checkout')) updateCheckoutSummary();
+      }
     });
   }
   function action(label, work, className = 'secondary') {
@@ -569,6 +642,115 @@
       target.append(card);
     }
   }
+  const cash = cents => '$' + (cents / 100).toFixed(2);
+  function priceCents(value) {
+    const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(String(value));
+    if (!match) throw new Error('A menu price is unavailable. Refresh before completing the sale.');
+    return Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0'));
+  }
+  function wholeNumber(value, label, min, max) {
+    if (!/^[0-9]+$/.test(String(value)) || !Number.isSafeInteger(Number(value)) || Number(value) < min || Number(value) > max)
+      throw new Error(label + ' must be a whole number from ' + min + ' to ' + max + '.');
+    return Number(value);
+  }
+  function clearCheckout() {
+    pendingSale = null; saleLines = new Map(); saleMenu = []; saleCustomers = []; saleBranches = []; saleCatalogReady = false;
+    const form = byId('checkout'); form.reset();
+    for (const [key, label] of [['branch_id', 'branch'], ['customer_id', 'customer'], ['menu_item_id', 'dish']])
+      setChoices(field(form, key), new Map(), 'Choose a ' + label);
+    renderCart();
+  }
+  function loadCheckout([branches, customers, menu]) {
+    saleBranches = branches; saleCustomers = customers.filter(row => row.active); saleMenu = menu; saleCatalogReady = true;
+    const form = byId('checkout');
+    for (const [key, rows, label] of [['branch_id', branches, 'branch'], ['customer_id', saleCustomers, 'customer'],
+      ['menu_item_id', menu.filter(row => row.active), 'dish']]) {
+      const select = field(form, key), selected = select.value;
+      setChoices(select, new Map(rows.map(row => [row.id, row.name + (key === 'menu_item_id' ? ' · ' + cash(priceCents(row.price)) : '')])), 'Choose a ' + label);
+      select.value = selected;
+    }
+    renderCart();
+  }
+  function checkoutSubtotal(lines) {
+    if (!lines.length) throw new Error('Your bill is empty. Add a dish to get started.');
+    if (lines.length > 20) throw new Error('A bill supports up to 20 different dishes.');
+    return lines.reduce((sum, line) => {
+      const item = saleMenu.find(row => row.id === line.menu_item_id);
+      if (!item?.active) throw new Error('A dish in this bill is unavailable. Remove it or refresh the menu.');
+      return sum + priceCents(item.price) * wholeNumber(line.quantity, 'Each dish quantity', 1, 100);
+    }, 0);
+  }
+  function checkoutSnapshot(form) {
+    return {branch_id: field(form, 'branch_id').value, customer_id: field(form, 'customer_id').value,
+      redeem_points: field(form, 'redeem_points').value,
+      lines: [...saleLines].map(([menu_item_id, quantity]) => ({menu_item_id, quantity}))};
+  }
+  function validateCheckout(data) {
+    if (!saleCatalogReady) throw new Error('Refresh Orders to load the checkout choices.');
+    const subtotal = checkoutSubtotal(data.lines);
+    const branch_id = Number(data.branch_id), customer_id = Number(data.customer_id);
+    if (!saleBranches.some(row => row.id === branch_id)) throw new Error('Choose a branch.');
+    const customer = saleCustomers.find(row => row.id === customer_id);
+    if (!customer) throw new Error('Choose an active customer.');
+    const redeem_points = wholeNumber(data.redeem_points, 'Points to redeem', 0, 1000000);
+    if (redeem_points > customer.points) throw new Error('This customer does not have enough points.');
+    if (redeem_points > subtotal) throw new Error('Points discount cannot exceed the bill subtotal.');
+    return {branch_id, customer_id, redeem_points,
+      lines: data.lines.map(line => ({menu_item_id: line.menu_item_id, quantity: Number(line.quantity)})).sort((a,b) => a.menu_item_id - b.menu_item_id)};
+  }
+  function updateCheckoutSummary() {
+    const form = byId('checkout'), customer = saleCustomers.find(row => String(row.id) === field(form, 'customer_id').value);
+    byId('checkout-points').textContent = customer ? customer.name + ' has ' + customer.points + ' points available.' : 'Choose a customer to see their points.';
+    const lines = [...saleLines].map(([menu_item_id, quantity]) => ({menu_item_id, quantity}));
+    let subtotal = 0, discount = 0, error = '';
+    try { subtotal = checkoutSubtotal(lines); } catch (issue) { error = issue.message; }
+    if (/^[0-9]+$/.test(field(form, 'redeem_points').value)) discount = Number(field(form, 'redeem_points').value);
+    let valid = false;
+    try { validateCheckout(checkoutSnapshot(form)); valid = true; } catch (issue) { error ||= issue.message; }
+    byId('cart-subtotal').textContent = cash(subtotal);
+    byId('cart-discount').textContent = cash(discount);
+    byId('cart-total').textContent = discount <= subtotal ? cash(subtotal - discount) : 'Check points';
+    const uncertain = Boolean(pendingSale?.uncertain), busy = Boolean(form.dataset.busy);
+    byId('cart-status').textContent = uncertain ? 'The last sale result is unknown. Keep this page open and retry the same bill safely before starting another sale.' :
+      busy ? 'Saving sale…' : error || 'Ready to complete this cash sale.';
+    for (const control of form.querySelectorAll('input,select,button')) control.disabled = busy || uncertain;
+    byId('checkout-complete').disabled = busy || (!uncertain && !valid);
+    byId('checkout-complete').textContent = uncertain ? 'Retry sale safely' : 'Complete cash sale';
+    byId('cart-clear').disabled ||= !saleLines.size;
+    byId('cart-add').disabled ||= !saleCatalogReady;
+  }
+  function renderCart() {
+    const target = byId('cart-items'); target.replaceChildren();
+    if (!saleLines.size) target.append(node('p', 'Your bill is empty. Add a dish to get started.', 'muted'));
+    else {
+      const table = node('table'), head = node('thead'), headings = node('tr'), body = node('tbody');
+      for (const label of ['Dish', 'Unit price', 'Quantity', 'Line total', '']) headings.append(node('th', label));
+      head.append(headings); table.append(head, body);
+      for (const [id, quantity] of saleLines) {
+        const item = saleMenu.find(row => row.id === id), tr = node('tr'), quantityCell = node('td'), input = node('input');
+        const name = item?.name || 'Unavailable dish';
+        tr.dataset.itemId = id; input.type = 'text'; input.inputMode = 'numeric'; input.maxLength = 3; input.value = quantity;
+        input.setAttribute('aria-label', 'Quantity for ' + name); input.className = 'cart-quantity';
+        const totalCell = node('td');
+        const paintLine = () => { totalCell.textContent = item && /^[0-9]+$/.test(input.value) ? cash(priceCents(item.price) * Number(input.value)) : 'Check quantity'; };
+        input.addEventListener('input', () => {
+          if (byId('checkout').dataset.busy || pendingSale?.uncertain) return;
+          saleLines.set(id, input.value); paintLine(); updateCheckoutSummary();
+        });
+        paintLine(); quantityCell.append(input);
+        tr.append(node('td', name), node('td', item ? cash(priceCents(item.price)) : 'Unavailable'), quantityCell, totalCell);
+        const controls = node('td'), remove = node('button', 'Remove', 'text-button'); remove.type = 'button';
+        remove.setAttribute('aria-label', 'Remove ' + name);
+        remove.onclick = () => {
+          if (!allowed(OPERATIONS) || byId('checkout').dataset.busy || pendingSale?.uncertain) return;
+          saleLines.delete(id); renderCart();
+        };
+        controls.append(remove); tr.append(controls); body.append(tr);
+      }
+      target.append(table);
+    }
+    updateCheckoutSummary();
+  }
   function renderReviews(reviews, target) {
     target.replaceChildren();
     if (!reviews.length) { target.textContent = 'No reviews yet.'; return; }
@@ -697,12 +879,20 @@
       if (path !== 'accounts') { resetEditor('account-details'); resetEditor('account-password'); }
       byId('view-title').textContent = VIEWS[path][0];
       byId('results').replaceChildren(node('p', 'Loading…', 'loading'));
-      const data = await api(path);
+      const data = await api(path === 'analytics/stock-forecast' ? forecastQuery() : path);
       if (request !== viewVersion || version !== sessionVersion) return;
       const target = byId('results');
       if (path === 'reviews') { renderReviews(data, target); if (allowed(['customer'])) fillOwnOrderOptions(); }
       else if (path === 'reviews/shared') await renderSharedReviews(data, target);
-      else if (path === 'orders') renderOrders(data, target);
+      else if (path === 'orders') {
+        if (allowed(OPERATIONS)) {
+          saleCatalogReady = false; updateCheckoutSummary();
+          const catalog = await Promise.all([api('branches'), api('customers'), api('menu')]);
+          if (request !== viewVersion || version !== sessionVersion) return;
+          loadCheckout(catalog);
+        }
+        renderOrders(data, target);
+      }
       else if (path === 'accounts') { accountRows = data; renderAccounts(data, target); }
       else if (path === 'loyalty') {
         const balances = allowed(['admin']) ? await api('customers') : [];
@@ -719,8 +909,15 @@
       else if (path === 'stock') {
         stockRows = data;
         resetEditor('restock'); resetEditor('stock-editor');
-        render(data, target, allowed(['admin']) ? (stock, cell) =>
-          cell.append(action('Edit stock', () => run(['admin'], () => chooseStockRow(stock)))) : undefined);
+        renderStock(data, target);
+      }
+      else if (path === 'analytics/stock-forecast') {
+        const branches = await api('branches');
+        if (request !== viewVersion || version !== sessionVersion) return;
+        const select = field(byId('forecast-filters'), 'branch_id'), selected = select.value;
+        setChoices(select, new Map(branches.map(branch => [branch.id, branch.name])), 'All branches');
+        select.value = selected;
+        renderForecast(data, target);
       }
       else if (path === 'profiles/me') {
         target.replaceChildren(
@@ -796,6 +993,28 @@
     message('Signed in.'); await loadView('menu');
   });
   byId('logout').onclick = () => { endSession(); message('Signed out.'); };
+  byId('cart-add').onclick = () => {
+    if (!allowed(OPERATIONS) || byId('checkout').dataset.busy || pendingSale?.uncertain) return;
+    try {
+      const form = byId('checkout'), id = Number(field(form, 'menu_item_id').value);
+      if (!saleCatalogReady || !saleMenu.some(item => item.id === id && item.active)) throw new Error('Choose an available dish.');
+      const quantity = wholeNumber(field(form, 'quantity').value, 'Quantity to add', 1, 100);
+      if (!saleLines.has(id) && saleLines.size >= 20) throw new Error('A bill supports up to 20 different dishes.');
+      const combined = quantity + (saleLines.has(id) ? wholeNumber(saleLines.get(id), 'Existing quantity', 1, 100) : 0);
+      if (combined > 100) throw new Error('Each dish is limited to 100 servings per bill.');
+      saleLines.set(id, String(combined)); field(form, 'quantity').value = '1'; renderCart(); message('');
+    } catch (error) { message(error.message, true); }
+  };
+  byId('cart-clear').onclick = () => {
+    if (!allowed(OPERATIONS) || byId('checkout').dataset.busy || pendingSale?.uncertain) return;
+    saleLines.clear(); field(byId('checkout'), 'redeem_points').value = '0'; renderCart();
+  };
+  for (const key of ['branch_id', 'customer_id', 'redeem_points']) {
+    field(byId('checkout'), key).addEventListener(key === 'redeem_points' ? 'input' : 'change', updateCheckoutSummary);
+  }
+  for (const key of ['menu_item_id', 'quantity']) field(byId('checkout'), key).addEventListener('keydown', event => {
+    if (event.key === 'Enter') { event.preventDefault(); byId('cart-add').click(); }
+  });
   byId('customer-view-orders').onclick = () => loadView('orders');
   const todayParts = Object.fromEntries(new Intl.DateTimeFormat('en', {timeZone: 'Asia/Singapore',
     year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(new Date()).map(part => [part.type, part.value]));
@@ -864,20 +1083,39 @@
     message('Customer points updated. The correction is recorded in Points history.'); await loadView('loyalty');
   });
   handleForm(byId('checkout'), OPERATIONS, async data => {
-    const cart = {branch_id: Number(data.branch_id), customer_id: Number(data.customer_id), redeem_points: Number(data.redeem_points),
-      lines: [{menu_item_id: Number(data.menu_item_id), quantity: Number(data.quantity)}]};
+    const cart = pendingSale?.uncertain ? pendingSale.cart : validateCheckout(data);
     const signature = JSON.stringify(cart);
-    if (!pendingSale || pendingSale.signature !== signature) pendingSale = {signature, key: crypto.randomUUID()};
-    const result = await api('orders', 'POST', {...cart, request_key: pendingSale.key});
-    pendingSale = null; message('Sale completed. Order ' + result.order_id + '.'); await loadView('orders');
-  });
+    if (!pendingSale || pendingSale.signature !== signature) pendingSale = {signature, key: crypto.randomUUID(), cart};
+    let result;
+    try { result = await api('orders', 'POST', {...cart, request_key: pendingSale.key}); }
+    catch (error) {
+      if (!(error instanceof Cancelled) && pendingSale) {
+        pendingSale.uncertain = !error.status || error.status >= 500 || [408, 429].includes(error.status);
+        if (!pendingSale.uncertain) pendingSale = null;
+      }
+      throw error;
+    }
+    clearCheckout();
+    message('Sale completed. Order ' + result.order_id + '.'); await loadView('orders');
+    try { await showReceipt(result.order_id); }
+    catch (error) {
+      if (!(error instanceof Cancelled)) message('Sale completed. Order ' + result.order_id + '. Use View receipt to open the receipt.');
+    }
+  }, checkoutSnapshot);
   handleForm(byId('restock'), OPERATIONS, async data => {
     if (!stockRows.some(row => String(row.branch_id) === data.branch_id && String(row.ingredient_id) === data.ingredient_id))
       throw new Error('Choose a branch and ingredient from the stock list.');
     validateStockQuantity(data.quantity, false);
-    await api('stock/receipts', 'POST', {branch_id: Number(data.branch_id), ingredient_id: Number(data.ingredient_id), quantity: data.quantity, note: data.note});
-    message('Receipt recorded.'); await loadView('stock');
+    const delivery = {branch_id: Number(data.branch_id), ingredient_id: Number(data.ingredient_id),
+      quantity: Number(data.quantity).toFixed(3), note: data.note, reference: data.reference};
+    const signature = JSON.stringify(delivery);
+    if (!pendingDelivery || pendingDelivery.signature !== signature) pendingDelivery = {signature, key: crypto.randomUUID()};
+    const receipt = await api('stock/receipts', 'POST', {...delivery, request_key: pendingDelivery.key});
+    pendingDelivery = null;
+    resetEditor('restock');
+    message('Delivery recorded once. Receipt ' + receipt.receipt_id + '.'); await loadView('stock');
   });
+  handleForm(byId('forecast-filters'), OPERATIONS, () => loadView('analytics/stock-forecast'));
   handleForm(byId('stock-editor'), ['admin'], async data => {
     if (!data.branch_id || !data.ingredient_id || data.expected_quantity === '') throw new Error('Choose a branch and ingredient first.');
     validateStockQuantity(data.quantity, true);
@@ -939,6 +1177,9 @@
   }).catch(showError));
   updateVisibility();
   api('health').then(status => {
-    byId('health').textContent = 'SQL: ' + status.sql + ' (' + status.sql_dialect + ') · MongoDB: ' + status.mongo;
+    const ready = status.sql === 'connected' && status.mongo === 'connected';
+    byId('health').textContent = ready ? 'All systems ready' : 'Some services are unavailable';
+    byId('health').dataset.status = ready ? 'ready' : 'unavailable';
+    byId('health').title = 'SQL: ' + status.sql + ' · MongoDB: ' + status.mongo;
   }).catch(() => { byId('health').textContent = 'Service unavailable'; });
 })();

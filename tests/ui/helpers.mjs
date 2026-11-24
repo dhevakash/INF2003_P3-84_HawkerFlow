@@ -74,7 +74,7 @@ export async function view(app, path) {
   await waitFor(() => button.getAttribute('aria-current') === 'page' && !app.id('results').querySelector('.loading'), 'view ' + path);
 }
 export function button(parent, text) {
-  const result = [...parent.querySelectorAll('button')].find(element => element.textContent === text);
+  const result = [...parent.querySelectorAll('button')].find(element => element.textContent.replace(/\s+/g, ' ').trim() === text);
   if (!result) throw new Error('Missing button: ' + text);
   return result;
 }
@@ -88,6 +88,10 @@ export function mockedApp(role = 'admin') {
   const defaults = {
     health: {sql: 'connected', sql_dialect: 'test', mongo: 'connected'},
     menu: [{id: 1, name: 'Rice meal', price: '5.00', active: true}],
+    branches: [{id: 1, name: 'Test kitchen', address: 'Fictional'}],
+    'orders/99': {order_id: 99, branch: {id: 1, name: 'Test kitchen'}, created_at: '2026-11-24T00:00:00Z',
+      lines: [{menu_item_id: 1, name: 'Rice meal', quantity: 1, unit_price: '5.00', line_total: '5.00'}],
+      subtotal: '5.00', discount: '0.00', total: '5.00', points_earned: 5, points_redeemed: 0},
     stock: [{branch_id: 1, branch: 'Demo branch', ingredient_id: 1, ingredient: 'Rice', unit: 'g', quantity: '10.000'}],
     ingredients: [{id: 1, name: 'Rice', unit: 'g'}, {id: 2, name: 'Oil', unit: 'kg'}, {id: 3, name: 'Eggs', unit: 'pcs'}],
     recipes: [{menu_item_id: 1, menu_item: 'Rice meal', ingredient_id: 1, ingredient: 'Rice', unit: 'g', quantity: '2.000'}],

@@ -74,10 +74,12 @@ class RecipeComponent(Base):
 
 class BranchStock(Base):
     __tablename__ = 'branch_stock'
-    __table_args__ = (CheckConstraint('quantity >= 0', name='ck_stock_quantity'),)
+    __table_args__ = (CheckConstraint('quantity >= 0', name='ck_stock_quantity'),
+                      CheckConstraint('reorder_level >= 0', name='ck_stock_reorder_level'))
     branch_id: Mapped[int] = mapped_column(ForeignKey('branches.id'), primary_key=True)
     ingredient_id: Mapped[int] = mapped_column(ForeignKey('ingredients.id'), primary_key=True)
     quantity: Mapped[Decimal] = mapped_column(Numeric(14, 3), default=0)
+    reorder_level: Mapped[Decimal] = mapped_column(Numeric(14, 3), default=0, server_default=text('0'))
 
 
 class Order(Base):
@@ -114,13 +116,19 @@ class OrderLine(Base):
 
 class StockReceipt(Base):
     __tablename__ = 'stock_receipts'
-    __table_args__ = (CheckConstraint('quantity > 0', name='ck_receipt_quantity'),)
+    __table_args__ = (CheckConstraint('quantity > 0', name='ck_receipt_quantity'),
+                      UniqueConstraint('request_key', name='uq_stock_receipt_request'))
     id: Mapped[int] = mapped_column(primary_key=True)
     branch_id: Mapped[int] = mapped_column(ForeignKey('branches.id'))
     ingredient_id: Mapped[int] = mapped_column(ForeignKey('ingredients.id'))
     quantity: Mapped[Decimal] = mapped_column(Numeric(14, 3))
     actor_user_id: Mapped[int] = mapped_column(ForeignKey('users.id'))
     note: Mapped[str] = mapped_column(String(255), default='')
+    reference: Mapped[str] = mapped_column(String(100), default='', server_default=text("''"))
+    # Nullable for historical/seed deliveries; every application receipt supplies these.
+    request_key: Mapped[str | None] = mapped_column(String(80))
+    request_hash: Mapped[str | None] = mapped_column(String(64))
+    balance_after: Mapped[Decimal | None] = mapped_column(Numeric(14, 3))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 

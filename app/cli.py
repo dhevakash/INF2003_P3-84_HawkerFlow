@@ -22,20 +22,21 @@ from app.nosql import initialize_mongo, mongo_db
 from app.schemas import CheckoutInput, InitialAdminInput
 from app.services.accounts import AccountSetupError, bootstrap_admin
 from app.services.checkout import checkout
+from app.demo_data import (BRANCH_NAMES, CUSTOMER_NAMES, INGREDIENT_NAMES, MENU,
+                           sample_review, refresh_demo_sql, refresh_demo_reviews)
 
 
 def seed_sql():
-    rng = random.Random(20261002)
     with SessionLocal.begin() as session:
         existing = session.scalar(select(Branch).order_by(Branch.id))
-        if existing and existing.name != 'HawkerFlow Demo 1':
+        if existing and existing.name not in {'HawkerFlow Demo 1', BRANCH_NAMES[0]}:
             raise RuntimeError('Seed expects a dedicated empty/demo database. No existing data was changed.')
         if not existing:
             with (ROOT / 'data/raw/nea_hawker_centres.csv').open(newline='', encoding='utf-8-sig') as stream:
                 locations = list(csv.DictReader(stream))[:5]
-            session.add_all([Branch(id=i, name=f'HawkerFlow Demo {i}', address=row['location_of_centre'],
+            session.add_all([Branch(id=i, name=BRANCH_NAMES[i-1], address=row['location_of_centre'],
                 source_label='fictional branch; address from historical NEA snapshot') for i, row in enumerate(locations, 1)])
-            customers = [Customer(id=i, name=f'Customer {i}', email=f'customer{i}@hawkerflow.local') for i in range(1, 51)]
+            customers = [Customer(id=i, name=name, email=f'customer{i}@hawkerflow.local') for i, name in enumerate(CUSTOMER_NAMES,1)]
             session.add_all(customers)
             session.flush()
             password = hash_password('DemoPass123!')
@@ -45,16 +46,15 @@ def seed_sql():
                             for i, c in enumerate(customers, 1)])
             session.flush()
             actor_user_id = session.scalar(select(User.id).where(User.email == 'manager@hawkerflow.local'))
-            ingredients = ['Rice', 'Chicken', 'Noodles', 'Tofu', 'Egg mixture', 'Cabbage', 'Carrot', 'Fish',
-                           'Beef', 'Onion', 'Garlic', 'Chilli', 'Oil', 'Soy sauce', 'Spice mix']
+            ingredients = INGREDIENT_NAMES
             session.add_all([Ingredient(id=i, name=name, unit='g') for i, name in enumerate(ingredients, 1)])
-            session.add_all([MenuItem(id=i, name=f'Demo Meal {i:02d}', price=Decimal('3.50') + Decimal(i) / 2)
-                            for i in range(1, 21)])
+            session.add_all([MenuItem(id=i, name=name, price=Decimal(price))
+                            for i,(name,price,recipe) in enumerate(MENU,1)])
             session.flush()
-            for item_id in range(1, 21):
-                for ingredient_id in rng.sample(range(1, 16), 3):
+            for item_id, (_, _, recipe) in enumerate(MENU,1):
+                for ingredient_id, quantity in recipe.items():
                     session.add(RecipeComponent(menu_item_id=item_id, ingredient_id=ingredient_id,
-                                                quantity=Decimal(rng.randrange(20, 151))))
+                                                quantity=Decimal(quantity)))
             for branch_id in range(1, 6):
                 for ingredient_id in range(1, 16):
                     quantity = Decimal('500000.000')
@@ -90,7 +90,7 @@ def seed_mongo():
         rating = index % 5 + 1
         db.reviews.update_one({'order_id': order.id}, {'$setOnInsert': {
             'customer_id': order.customer_id, 'branch_id': order.branch_id, 'rating': rating,
-            'text': 'Synthetic demo feedback: ' + ('long wait at lunch' if rating <= 2 else 'tasty meal and friendly service'),
+            'text': sample_review(index, rating),
             'tags': ['waiting-time', 'service'] if rating <= 2 else ['food'],
             'category_ratings': {'food': rating}, 'replies': [], 'source': 'synthetic_purchase',
             'created_at': order.created_at.replace(tzinfo=timezone.utc)}}, upsert=True)
@@ -140,7 +140,7 @@ def admin_credentials(email):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['init-db', 'init-admin', 'seed', 'export-schema', 'import-uci'])
+    parser.add_argument('command', choices=['init-db', 'init-admin', 'seed', 'refresh-demo-data', 'export-schema', 'import-uci'])
     parser.add_argument('--sql-only', action='store_true', help='SQLite/local SQL preview only; not a complete DBMS demo')
     parser.add_argument('--file', help='Path to the real yelp_labelled.txt for import-uci')
     parser.add_argument('--email', help='Initial Admin email for init-admin; prompts if omitted')
@@ -163,6 +163,15 @@ def main():
             print(f'Initial Admin created (account ID {result.account_id}). Sign in with the supplied credentials.')
         else:
             print(f'An Admin already exists (account ID {result.account_id}); no account or password was changed.')
+    elif args.command == 'refresh-demo-data':
+        with SessionLocal() as session:
+            counts = refresh_demo_sql(session)
+        if not args.sql_only:
+            db = mongo_db()
+            with SessionLocal() as session:
+                orders = list(session.scalars(select(Order).where(Order.request_key.like('seed-order-%')).order_by(Order.id).limit(40)))
+            counts['review_texts'] = refresh_demo_reviews(db.reviews, orders)
+        print(counts)
     elif args.command == 'seed':
         seed_sql()
         if not args.sql_only:

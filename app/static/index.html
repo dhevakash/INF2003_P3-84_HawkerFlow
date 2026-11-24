@@ -1,208 +1,1106 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>HawkerFlow</title><link rel="stylesheet" href="/static/style.css?v=20261104-7">
-  <script src="/static/app.js?v=20261104-7" defer></script>
-</head>
-<body>
-<header><a href="/" class="brand">HawkerFlow<span>Team 84 · INF2003</span></a><a href="/docs" target="_blank" rel="noopener">API explorer ↗</a></header>
-<main>
-  <section class="intro"><p class="eyebrow">LOCAL F&amp;B OPERATIONS</p><h1>Good food.<br>Better decisions.</h1><p>Manage your sales, ingredient stock and customer feedback in one place.</p><p id="health" class="badge">Checking services…</p></section>
-  <section class="card" id="login-card">
-    <h2>Sign in</h2>
-    <form id="login" method="post">
-      <label>Email<input name="email" type="email" autocomplete="username" maxlength="180" required></label>
-      <label>Password<input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
-      <button type="submit">Sign in</button>
-    </form>
-    <p>New customer? <button type="button" id="show-signup" class="text-button">Create a customer account</button></p>
-  </section>
-  <section class="card" id="signup-card" hidden>
-    <h2>Create a customer account</h2><p>Keep track of your purchases, points and food preferences.</p>
-    <form id="signup" method="post">
-      <label>Name<input name="name" autocomplete="name" maxlength="120" required></label>
-      <label>Email<input name="email" type="email" autocomplete="email" maxlength="180" required></label>
-      <label>Birthday (optional)<input name="birthday" type="date" autocomplete="bday" min="1000-01-01" aria-describedby="signup-birthday-help"></label>
-      <p id="signup-birthday-help" class="muted">You can leave your birthday blank.</p>
-      <label>Password<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
-      <label>Confirm password<input name="confirm_password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
-      <p class="muted">Use a password of 12–128 characters. Staff accounts are created by an Admin.</p>
-      <button type="submit">Create customer account</button>
-    </form>
-    <button type="button" id="show-login" class="text-button">Back to sign in</button>
-  </section>
-  <p id="message" role="status" aria-live="polite" tabindex="-1"></p>
-  <section id="workspace" hidden>
-    <div class="toolbar"><div><h2 id="welcome">Workspace</h2><p id="role-description" class="muted"></p></div><button type="button" id="logout" class="secondary">Sign out</button></div>
-    <section id="customer-summary" class="card" data-roles="customer" hidden>
-      <h3>Your account</h3><p id="customer-points" aria-live="polite">Loading points balance…</p>
-      <p id="customer-birthday" class="muted" hidden></p>
-      <button type="button" id="customer-view-orders" class="secondary">View my purchases</button>
-    </section>
-    <nav id="tabs" aria-label="Workspace">
-      <button type="button" data-view="menu" data-roles="admin staff customer" hidden>Menu</button>
-      <button type="button" data-view="orders" data-roles="admin staff customer" hidden>Orders</button>
-      <button type="button" data-view="stock" data-roles="admin staff" hidden>Stock</button>
-      <button type="button" data-view="recipes" data-roles="admin staff" hidden>Recipes</button>
-      <button type="button" data-view="stock/movements" data-roles="admin staff" hidden>Stock movements</button>
-      <button type="button" data-view="customers" data-roles="admin staff" hidden>Customers</button>
-      <button type="button" data-view="loyalty" data-roles="admin staff customer" hidden>Points history</button>
-      <button type="button" data-view="reviews" data-roles="admin staff customer" hidden>My feedback</button>
-      <button type="button" data-view="reviews/shared" data-roles="admin staff customer" hidden>Others&rsquo; feedback</button>
-      <button type="button" data-view="analytics/sql" data-roles="admin staff" hidden>Sales insights</button>
-      <button type="button" data-view="analytics/mongo" data-roles="admin staff" hidden>Feedback insights</button>
-      <button type="button" data-view="profiles/me" data-roles="customer" hidden>My preferences</button>
-      <button type="button" data-view="profiles" data-roles="admin" hidden>Customer preferences</button>
-      <button type="button" data-view="accounts" data-roles="admin" hidden>Accounts</button>
-    </nav>
-    <div class="toolbar"><h3 id="view-title">Menu</h3><button type="button" id="refresh-view" class="secondary">Refresh</button></div>
-    <section class="card" data-panel="menu" data-roles="admin staff" hidden>
-      <h3 id="menu-editor-title">Add a menu item</h3>
-      <form id="menu-editor" class="form-grid">
-        <input type="hidden" name="id">
-        <label>Name<input name="name" maxlength="120" required></label>
-        <label>Price<input name="price" type="number" min="0.01" step="0.01" required></label>
-        <label class="checkbox-label"><input name="active" type="checkbox" checked> Available for sale</label>
-        <div class="actions"><button type="submit">Save menu item</button><button type="button" data-reset="menu-editor" class="secondary">Cancel edit</button></div>
-      </form>
-    </section>
-    <section class="card" data-panel="recipes" data-roles="admin" hidden>
-      <h3>Edit recipe</h3>
-      <form id="recipe-editor">
-        <label>Menu item<select name="menu_item_id" required><option value="">Choose a menu item</option></select></label>
-        <p id="recipe-editor-context" class="muted">Choose a menu item to load or create its recipe.</p>
-        <div id="recipe-components" class="recipe-components"></div>
-        <div class="actions"><button type="button" id="add-recipe-ingredient" class="secondary">Add ingredient</button><button type="submit">Save recipe</button><button type="button" data-reset="recipe-editor" class="secondary">Cancel edit</button></div>
-      </form>
-      <p class="muted">Quantities are per serving, using each ingredient's unit. Use positive numbers with up to three decimal places. Changes apply to future sales; past orders and stock movements stay unchanged.</p>
-    </section>
-    <section class="card" data-panel="orders" data-roles="admin staff" hidden>
-      <h3>Complete a cash sale</h3>
-      <form id="checkout" class="form-grid">
-        <label>Branch ID<input name="branch_id" type="number" min="1" required></label>
-        <label>Customer ID<input name="customer_id" type="number" min="1" required></label>
-        <label>Menu item ID<input name="menu_item_id" type="number" min="1" required></label>
-        <label>Quantity<input name="quantity" type="number" min="1" max="100" value="1" required></label>
-        <label>Points to redeem<input name="redeem_points" type="number" min="0" max="1000000" value="0" required></label>
-        <button type="submit">Complete sale</button>
-      </form><p class="muted">One menu item per sale. An unchanged sale can be retried safely after a connection error.</p>
-    </section>
-    <section class="card" data-panel="stock" data-roles="admin staff" hidden>
-      <h3>Receive ingredients</h3>
-      <form id="restock" class="form-grid">
-        <label>Branch<select name="branch_id" required><option value="">Choose a branch</option></select></label>
-        <label>Ingredient<select name="ingredient_id" required disabled><option value="">Choose a branch first</option></select></label>
-        <label><span id="restock-quantity-label">Quantity</span><input name="quantity" type="text" inputmode="decimal" data-stock-quantity pattern="[0-9]+([.][0-9]{1,3})?" maxlength="15" required aria-describedby="restock-quantity-help"></label>
-        <label>Note<input name="note" maxlength="255"></label><button type="submit">Record receipt</button>
-      </form><p id="restock-quantity-help" class="muted">Use numbers only, with up to three decimal places. Receipt quantities must be greater than zero.</p>
-    </section>
-    <section class="card" data-panel="stock" data-roles="admin" hidden>
-      <h3>Correct stock quantity</h3>
-      <p id="stock-editor-context" class="muted">Choose a branch and ingredient here, or select Edit stock in the table below.</p>
-      <form id="stock-editor" class="form-grid">
-        <input type="hidden" name="expected_quantity">
-        <label>Branch<select name="branch_id" required><option value="">Choose a branch</option></select></label>
-        <label>Ingredient<select name="ingredient_id" required disabled><option value="">Choose a branch first</option></select></label>
-        <label><span id="stock-quantity-label">Correct quantity</span><input name="quantity" type="text" inputmode="decimal" data-stock-quantity pattern="[0-9]+([.][0-9]{1,3})?" maxlength="15" required disabled aria-describedby="stock-quantity-help"></label>
-        <label>Reason<textarea name="reason" maxlength="255" required disabled></textarea></label>
-        <div class="actions"><button type="submit">Save stock correction</button><button type="button" data-reset="stock-editor" class="secondary">Cancel edit</button></div>
-      </form>
-      <p id="stock-quantity-help" class="muted">Use numbers only, with up to three decimal places. Zero is allowed. Each correction records who changed the quantity and why. To add a delivery, use Receive ingredients.</p>
-    </section>
-    <section class="card" data-panel="loyalty" data-roles="admin" hidden>
-      <h3>Correct customer points</h3>
-      <form id="points-editor" class="form-grid">
-        <label>Customer<select name="customer_id" required><option value="">Choose a customer</option></select></label>
-        <label>Change<select name="action"><option value="edit">Set total balance</option><option value="remove">Remove points</option></select></label>
-        <p id="points-current-balance" class="muted">Choose a customer here, or use Edit points / Remove points in the history below.</p>
-        <input type="hidden" name="expected_points">
-        <label><span id="points-value-label">New total points</span><input name="value" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="10" required disabled></label>
-        <label>Reason<textarea name="reason" maxlength="255" required disabled></textarea></label>
-        <div class="actions"><button type="submit">Save points change</button><button type="button" data-reset="points-editor" class="secondary">Cancel edit</button></div>
-      </form>
-      <p class="muted">Set the corrected total or remove a chosen amount of available points. Each change records the reason, Admin and before/after balance. Original earnings, redemptions and orders stay in the history.</p>
-    </section>
-    <section class="card" data-panel="customers" data-roles="admin staff" hidden>
-      <h3 id="customer-editor-title">Add a customer record</h3>
-      <form id="customer-editor" class="form-grid">
-        <input type="hidden" name="id">
-        <label>Name<input name="name" maxlength="120" required></label>
-        <label>Email<input name="email" type="email" maxlength="180" required></label>
-        <div class="actions"><button type="submit">Save customer record</button><button type="button" data-reset="customer-editor" class="secondary">Cancel edit</button></div>
-      </form><p class="muted">Customer records support sales and loyalty. Creating a record does not create a login account.</p>
-    </section>
-    <section class="card" data-panel="reviews" data-roles="admin customer" hidden>
-      <h3 id="review-editor-title">Review a purchase</h3>
-      <form id="review-editor">
-        <input type="hidden" name="editing">
-        <label>Order ID<input name="order_id" type="number" min="1" list="own-order-ids" required></label>
-        <datalist id="own-order-ids"></datalist>
-        <label>Rating<input name="rating" type="number" min="1" max="5" value="5" required></label>
-        <label>Feedback<textarea name="text" minlength="3" maxlength="2000" required></textarea></label>
-        <label>Tags (comma separated)<input name="tags" maxlength="409"></label>
-        <div class="form-grid">
-          <label>Food rating (optional)<input name="food" type="number" min="1" max="5"></label>
-          <label>Service rating (optional)<input name="service" type="number" min="1" max="5"></label>
-          <label>Value rating (optional)<input name="value" type="number" min="1" max="5"></label>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>HawkerFlow — Good food. Great flow.</title>
+    <meta
+      name="description"
+      content="A little less admin. A little more flavour. Your hawker counter, kitchen stock and customer connections, together."
+    />
+    <link
+      rel="preload"
+      href="/static/fonts/space-grotesk.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="/static/style.css?v=20261124-cart" />
+    <script src="/static/app.js?v=20261124-cart" defer=""></script>
+    <script type="module" src="/static/experience.js?v=20261124-cart"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#access">Skip to sign in</a>
+    <header class="site-header">
+      <a href="/" class="brand" aria-label="HawkerFlow home"
+        ><svg viewBox="0 0 40 40" aria-hidden="true">
+          <path
+            d="M5 23h30c-2 9-8 12-15 12S7 32 5 23Z"
+            fill="currentColor"
+          ></path>
+          <path
+            d="M12 16c-4-5 5-5 1-10m8 10c-4-5 5-5 1-10m8 10c-4-5 5-5 1-10"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          ></path></svg
+        >hawkerflow<span class="brand-period">.</span></a
+      >
+      <nav class="site-links" aria-label="Main navigation">
+        <a href="#experience" class="landing-link">Overview</a
+        ><a href="#access" class="header-access landing-link">Open workspace</a
+        ><span class="workspace-label">A good day starts here.</span>
+      </nav>
+    </header>
+    <main id="main-content">
+      <section
+        id="experience"
+        class="experience"
+        aria-label="The HawkerFlow experience"
+      >
+        <div class="experience-stage" id="experience-stage">
+          <div class="story-layout">
+            <div class="story-text">
+              <div class="story-copy" data-story-panel="0">
+                <h1>Good food.<br /><em>Great flow.</em></h1>
+                <p class="story-description">
+                  Your orders, kitchen stock and customer points, together.
+                </p>
+                <a href="#access" class="button button-dark">Open workspace</a>
+              </div>
+              <div class="story-copy" data-story-panel="1" hidden="">
+                <h2>Every grain.<br /><em>Accounted for.</em></h2>
+                <p class="story-description">
+                  Track ingredients, spot low stock and plan your next delivery.
+                </p>
+                <a href="#access" class="button button-dark">Open workspace</a>
+              </div>
+              <div class="story-copy" data-story-panel="2" hidden="">
+                <h2>Small moments.<br /><em>Lasting loyalty.</em></h2>
+                <p class="story-description">
+                  Keep purchase history, points and customer feedback connected.
+                </p>
+                <a href="#access" class="button button-dark">Open workspace</a>
+              </div>
+            </div>
+            <div class="scene-visual">
+              <div class="scene-fallback" aria-hidden="true">
+                <img
+                  src="/static/bowl-fallback.svg"
+                  alt=""
+                  width="900"
+                  height="760"
+                  fetchpriority="high"
+                />
+              </div>
+              <canvas
+                id="food-scene"
+                aria-label="An interactive 3D hawker rice bowl"
+                role="img"
+              ></canvas>
+            </div>
+          </div>
+          <div class="story-footer">
+            <nav class="story-chapters" aria-label="Experience chapters">
+              <button type="button" data-chapter="0" aria-current="step">
+                The counter</button
+              ><button type="button" data-chapter="1">The kitchen</button
+              ><button type="button" data-chapter="2">The people</button>
+            </nav>
+            <div class="scene-controls">
+              <button
+                id="scene-turn"
+                type="button"
+                aria-label="Rotate the bowl"
+              >
+                Rotate bowl <span aria-hidden="true">↻</span></button
+              ><button id="scene-motion" type="button" aria-pressed="false">
+                Pause motion
+              </button>
+            </div>
+          </div>
+          <div class="story-progress" aria-hidden="true">
+            <span id="story-progress-fill"></span>
+          </div>
         </div>
-        <div class="actions"><button type="submit">Save review</button><button type="button" data-reset="review-editor" class="secondary">Cancel edit</button></div>
-      </form>
-    </section>
-    <section class="card" data-panel="profiles/me profiles" data-roles="admin customer" hidden>
-      <h3 id="profile-editor-title">Food preferences</h3>
-      <form id="profile-editor">
-        <label data-roles="admin" hidden>Customer ID<input name="customer_id" type="number" min="1"></label>
-        <label>Dietary preferences (comma separated)<input name="dietary_preferences" maxlength="409"></label>
-        <label>Favourite tags (comma separated)<input name="favourite_tags" maxlength="409"></label>
-        <p class="muted">Up to 10 values per field; each value can contain up to 40 characters.</p>
-        <button type="submit">Save preferences</button>
-      </form>
-    </section>
-    <section class="card" data-panel="accounts" data-roles="admin" hidden>
-      <h3>Create an account</h3>
-      <form id="account-editor" method="post" class="form-grid">
-        <label>Email<input name="email" type="email" autocomplete="off" maxlength="180" required></label>
-        <label>Role<select name="role" required><option value="staff">Staff</option><option value="admin">Admin</option><option value="customer">Customer</option></select></label>
-        <label id="account-create-name" hidden>Customer name<input name="name" maxlength="120" disabled></label>
-        <label>Initial password<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
-        <label>Confirm password<input name="confirm_password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
-        <button type="submit">Create account</button>
-      </form><p class="muted">Role changes update the existing account. Existing IDs and purchase links stay intact.</p>
-    </section>
-    <section data-panel="accounts" data-roles="admin" hidden>
-      <div class="card" id="account-details-card" hidden>
-        <h3>Edit account details</h3><p id="account-details-context" class="muted"></p>
-        <form id="account-details" method="post" class="form-grid">
-          <input name="account_id" type="hidden">
-          <label>Email<input name="email" type="email" maxlength="180" autocomplete="off" required></label>
-          <label id="account-details-name">Customer name<input name="name" maxlength="120"></label>
-          <div class="actions"><button type="submit">Save details</button><button type="button" class="secondary" data-reset="account-details">Cancel edit</button></div>
-        </form><p class="muted">Changing the email ends this account's existing sessions. Account IDs, points and purchase links stay intact.</p>
-      </div>
-      <div class="card" id="account-password-card" hidden>
-        <h3>Reset account password</h3><p id="account-password-context" class="muted"></p>
-        <form id="account-password" method="post" class="form-grid">
-          <input name="account_id" type="hidden">
-          <label>New password<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
-          <label>Confirm new password<input name="confirm_password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
-          <div class="actions"><button type="submit">Reset password</button><button type="button" class="secondary" data-reset="account-password">Cancel reset</button></div>
-        </form><p class="muted">The old password and existing sessions will stop working. Disabled accounts stay disabled.</p>
-      </div>
-      <div class="card">
-        <form id="account-search" role="search" class="inline-form">
-          <label>Search all accounts<input name="query" type="search" maxlength="180" placeholder="Email, name, role or ID" autocomplete="off"></label>
-          <button type="submit">Search</button><button type="button" id="account-search-clear" class="secondary">Clear search</button>
+      </section>
+
+      <section id="access" class="access-section">
+        <div class="access-copy">
+          <h2>Your workspace.<br /><em>Your kind of day.</em></h2>
+          <p>Sign in to continue.</p>
+          <p id="health" class="badge">Checking services…</p>
+        </div>
+        <div class="access-forms">
+          <section class="card" id="login-card">
+            <p class="eyebrow">WELCOME TO HAWKERFLOW</p>
+            <h2>Sign in</h2>
+            <form id="login" method="post">
+              <label
+                >Email<input
+                  name="email"
+                  type="email"
+                  autocomplete="username"
+                  maxlength="180"
+                  required=""
+              /></label>
+              <label
+                >Password<input
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  maxlength="128"
+                  required=""
+              /></label>
+              <button type="submit">Sign in</button>
+            </form>
+            <p>
+              New customer?
+              <button type="button" id="show-signup" class="text-button">
+                Create a customer account
+              </button>
+            </p>
+          </section>
+          <section class="card" id="signup-card" hidden="">
+            <h2>Create a customer account</h2>
+            <p>Keep track of your purchases, points and food preferences.</p>
+            <form id="signup" method="post">
+              <label
+                >Name<input
+                  name="name"
+                  autocomplete="name"
+                  maxlength="120"
+                  required=""
+              /></label>
+              <label
+                >Email<input
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  maxlength="180"
+                  required=""
+              /></label>
+              <label
+                >Birthday (optional)<input
+                  name="birthday"
+                  type="date"
+                  autocomplete="bday"
+                  min="1000-01-01"
+                  aria-describedby="signup-birthday-help"
+              /></label>
+              <p id="signup-birthday-help" class="muted">
+                You can leave your birthday blank.
+              </p>
+              <label
+                >Password<input
+                  name="password"
+                  type="password"
+                  autocomplete="new-password"
+                  minlength="12"
+                  maxlength="128"
+                  required=""
+              /></label>
+              <label
+                >Confirm password<input
+                  name="confirm_password"
+                  type="password"
+                  autocomplete="new-password"
+                  minlength="12"
+                  maxlength="128"
+                  required=""
+              /></label>
+              <p class="muted">
+                Use a password of 12–128 characters. Staff accounts are created
+                by an Admin.
+              </p>
+              <button type="submit">Create customer account</button>
+            </form>
+            <button type="button" id="show-login" class="text-button">
+              Back to sign in
+            </button>
+          </section>
+        </div>
+      </section>
+      <p id="message" role="status" aria-live="polite" tabindex="-1"></p>
+      <section id="workspace" hidden="">
+        <aside class="workspace-sidebar">
+          <div class="sidebar-heading">
+            <span class="sidebar-mark" aria-hidden="true">hf.</span>
+            <div>
+              YOUR DAILY WORKSPACE<small id="workspace-role">Signed in</small>
+            </div>
+          </div>
+          <nav id="tabs" aria-label="Workspace">
+            <button
+              type="button"
+              data-view="menu"
+              data-roles="admin staff customer"
+              hidden=""
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h10"></path></svg
+              >Menu
+            </button>
+            <button
+              type="button"
+              data-view="orders"
+              data-roles="admin staff customer"
+              hidden=""
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 3h10v18l-5-3-5 3V3Z M10 8h4m-4 4h4"></path></svg
+              >Orders
+            </button>
+            <button
+              type="button"
+              data-view="stock"
+              data-roles="admin staff"
+              hidden=""
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="m12 3 9 5-9 5-9-5 9-5Z M3 8v8l9 5 9-5V8M12 13v8"
+                ></path></svg
+              >Stock
+            </button>
+            <button
+              type="button"
+              data-view="analytics/stock-forecast"
+              data-roles="admin staff"
+              hidden=""
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 19h16M6 15l4-5 4 2 4-7"></path></svg
+              >Stock forecast
+            </button>
+            <button
+              type="button"
+              data-view="recipes"
+              data-roles="admin staff"
+              hidden=""
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 4h14v16H5V4Z M9 8h6m-6 4h6m-6 4h3"></path></svg
+              >Recipes
+            </button>
+            <button
+              type="button"
+              data-view="stock/movements"
+              data-roles="admin staff"
+              hidden=""
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 7h16m-4-4 4 4-4 4M21 17H5m4-4-4 4 4 4"></path></svg
+              >Stock movements
+            </button>
+            <button
+              type="button"
+              data-view="customers"
+              data-roles="admin staff"
+              hidden=""
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M15 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM5 21v-3a7 7 0 0 1 14 0v3"
+                ></path></svg
+              >Customers
+            </button>
+            <button
+              type="button"
+              data-view="loyalty"
+              data-roles="admin staff customer"
+              hidden=""
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"
+                ></path></svg
+              >Points history
+            </button>
+            <button
+              type="button"
+              data-view="reviews"
+              data-roles="admin staff customer"
+              hidden=""
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4h16v12H9l-5 4V4Z M8 8h8m-8 4h5"></path></svg
+              >My feedback
+            </button>
+            <button
+              type="button"
+              data-view="reviews/shared"
+              data-roles="admin staff customer"
+              hidden=""
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 5h13v10H8l-5 4V5Z M19 9h2v12l-5-3h-4"></path></svg
+              >Others’ feedback
+            </button>
+            <button
+              type="button"
+              data-view="analytics/sql"
+              data-roles="admin staff"
+              hidden=""
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 19V9m7 10V4m7 15v-7"></path></svg
+              >Sales insights
+            </button>
+            <button
+              type="button"
+              data-view="analytics/mongo"
+              data-roles="admin staff"
+              hidden=""
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 18V6h16v12H4Z M7 14l3-4 4 2 3-3"></path></svg
+              >Feedback insights
+            </button>
+            <button
+              type="button"
+              data-view="profiles/me"
+              data-roles="customer"
+              hidden=""
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 21c-8-5-10-10-7-13 3-3 6-1 7 1 1-2 4-4 7-1 3 3 1 8-7 13Z"
+                ></path></svg
+              >My preferences
+            </button>
+            <button
+              type="button"
+              data-view="profiles"
+              data-roles="admin"
+              hidden=""
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 4h14v16H5V4ZM9 8h6m-6 4h6m-6 4h4"></path></svg
+              >Customer preferences
+            </button>
+            <button
+              type="button"
+              data-view="accounts"
+              data-roles="admin"
+              hidden=""
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M9 8a3 3 0 1 1 6 0 3 3 0 0 1-6 0ZM5 20a7 7 0 0 1 14 0M19 3v6m-3-3h6"
+                ></path></svg
+              >Accounts
+            </button>
+          </nav>
+        </aside>
+        <div class="workspace-content">
+          <div class="toolbar workspace-heading">
+            <div>
+              <h2 id="welcome">Workspace</h2>
+              <p id="role-description" class="muted"></p>
+            </div>
+            <button type="button" id="logout" class="secondary">
+              Sign out
+            </button>
+          </div>
+          <section
+            id="customer-summary"
+            class="card"
+            data-roles="customer"
+            hidden=""
+          >
+            <h3>Your account</h3>
+            <p id="customer-points" aria-live="polite">
+              Loading points balance…
+            </p>
+            <p id="customer-birthday" class="muted" hidden=""></p>
+            <button type="button" id="customer-view-orders" class="secondary">
+              View my purchases
+            </button>
+          </section>
+          <div class="toolbar">
+            <h3 id="view-title">Menu</h3>
+            <button type="button" id="refresh-view" class="secondary">
+              Refresh
+            </button>
+          </div>
+          <section
+            class="card"
+            data-panel="menu"
+            data-roles="admin staff"
+            hidden=""
+          >
+            <h3 id="menu-editor-title">Add a menu item</h3>
+            <form id="menu-editor" class="form-grid">
+              <input type="hidden" name="id" />
+              <label
+                >Name<input name="name" maxlength="120" required=""
+              /></label>
+              <label
+                >Price<input
+                  name="price"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  required=""
+              /></label>
+              <label class="checkbox-label"
+                ><input name="active" type="checkbox" checked="" /> Available
+                for sale</label
+              >
+              <div class="actions">
+                <button type="submit">Save menu item</button
+                ><button
+                  type="button"
+                  data-reset="menu-editor"
+                  class="secondary"
+                >
+                  Cancel edit
+                </button>
+              </div>
+            </form>
+          </section>
+          <section
+            class="card"
+            data-panel="recipes"
+            data-roles="admin"
+            hidden=""
+          >
+            <h3>Edit recipe</h3>
+            <form id="recipe-editor">
+              <label
+                >Menu item<select name="menu_item_id" required="">
+                  <option value="">Choose a menu item</option>
+                </select></label
+              >
+              <p id="recipe-editor-context" class="muted">
+                Choose a menu item to load or create its recipe.
+              </p>
+              <div id="recipe-components" class="recipe-components"></div>
+              <div class="actions">
+                <button
+                  type="button"
+                  id="add-recipe-ingredient"
+                  class="secondary"
+                >
+                  Add ingredient</button
+                ><button type="submit">Save recipe</button
+                ><button
+                  type="button"
+                  data-reset="recipe-editor"
+                  class="secondary"
+                >
+                  Cancel edit
+                </button>
+              </div>
+            </form>
+            <p class="muted">
+              Quantities are per serving, using each ingredient's unit. Use
+              positive numbers with up to three decimal places. Changes apply to
+              future sales; past orders and stock movements stay unchanged.
+            </p>
+          </section>
+          <section
+            class="card"
+            data-panel="orders"
+            data-roles="admin staff"
+            hidden=""
+          >
+            <h3>Complete a cash sale</h3>
+            <form id="checkout" class="checkout-form">
+              <div class="form-grid">
+                <label
+                  >Branch<select name="branch_id" required>
+                    <option value="">Choose a branch</option>
+                  </select></label
+                >
+                <label
+                  >Customer<select name="customer_id" required>
+                    <option value="">Choose a customer</option>
+                  </select></label
+                >
+              </div>
+              <p id="checkout-points" class="muted">
+                Choose a customer to see their points.
+              </p>
+              <div class="cart-picker">
+                <label
+                  >Dish<select name="menu_item_id">
+                    <option value="">Choose a dish</option>
+                  </select></label
+                >
+                <label
+                  >Quantity<input
+                    name="quantity"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="3"
+                    value="1"
+                    aria-label="Quantity to add"
+                /></label>
+                <button type="button" id="cart-add" class="secondary">
+                  Add to bill
+                </button>
+              </div>
+              <div id="cart-items" class="table-wrap"></div>
+              <button type="button" id="cart-clear" class="text-button">
+                Clear bill
+              </button>
+              <div class="checkout-payment">
+                <label
+                  >Points to redeem<input
+                    name="redeem_points"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="7"
+                    value="0"
+                    required
+                /></label>
+                <p class="muted">
+                  100 points = $1.00. Final prices, stock and points are checked
+                  when the sale is saved.
+                </p>
+                <dl class="cart-totals" aria-label="Estimated bill">
+                  <div>
+                    <dt>Subtotal</dt>
+                    <dd id="cart-subtotal">$0.00</dd>
+                  </div>
+                  <div>
+                    <dt>Points discount</dt>
+                    <dd id="cart-discount">$0.00</dd>
+                  </div>
+                  <div class="cart-total">
+                    <dt>Estimated total</dt>
+                    <dd id="cart-total">$0.00</dd>
+                  </div>
+                </dl>
+              </div>
+              <p id="cart-status" role="status" aria-live="polite"></p>
+              <button type="submit" id="checkout-complete" disabled>
+                Complete cash sale
+              </button>
+            </form>
+          </section>
+          <section
+            class="card"
+            data-panel="stock"
+            data-roles="admin staff"
+            hidden=""
+          >
+            <h3>Receive ingredients</h3>
+            <form id="restock" class="form-grid">
+              <label
+                >Branch<select name="branch_id" required="">
+                  <option value="">Choose a branch</option>
+                </select></label
+              >
+              <label
+                >Ingredient<select name="ingredient_id" required="" disabled="">
+                  <option value="">Choose a branch first</option>
+                </select></label
+              >
+              <label
+                ><span id="restock-quantity-label">Quantity</span
+                ><input
+                  name="quantity"
+                  type="text"
+                  inputmode="decimal"
+                  data-stock-quantity=""
+                  pattern="[0-9]+([.][0-9]{1,3})?"
+                  maxlength="15"
+                  required=""
+                  aria-describedby="restock-quantity-help"
+              /></label>
+              <label
+                >Delivery reference (optional)<input
+                  name="reference"
+                  maxlength="100"
+                  placeholder="e.g. supplier delivery note"
+              /></label>
+              <label>Note<input name="note" maxlength="255" /></label
+              ><button type="submit">Record receipt</button>
+            </form>
+            <p id="restock-quantity-help" class="muted">
+              Use numbers only, with up to three decimal places. If the
+              connection fails, retry the unchanged form: the same submission is
+              counted only once. A separate delivery gets a new submission.
+            </p>
+          </section>
+          <section
+            class="card"
+            data-panel="analytics/stock-forecast"
+            data-roles="admin staff"
+            hidden=""
+          >
+            <h3>Plan the next delivery</h3>
+            <form id="forecast-filters" class="form-grid">
+              <label
+                >Branch<select name="branch_id">
+                  <option value="">All branches</option>
+                </select></label
+              >
+              <label
+                >Past usage period<select name="lookback_days">
+                  <option value="28">Last 28 completed days</option>
+                  <option value="60">Last 60 completed days</option>
+                  <option value="90">Last 90 completed days</option>
+                </select></label
+              >
+              <label
+                >Stock to cover (days)<input
+                  name="cover_days"
+                  type="number"
+                  min="1"
+                  max="30"
+                  value="7"
+                  required=""
+              /></label>
+              <button type="submit">Calculate forecast</button>
+            </form>
+            <p class="muted">
+              An estimate from past ingredient usage. It does not order supplies
+              or change stock. All quantities use the ingredient's own unit.
+            </p>
+          </section>
+          <section class="card" data-panel="stock" data-roles="admin" hidden="">
+            <h3>Correct stock quantity</h3>
+            <p id="stock-editor-context" class="muted">
+              Choose a branch and ingredient here, or select Edit stock in the
+              table below.
+            </p>
+            <form id="stock-editor" class="form-grid">
+              <input type="hidden" name="expected_quantity" />
+              <label
+                >Branch<select name="branch_id" required="">
+                  <option value="">Choose a branch</option>
+                </select></label
+              >
+              <label
+                >Ingredient<select name="ingredient_id" required="" disabled="">
+                  <option value="">Choose a branch first</option>
+                </select></label
+              >
+              <label
+                ><span id="stock-quantity-label">Correct quantity</span
+                ><input
+                  name="quantity"
+                  type="text"
+                  inputmode="decimal"
+                  data-stock-quantity=""
+                  pattern="[0-9]+([.][0-9]{1,3})?"
+                  maxlength="15"
+                  required=""
+                  disabled=""
+                  aria-describedby="stock-quantity-help"
+              /></label>
+              <label
+                >Reason<textarea
+                  name="reason"
+                  maxlength="255"
+                  required=""
+                  disabled=""
+                ></textarea>
+              </label>
+              <div class="actions">
+                <button type="submit">Save stock correction</button
+                ><button
+                  type="button"
+                  data-reset="stock-editor"
+                  class="secondary"
+                >
+                  Cancel edit
+                </button>
+              </div>
+            </form>
+            <p id="stock-quantity-help" class="muted">
+              Use numbers only, with up to three decimal places. Zero is
+              allowed. Each correction records who changed the quantity and why.
+              To add a delivery, use Receive ingredients.
+            </p>
+          </section>
+          <section
+            class="card"
+            data-panel="loyalty"
+            data-roles="admin"
+            hidden=""
+          >
+            <h3>Correct customer points</h3>
+            <form id="points-editor" class="form-grid">
+              <label
+                >Customer<select name="customer_id" required="">
+                  <option value="">Choose a customer</option>
+                </select></label
+              >
+              <label
+                >Change<select name="action">
+                  <option value="edit">Set total balance</option>
+                  <option value="remove">Remove points</option>
+                </select></label
+              >
+              <p id="points-current-balance" class="muted">
+                Choose a customer here, or use Edit points / Remove points in
+                the history below.
+              </p>
+              <input type="hidden" name="expected_points" />
+              <label
+                ><span id="points-value-label">New total points</span
+                ><input
+                  name="value"
+                  type="text"
+                  inputmode="numeric"
+                  pattern="[0-9]+"
+                  maxlength="10"
+                  required=""
+                  disabled=""
+              /></label>
+              <label
+                >Reason<textarea
+                  name="reason"
+                  maxlength="255"
+                  required=""
+                  disabled=""
+                ></textarea>
+              </label>
+              <div class="actions">
+                <button type="submit">Save points change</button
+                ><button
+                  type="button"
+                  data-reset="points-editor"
+                  class="secondary"
+                >
+                  Cancel edit
+                </button>
+              </div>
+            </form>
+            <p class="muted">
+              Set the corrected total or remove a chosen amount of available
+              points. Each change records the reason, Admin and before/after
+              balance. Original earnings, redemptions and orders stay in the
+              history.
+            </p>
+          </section>
+          <section
+            class="card"
+            data-panel="customers"
+            data-roles="admin staff"
+            hidden=""
+          >
+            <h3 id="customer-editor-title">Add a customer record</h3>
+            <form id="customer-editor" class="form-grid">
+              <input type="hidden" name="id" />
+              <label
+                >Name<input name="name" maxlength="120" required=""
+              /></label>
+              <label
+                >Email<input
+                  name="email"
+                  type="email"
+                  maxlength="180"
+                  required=""
+              /></label>
+              <div class="actions">
+                <button type="submit">Save customer record</button
+                ><button
+                  type="button"
+                  data-reset="customer-editor"
+                  class="secondary"
+                >
+                  Cancel edit
+                </button>
+              </div>
+            </form>
+            <p class="muted">
+              Customer records support sales and loyalty. Creating a record does
+              not create a login account.
+            </p>
+          </section>
+          <section
+            class="card"
+            data-panel="reviews"
+            data-roles="admin customer"
+            hidden=""
+          >
+            <h3 id="review-editor-title">Review a purchase</h3>
+            <form id="review-editor">
+              <input type="hidden" name="editing" />
+              <label
+                >Order ID<input
+                  name="order_id"
+                  type="number"
+                  min="1"
+                  list="own-order-ids"
+                  required=""
+              /></label>
+              <datalist id="own-order-ids"></datalist>
+              <label
+                >Rating<input
+                  name="rating"
+                  type="number"
+                  min="1"
+                  max="5"
+                  value="5"
+                  required=""
+              /></label>
+              <label
+                >Feedback<textarea
+                  name="text"
+                  minlength="3"
+                  maxlength="2000"
+                  required=""
+                ></textarea>
+              </label>
+              <label
+                >Tags (comma separated)<input name="tags" maxlength="409"
+              /></label>
+              <div class="form-grid">
+                <label
+                  >Food rating (optional)<input
+                    name="food"
+                    type="number"
+                    min="1"
+                    max="5"
+                /></label>
+                <label
+                  >Service rating (optional)<input
+                    name="service"
+                    type="number"
+                    min="1"
+                    max="5"
+                /></label>
+                <label
+                  >Value rating (optional)<input
+                    name="value"
+                    type="number"
+                    min="1"
+                    max="5"
+                /></label>
+              </div>
+              <div class="actions">
+                <button type="submit">Save review</button
+                ><button
+                  type="button"
+                  data-reset="review-editor"
+                  class="secondary"
+                >
+                  Cancel edit
+                </button>
+              </div>
+            </form>
+          </section>
+          <section
+            class="card"
+            data-panel="profiles/me profiles"
+            data-roles="admin customer"
+            hidden=""
+          >
+            <h3 id="profile-editor-title">Food preferences</h3>
+            <form id="profile-editor">
+              <label data-roles="admin" hidden=""
+                >Customer ID<input name="customer_id" type="number" min="1"
+              /></label>
+              <label
+                >Dietary preferences (comma separated)<input
+                  name="dietary_preferences"
+                  maxlength="409"
+              /></label>
+              <label
+                >Favourite tags (comma separated)<input
+                  name="favourite_tags"
+                  maxlength="409"
+              /></label>
+              <p class="muted">
+                Up to 10 values per field; each value can contain up to 40
+                characters.
+              </p>
+              <button type="submit">Save preferences</button>
+            </form>
+          </section>
+          <section
+            class="card"
+            data-panel="accounts"
+            data-roles="admin"
+            hidden=""
+          >
+            <h3>Create an account</h3>
+            <form id="account-editor" method="post" class="form-grid">
+              <label
+                >Email<input
+                  name="email"
+                  type="email"
+                  autocomplete="off"
+                  maxlength="180"
+                  required=""
+              /></label>
+              <label
+                >Role<select name="role" required="">
+                  <option value="staff">Staff</option>
+                  <option value="admin">Admin</option>
+                  <option value="customer">Customer</option>
+                </select></label
+              >
+              <label id="account-create-name" hidden=""
+                >Customer name<input name="name" maxlength="120" disabled=""
+              /></label>
+              <label
+                >Initial password<input
+                  name="password"
+                  type="password"
+                  autocomplete="new-password"
+                  minlength="12"
+                  maxlength="128"
+                  required=""
+              /></label>
+              <label
+                >Confirm password<input
+                  name="confirm_password"
+                  type="password"
+                  autocomplete="new-password"
+                  minlength="12"
+                  maxlength="128"
+                  required=""
+              /></label>
+              <button type="submit">Create account</button>
+            </form>
+            <p class="muted">
+              Role changes update the existing account. Existing IDs and
+              purchase links stay intact.
+            </p>
+          </section>
+          <section data-panel="accounts" data-roles="admin" hidden="">
+            <div class="card" id="account-details-card" hidden="">
+              <h3>Edit account details</h3>
+              <p id="account-details-context" class="muted"></p>
+              <form id="account-details" method="post" class="form-grid">
+                <input name="account_id" type="hidden" />
+                <label
+                  >Email<input
+                    name="email"
+                    type="email"
+                    maxlength="180"
+                    autocomplete="off"
+                    required=""
+                /></label>
+                <label id="account-details-name"
+                  >Customer name<input name="name" maxlength="120"
+                /></label>
+                <div class="actions">
+                  <button type="submit">Save details</button
+                  ><button
+                    type="button"
+                    class="secondary"
+                    data-reset="account-details"
+                  >
+                    Cancel edit
+                  </button>
+                </div>
+              </form>
+              <p class="muted">
+                Changing the email ends this account's existing sessions.
+                Account IDs, points and purchase links stay intact.
+              </p>
+            </div>
+            <div class="card" id="account-password-card" hidden="">
+              <h3>Reset account password</h3>
+              <p id="account-password-context" class="muted"></p>
+              <form id="account-password" method="post" class="form-grid">
+                <input name="account_id" type="hidden" />
+                <label
+                  >New password<input
+                    name="password"
+                    type="password"
+                    autocomplete="new-password"
+                    minlength="12"
+                    maxlength="128"
+                    required=""
+                /></label>
+                <label
+                  >Confirm new password<input
+                    name="confirm_password"
+                    type="password"
+                    autocomplete="new-password"
+                    minlength="12"
+                    maxlength="128"
+                    required=""
+                /></label>
+                <div class="actions">
+                  <button type="submit">Reset password</button
+                  ><button
+                    type="button"
+                    class="secondary"
+                    data-reset="account-password"
+                  >
+                    Cancel reset
+                  </button>
+                </div>
+              </form>
+              <p class="muted">
+                The old password and existing sessions will stop working.
+                Disabled accounts stay disabled.
+              </p>
+            </div>
+            <div class="card">
+              <form id="account-search" role="search" class="inline-form">
+                <label
+                  >Search all accounts<input
+                    name="query"
+                    type="search"
+                    maxlength="180"
+                    placeholder="Email, name, role or ID"
+                    autocomplete="off"
+                /></label>
+                <button type="submit">Search</button
+                ><button
+                  type="button"
+                  id="account-search-clear"
+                  class="secondary"
+                >
+                  Clear search
+                </button>
+              </form>
+              <div class="toolbar">
+                <p
+                  id="account-list-context"
+                  class="muted"
+                  aria-live="polite"
+                ></p>
+                <button
+                  type="button"
+                  id="account-status-view"
+                  class="secondary"
+                  aria-pressed="false"
+                >
+                  View disabled accounts
+                </button>
+              </div>
+              <p class="muted">
+                Search includes active and disabled accounts. Only disabled
+                accounts without linked records can be deleted.
+              </p>
+            </div>
+          </section>
+          <section class="card">
+            <div id="results" class="table-wrap" aria-live="polite"></div>
+          </section>
+        </div>
+      </section>
+      <dialog id="confirmation">
+        <form method="dialog">
+          <h2>Confirm action</h2>
+          <p id="confirmation-text"></p>
+          <div class="actions">
+            <button value="cancel" class="secondary" autofocus="">Cancel</button
+            ><button value="confirm" id="confirm-action">Confirm</button>
+          </div>
         </form>
-        <div class="toolbar"><p id="account-list-context" class="muted" aria-live="polite"></p><button type="button" id="account-status-view" class="secondary" aria-pressed="false">View disabled accounts</button></div>
-        <p class="muted">Search includes active and disabled accounts. Only disabled accounts without linked records can be deleted.</p>
+      </dialog>
+      <dialog id="receipt" aria-label="Order receipt">
+        <div id="receipt-body"></div>
+        <form method="dialog" class="actions">
+          <button value="close" autofocus="">Close</button>
+        </form>
+      </dialog>
+    </main>
+    <footer class="site-footer">
+      <a href="/" class="footer-brand">hawkerflow.</a
+      ><span>Good food. Great flow.</span>
+      <div>
+        <span>Fictional demonstration data</span>
+        <details>
+          <summary>Developer tools</summary>
+          <a href="/docs" target="_blank" rel="noopener">API explorer</a>
+        </details>
       </div>
-    </section>
-    <section class="card"><div id="results" class="table-wrap" aria-live="polite"></div></section>
-  </section>
-  <dialog id="confirmation"><form method="dialog"><h2>Confirm action</h2><p id="confirmation-text"></p><div class="actions"><button value="cancel" class="secondary" autofocus>Cancel</button><button value="confirm" id="confirm-action">Confirm</button></div></form></dialog>
-  <dialog id="receipt" aria-label="Order receipt"><div id="receipt-body"></div><form method="dialog" class="actions"><button value="close" autofocus>Close</button></form></dialog>
-</main>
-<footer>HawkerFlow · Fictional branches and synthetic operational data</footer>
-</body>
+    </footer>
+  </body>
 </html>
