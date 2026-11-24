@@ -83,7 +83,7 @@ and expired sessions, old-token rejection after reactivation, public privilege
 injection, customer ownership, Staff reply-only boundaries, and real SQL/Mongo
 website form flows.
 
-The rollout evidence is [FINAL_ROLE_UPGRADE.md](../evidence/FINAL_ROLE_UPGRADE.md).
+The rollout evidence is [FINAL_ROLE_UPGRADE.md](../evidence/HISTORY.md).
 Credentials are generated locally outside the repository and are never included
 in test logs or evidence. Visual browser layout/native-dialog review was blocked
 by the browser computer-use permission check; the automated DOM/HTTP evidence is

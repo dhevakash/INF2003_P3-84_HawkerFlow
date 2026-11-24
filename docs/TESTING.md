@@ -1,42 +1,68 @@
-# Testing and evidence
+﻿# Testing and evidence
 
-## Local checks
+## Repeatable local checks
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -m "not integration" -q
+npm ci --prefix tests/ui
+npm test --prefix tests/ui
 ```
 
-Tests use a fresh SQLite database per test. They cover checkout changes, shortage rollback, idempotency, changed-payload rejection, redemption, historical prices, missing/inactive items, combined ingredient requirements, constraints, receipts, API role checks, ownership and input validation. Pipeline-shape assertions do not prove MongoDB execution correctness.
+These checks cover domain/API logic with temporary SQLite fixtures and browser
+interactions in jsdom. They include role/ownership rejections, pagination, date
+boundaries, checkout/receiving retries, points, recipes, sentiment, graph controls
+and sign-in expiry. DOM tests do not establish native-browser layout or GPU FPS.
 
-## Real MariaDB and MongoDB tests
-
-The default run skips integration tests. They must use dedicated databases whose names end in `_test`. The test suite creates its own uniquely named records. SQL records remain available for inspection; only the temporary MongoDB validation collection is removed. Never point these commands at a production database.
-
-Create the SQL test database once in the local Docker environment:
+## Checks on the real application databases
 
 ```powershell
-docker compose exec mariadb mariadb -uroot -proot_local_only -e "CREATE DATABASE IF NOT EXISTS hawkerflow_test; GRANT ALL ON hawkerflow_test.* TO 'hawkerflow'@'%';"
+docker compose exec app python scripts/run_real_checks.py
 ```
 
-Run the opt-in tests inside the app container:
+This runner uses the databases already configured for the app. It creates only
+uniquely labelled temporary fixture rows and a uniquely named MongoDB collection.
+Fixtures verify their ownership before cleanup. Existing business rows, collections
+and schema are preserved. The checks cover competing sales for the final portion,
+concurrent safe retries, concurrent points redemption, shortage rollback, delivery
+retries, simultaneous receiving/selling, actual forecast SQL, MongoDB validator and
+unique-index rejection, and a purchase-ownership rejection against real SQL data.
+
+Other historical integration suites in tests/integration remain opt-in and have
+separate environment/database guards. Running the command above does not mean
+those suites were run. Consult the source and current evidence before quoting a pass.
+
+## Sentiment spot-check
 
 ```powershell
-docker compose exec -e RUN_DB_INTEGRATION=1 -e TEST_DATABASE_URL=mysql+pymysql://hawkerflow:hawkerflow_dev@mariadb:3306/hawkerflow_test -e TEST_MONGO_URI=mongodb://mongo:27017 -e TEST_MONGO_DATABASE=hawkerflow_test app python -m pytest tests/integration -q
+docker compose exec app python scripts/evaluate_sentiment.py
 ```
 
-The tests exercise two simultaneous checkouts competing for the final ingredient quantity, plus actual MongoDB unique-index and document-validator rejection. A pass on these tests still does not cover every race or failure mode. Add concurrent point redemption, MongoDB outage during a completed sale, purchase-ownership API checks against real databases, and restart recovery.
+The 24 manually authored English examples in data/sentiment_validation.csv are
+small regression/spot-check examples, not a representative customer corpus. The
+report includes every prediction, a confusion matrix and limitations. VADER uses
+review text, not star ratings. Compound scores are polarity, not confidence.
+Check mixed feedback, negation, sarcasm and local expressions before making claims.
+The generated evidence/sentiment_evaluation.json is ignored by Git; the concise
+actual results are recorded in evidence/CURRENT_VERIFICATION.md.
 
-Capture actual output in `evidence/`, including DBMS versions and the command used. Do not edit skipped tests into passed results. SQLite preview, mock tests and source inspection are distinct from server integration evidence.
-
-## Benchmark
+## Matched performance experiment
 
 ```powershell
-docker compose exec app python scripts/benchmark.py --rows 10000 --repetitions 20
-docker compose cp app:/code/evidence ./evidence-from-container
+docker compose exec app python scripts/benchmark.py --rows 1000 --repetitions 10
+docker compose exec app python scripts/benchmark.py --rows 10000 --repetitions 10
 ```
 
-The runner stores normalized review/tag tables in SQL and tag arrays in MongoDB, loads exactly the same generated inputs, checks both answers against a Python reference result, performs three warmups and alternates query order across repeated timings. Both have run/rating indexes; their full index structures differ and should be disclosed. The raw timings, SQL explain plan and versions are saved as JSON. MongoDB explain capture and CPU/RAM/resource-limit notes remain team tasks. Existing experiment runs are retained under distinct identifiers; plan storage cleanup after preserving evidence.
+The runner verifies SQL and MongoDB answers against a Python reference, warms each
+query three times, alternates execution order, and records all timings. Each size
+is measured before and after secondary indexes. Reports include SQL EXPLAIN,
+MongoDB executionStats, versions, CPU information and available container limits.
+Only tables/collections with this run's generated names are removed afterwards.
+Raw reports remain in the app container's /code/evidence directory; copy the exact
+reported files out if needed. Never generalise one workload into a universal winner.
 
-## Fresh machine rehearsal
+## Manual acceptance and fresh-machine rehearsal
 
-A teammate should extract the ZIP, follow only README.md, build the containers, seed both stores, run tests and complete the walkthrough. Record any missing instruction and fix the manual before final packaging.
+Follow DEMO_WALKTHROUGH.md. Check desktop, narrow windows, browser zoom, keyboard
+navigation and chart focus/selection. A teammate should then run only README.md
+from a fresh checkout on their laptop. Local port conflicts require local overrides;
+source control does not share live database volumes or generated records.

@@ -17,6 +17,11 @@ REVIEW_SCHEMA = {
         'text': {'bsonType': 'string', 'minLength': 3, 'maxLength': 2000},
         'tags': TAG_ARRAY, 'created_at': {'bsonType': 'date'}, 'updated_at': {'bsonType': 'date'},
         'source': {'enum': ['synthetic_purchase', 'application_purchase']},
+        'sentiment_analysis': {'bsonType': 'object', 'required': ['label', 'score', 'method', 'text_hash', 'analysed_at'],
+            'properties': {'label': {'enum': ['positive', 'neutral', 'negative']},
+                'score': {'bsonType': ['double', 'int'], 'minimum': -1, 'maximum': 1},
+                'method': {'bsonType': 'string'}, 'text_hash': {'bsonType': 'string'},
+                'analysed_at': {'bsonType': 'date'}}},
         'created_by_user_id': {**NUMBER, 'minimum': 1}, 'updated_by_user_id': {**NUMBER, 'minimum': 1},
         'category_ratings': {'bsonType': 'object', 'additionalProperties': False,
             'properties': {name: RATING for name in ('food', 'service', 'value')}},
@@ -55,6 +60,8 @@ def initialize_mongo():
     db.reviews.create_index([('order_id', ASCENDING)], unique=True, name='uq_review_order')
     db.reviews.create_index([('branch_id', ASCENDING), ('created_at', ASCENDING)], name='ix_review_branch_time')
     db.reviews.create_index([('rating', ASCENDING), ('tags', ASCENDING)], name='ix_review_rating_tags')
+    db.reviews.create_index([('sentiment_analysis.label', ASCENDING), ('created_at', ASCENDING)], name='ix_review_sentiment_time')
+    db.reviews.create_index([('created_at', -1), ('_id', -1)], name='ix_review_pages')
     db.profiles.create_index('customer_id', unique=True)
     db.external_examples.create_index([('source', ASCENDING), ('source_row', ASCENDING)], unique=True)
 
@@ -72,3 +79,16 @@ def monthly_pipeline():
                 'month': {'$dateToString': {'format': '%Y-%m', 'date': '$created_at', 'timezone': 'UTC'}}},
                 'average_rating': {'$avg': '$rating'}, 'reviews': {'$sum': 1}}},
             {'$sort': {'_id.month': 1, '_id.branch_id': 1}}]
+
+
+def feedback_pipeline(query):
+    """All matching documents feed each facet, independent of list pagination."""
+    label = {'$cond': [{'$in': ['$sentiment_analysis.label', ['positive', 'neutral', 'negative']]},
+                       '$sentiment_analysis.label', 'unanalysed']}
+    return [{'$match': query}, {'$facet': {
+        'negative_tags': complaint_pipeline(),
+        'monthly_ratings': monthly_pipeline(),
+        'sentiments': [{'$group': {'_id': label, 'count': {'$sum': 1}}}, {'$sort': {'_id': 1}}],
+        'branch_sentiments': [{'$group': {'_id': {'branch_id': '$branch_id', 'label': label}, 'count': {'$sum': 1}}}],
+        'total': [{'$count': 'count'}],
+    }}]

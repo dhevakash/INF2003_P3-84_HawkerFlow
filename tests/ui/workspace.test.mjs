@@ -116,7 +116,7 @@ test('Admin order records have no edit or delete action', async t => {
   const app = mockedApp(); t.after(app.close); await login(app);
   app.mock.overrides.set('GET orders', () => [{order_id: 7, total: '5.00'}]);
   await view(app, 'orders');
-  assert.deepEqual([...app.id('results').querySelectorAll('button')].map(button => button.textContent), ['View receipt']);
+  assert.deepEqual([...app.id('results').querySelectorAll('.review-record button')].map(button => button.textContent), ['View receipt']);
 });
 
 for (const role of ['admin', 'staff', 'customer']) test(role + ' signs in and out with a named id control shadowing the form id', async t => {

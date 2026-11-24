@@ -26,7 +26,7 @@ test('a new Customer sees zero points and their own empty purchase history immed
   assert.equal(app.id('customer-points').textContent, 'Points balance: 0');
   assert.equal(visible(app.id('customer-birthday')), false);
   app.id('customer-view-orders').click();
-  await waitFor(() => app.id('results').textContent === 'No purchases yet.');
+  await waitFor(() => app.id('results').querySelector('.empty-state')?.textContent === 'No purchases yet.');
   assert.equal(app.requests('customers', 'GET').length, 0);
 });
 

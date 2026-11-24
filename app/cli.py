@@ -22,6 +22,8 @@ from app.nosql import initialize_mongo, mongo_db
 from app.schemas import CheckoutInput, InitialAdminInput
 from app.services.accounts import AccountSetupError, bootstrap_admin
 from app.services.checkout import checkout
+from app.services.sentiment import backfill_sentiment
+from app.demo_forecast import seed_forecast_demo
 from app.demo_data import (BRANCH_NAMES, CUSTOMER_NAMES, INGREDIENT_NAMES, MENU,
                            sample_review, refresh_demo_sql, refresh_demo_reviews, monthly_review_plan)
 
@@ -156,7 +158,7 @@ def admin_credentials(email):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['init-db', 'init-admin', 'seed', 'refresh-demo-data', 'fill-review-months', 'export-schema', 'import-uci'])
+    parser.add_argument('command', choices=['init-db', 'init-admin', 'seed', 'refresh-demo-data', 'fill-review-months', 'analyse-reviews', 'seed-forecast-demo', 'export-schema', 'import-uci'])
     parser.add_argument('--sql-only', action='store_true', help='SQLite/local SQL preview only; not a complete DBMS demo')
     parser.add_argument('--file', help='Path to the real yelp_labelled.txt for import-uci')
     parser.add_argument('--email', help='Initial Admin email for init-admin; prompts if omitted')
@@ -192,6 +194,13 @@ def main():
         if args.sql_only:
             parser.error('fill-review-months requires MongoDB; remove --sql-only.')
         fill_review_months()
+    elif args.command in {'analyse-reviews', 'seed-forecast-demo'}:
+        if args.sql_only:
+            parser.error(args.command+' requires MongoDB; remove --sql-only.')
+        if args.command == 'analyse-reviews':
+            print({'reviews_analysed': backfill_sentiment(mongo_db().reviews)})
+        else:
+            print(seed_forecast_demo(SessionLocal, mongo_db()))
     elif args.command == 'seed':
         seed_sql()
         if not args.sql_only:

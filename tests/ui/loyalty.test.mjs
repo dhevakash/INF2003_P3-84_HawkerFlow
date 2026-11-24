@@ -69,7 +69,7 @@ test('cancelling a points edit sends no request and stale balances keep the draf
 for (const role of ['staff', 'customer']) test(role + ' cannot correct points through forged controls', async t => {
   const app = mockedApp(role); t.after(app.close); await login(app); await view(app, 'loyalty');
   assert.equal(visible(app.id('points-editor')), false);
-  assert.equal(app.id('results').querySelector('button'), null);
+  assert.equal(app.id('results').querySelector('tbody button'), null);
   assert.equal(app.requests('customers', 'GET').length, 0);
   await submit(app, 'points-editor', {value: '80', reason: 'Forged'});
   assert.match(app.id('message').textContent, /not allowed/);

@@ -75,7 +75,7 @@ saves a preference profile.
   second insert, verifying one complete account or no account, respectively.
 - The website is exercised against disposable MariaDB/MongoDB databases, including
   immediate sign-in, a zero balance, empty own purchases and loyalty history,
-  and saved birthdays. See `evidence/CUSTOMER_SIGNUP_BIRTHDAY.md` for current results.
+  and saved birthdays. See `evidence/HISTORY.md` for current results.
 
 ## Customer account summary
 

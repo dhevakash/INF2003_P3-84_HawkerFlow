@@ -3,11 +3,15 @@
   // Credentials and tokens live in memory only. Refresh requires sign-in.
   let token = null, principal = null, currentView = 'menu', pendingSale = null, pendingDelivery = null;
   let sessionVersion = 0, viewVersion = 0;
+  let signInMessageTimer = null;
   let stockRows = [];
   let recipeRows = [], recipeMenu = [], recipeIngredients = [], recipeBase = null;
   let loyaltyBalances = [];
   let accountRows = [], accountFilter = 'active';
   let saleMenu = [], saleCustomers = [], saleBranches = [], saleLines = new Map(), saleCatalogReady = false;
+  const recordStates = new Map();
+  const PAGE_VIEWS = new Set(['orders', 'stock/movements', 'loyalty', 'reviews', 'reviews/shared']);
+  const REPORT_VIEWS = new Set(['analytics/sql', 'analytics/mongo']);
   const MAX_POINTS = 2147483647;
   const byId = id => document.getElementById(id);
   const OPERATIONS = ['admin', 'staff'], REVIEWERS = ['admin', 'customer'];
@@ -60,8 +64,12 @@
     return element;
   }
   function message(text, error = false) {
+    clearTimeout(signInMessageTimer);
     byId('message').textContent = text;
     byId('message').className = error ? 'error' : 'success';
+    if (!error && text === 'Signed in.') signInMessageTimer = setTimeout(() => {
+      if (byId('message').textContent === text) byId('message').textContent = '';
+    }, 4000);
   }
   function resetEditor(target) {
     const form = typeof target === 'string' ? byId(target) : target;
@@ -245,7 +253,7 @@
   function renderStock(data, target) {
     target.replaceChildren();
     const low = data.filter(row => row.is_low).length;
-    target.append(node('p', data.length + ' stock records · ' + low + ' at or below their reorder level.', 'stock-summary'));
+    target.append(node('p', data.length + ' ingredient balances across branches · ' + low + ' at or below their reorder level.', 'stock-summary'));
     target.append(node('p', 'Reorder level means “warn me at this quantity or below”. It does not change the stock balance.', 'muted'));
     const controls = node('div', undefined, 'toolbar'), branchLabel = node('label', 'Branch'), branch = node('select');
     branch.id = 'stock-branch-filter';
@@ -293,6 +301,7 @@
     if (!data.items.length) { target.append(node('p', 'No configured stock for this branch.')); return; }
     if (data.items.every(item => item.orders_using_ingredient === 0)) target.append(node('p',
       'No recorded sales in this period. Try 60 or 90 days for older demonstration data. Any restock suggestion below uses the reorder threshold only.', 'forecast-notice'));
+    if (data.items.some(item => Number(item.average_daily_usage)>0)) renderForecastChart(data,target);
     const table = node('div'); target.append(table);
     render(data.items.map(item => ({branch: item.branch, ingredient: item.ingredient, unit: item.unit,
       current_stock: item.quantity, used_in_period: item.used, average_per_day: item.average_daily_usage,
@@ -337,6 +346,9 @@
       element.hidden = !(roleAllowed && inView);
     });
     const customerId = field(byId('profile-editor'), 'customer_id');
+    const reviewTab=document.querySelector('[data-view="reviews"]');
+    const reviewText=[...reviewTab.childNodes].filter(node=>node.nodeType===3).at(-1);
+    if(reviewText)reviewText.textContent=allowed(OPERATIONS)?'Customer feedback':'My feedback';
     customerId.required = allowed(['admin']) && currentView === 'profiles';
     customerId.disabled = !allowed(['admin']);
     document.querySelectorAll('[data-view]').forEach(button => {
@@ -354,6 +366,7 @@
     sessionVersion++; viewVersion++; currentView = 'menu';
     byId('workspace').hidden = true; byId('login-card').hidden = false;
     byId('signup-card').hidden = true; byId('results').replaceChildren();
+    recordStates.clear();
     clearCustomerSummary();
     document.querySelectorAll('form[id]').forEach(form => resetEditor(form));
     if (byId('confirmation').open) byId('confirmation').close('cancel');
@@ -371,6 +384,7 @@
     document.dispatchEvent(new CustomEvent('hawkerflow:session', {detail: {signedIn: true}}));
     byId('workspace-role').textContent = titleCase(user.role);
     if (changed) {
+      recordStates.clear();
       sidebarState(!compactSidebar());
       sessionVersion++; viewVersion++; pendingSale = null; pendingDelivery = null; stockRows = []; loyaltyBalances = []; accountRows = []; clearRecipeCache();
       byId('results').replaceChildren();
@@ -543,6 +557,92 @@
     caption.append(node('h3', title), node('p', description, 'muted')); figure.append(caption);
     return figure;
   }
+  function recordState(path) {
+    if (!recordStates.has(path)) recordStates.set(path, {offset:0, limit:25});
+    return recordStates.get(path);
+  }
+  function recordQuery(path) {
+    if (!PAGE_VIEWS.has(path) && !REPORT_VIEWS.has(path)) return path;
+    const state = recordState(path), params = new URLSearchParams();
+    if (PAGE_VIEWS.has(path)) {
+      params.set('paged','true'); params.set('limit',state.limit); params.set('offset',state.offset);
+    }
+    for (const key of ['branch_id','start_date','end_date','sentiment']) if (state[key]) params.set(key,state[key]);
+    return path + (params.size ? '?' + params : '');
+  }
+  function recordControls(path, branches, raw, target) {
+    const state = recordState(path), form = node('form', undefined, 'report-filters'); form.id = 'record-filters';
+    const branchLabel = node('label', 'Branch'), branch = node('select'); branch.name='branch_id';
+    setChoices(branch,new Map(branches.map(row=>[row.id,row.name])),'All branches'); branch.value=state.branch_id || ''; branchLabel.append(branch); form.append(branchLabel);
+    for (const [name,label] of [['start_date','From'],['end_date','Through']]) {
+      const wrapper=node('label',label), input=node('input'); input.name=name; input.type='date'; input.value=state[name] || ''; wrapper.append(input); form.append(wrapper);
+    }
+    if (PAGE_VIEWS.has(path)) {
+      const label=node('label','Rows per page'), select=node('select'); select.name='limit';
+      for(const size of [25,50,100]) {const option=node('option',size);option.value=String(size);select.append(option);}
+      select.value=String(state.limit);label.append(select);form.append(label);
+    }
+    if (path.startsWith('reviews')) {
+      const label=node('label','Text sentiment'), select=node('select');select.name='sentiment';
+      for(const [value,text] of [['','All sentiments'],['positive','Positive'],['neutral','Neutral'],['negative','Negative'],['unanalysed','Not analysed']]) {
+        const option=node('option',text);option.value=value;select.append(option);
+      }
+      select.value=state.sentiment || '';label.append(select);form.append(label);
+    }
+    const apply=node('button','Apply filters');apply.type='submit';form.append(apply);
+    const reset=action('Reset filters',async()=>{recordStates.delete(path);await loadView(path);});form.append(reset);
+    handleForm(form,ROLES,async data=>{
+      if(data.start_date && data.end_date && data.start_date>data.end_date) throw new Error('From date must be on or before Through date.');
+      Object.assign(state,{offset:0,limit:Number(data.limit || 25),branch_id:data.branch_id,start_date:data.start_date,end_date:data.end_date,sentiment:data.sentiment});
+      await loadView(path);
+    });
+    target.prepend(form);
+    if (PAGE_VIEWS.has(path)) {
+      const items=Array.isArray(raw)?raw:raw.items, total=Array.isArray(raw)?items.length:raw.total;
+      const pager=node('nav',undefined,'record-pager');pager.setAttribute('aria-label','Record pages');
+      const previous=action('Previous',async()=>{state.offset=Math.max(0,state.offset-state.limit);await loadView(path);});previous.disabled=state.offset===0;
+      const next=action('Next',async()=>{state.offset+=state.limit;await loadView(path);});next.disabled=!items.length || state.offset+items.length>=total;
+      pager.append(previous,node('span',items.length ? 'Showing '+(state.offset+1)+'–'+(state.offset+items.length)+' of '+total+' records' : '0 matching records'),next);target.append(pager);
+      if(path==='loyalty' && state.branch_id) target.append(node('p','Account-wide points corrections appear when All branches is selected.','muted'));
+    }
+  }
+  function chartReadout(figure) {
+    const readout=node('p','Focus, tap or hover over a chart value for details.','chart-readout');readout.setAttribute('aria-live','polite');figure.append(readout);return readout;
+  }
+  function renderForecastChart(data,target) {
+    const items=data.items.filter(row=>Number(row.average_daily_usage)>0 && row.estimated_days_remaining!==null);
+    const figure=reportFigure('Days of stock remaining','Based on recorded usage in the selected period. Bar lengths stop at 30 days; exact estimates remain in the labels.','forecast-chart');
+    const readout=chartReadout(figure), label=node('label','Ingredient'), select=node('select');select.setAttribute('aria-label','Forecast chart ingredient');
+    setChoices(select,new Map(items.map(row=>[row.ingredient_id,row.ingredient])),'All used ingredients');
+    if(items[0]?.ingredient_id!==undefined)select.value=String(items[0].ingredient_id);
+    label.append(select);figure.append(label);
+    const list=node('ol',undefined,'branch-bars');figure.append(list);
+    const paint=()=>{
+      list.replaceChildren();
+      for(const row of items.filter(row=>!select.value || String(row.ingredient_id)===select.value).sort((a,b)=>Number(a.estimated_days_remaining)-Number(b.estimated_days_remaining))) {
+        const item=node('li'), button=node('button',undefined,'branch-bar-label chart-bar-button');button.type='button';
+        button.append(node('span',row.branch+' / '+row.ingredient),node('strong',row.estimated_days_remaining+' days'));
+        const track=node('div',undefined,'branch-bar-track'), fill=node('span',undefined,'branch-bar-fill');
+        fill.style.width=Math.min(100,Number(row.estimated_days_remaining)/30*100)+'%';track.append(fill);
+        const text=row.branch+' / '+row.ingredient+': '+row.quantity+' '+row.unit+' available; '+row.average_daily_usage+' '+row.unit+' per day; '+row.estimated_days_remaining+' days remaining; suggested delivery '+row.suggested_restock+' '+row.unit+'.';
+        chartValue(button,text,readout,()=>{field(byId('forecast-filters'),'branch_id').value=String(row.branch_id);loadView('analytics/stock-forecast');});
+        item.append(button,track);list.append(item);
+      }
+    };
+    select.onchange=paint;paint();target.append(figure);
+  }
+  function chartValue(element, text, readout, select) {
+    element.tabIndex=0;element.setAttribute('role','button');element.setAttribute('aria-label',text);
+    const show=()=>{readout.textContent=text;};
+    for(const event of ['focus','pointerenter','mouseenter']) element.addEventListener(event,show);
+    element.addEventListener('click',()=>{show();select?.();});
+    element.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();show();select?.();}});
+  }
+  function openChartReviews(label, branchId=null) {
+    const filters=recordState('analytics/mongo');
+    recordStates.set('reviews',{offset:0,limit:25,branch_id:branchId || filters.branch_id || '',start_date:filters.start_date,end_date:filters.end_date,sentiment:label});
+    return loadView('reviews');
+  }
   function reportTable(parent, label, rows) {
     const details = node('details', undefined, 'chart-data'), content = node('div', undefined, 'table-wrap');
     details.append(node('summary', label), content); table(rows, content); parent.append(details);
@@ -550,21 +650,35 @@
   function renderSalesInsights(data, target) {
     target.replaceChildren();
     const branches = [...(data.branches || [])].sort((a,b) => Number(b.revenue) - Number(a.revenue) || a.branch_id - b.branch_id);
-    const figure = reportFigure('Branch sales ranking', 'All-time revenue in SGD, after points discounts. Equal revenues share the same rank.', 'sales-ranking');
+    const selected=recordState('analytics/sql');
+    const figure = reportFigure('Branch sales ranking', (selected.start_date || selected.end_date ? 'Selected-period' : 'All-time')+' revenue in SGD, after points discounts. Equal revenues share the same rank.', 'sales-ranking');
+    const readout=chartReadout(figure);
     const currency = value => new Intl.NumberFormat('en-SG', {style: 'currency', currency: 'SGD'}).format(Number(value));
     if (!branches.length) figure.append(node('p', 'No branch sales data yet.', 'chart-empty'));
     else {
       const max = Math.max(...branches.map(row => Number(row.revenue)), 0), list = node('ol', undefined, 'branch-bars');
       for (const row of branches) {
-        const item = node('li'), label = node('div', undefined, 'branch-bar-label'), track = node('div', undefined, 'branch-bar-track');
+        const item = node('li'), label = node('button', undefined, 'branch-bar-label chart-bar-button'), track = node('div', undefined, 'branch-bar-track');
+        label.type='button';item.dataset.revenue=row.revenue;item.dataset.branchName=row.branch;
         item.dataset.branchId = row.branch_id;
         label.append(node('span', '#' + row.revenue_rank, 'branch-rank'), node('span', row.branch), node('strong', currency(row.revenue)));
         const fill = node('span', undefined, 'branch-bar-fill');
         fill.style.width = (max ? Math.max(0, Number(row.revenue) / max) * 100 : 0) + '%';
         track.setAttribute('aria-hidden', 'true'); track.append(fill);
+        chartValue(label,row.branch+': '+currency(row.revenue)+' from '+row.orders+' orders. Activate to view those orders.',readout,()=>{
+          recordStates.set('orders',{...selected,branch_id:row.branch_id,offset:0,limit:25});loadView('orders');
+        });
         item.append(label, track, node('p', row.orders + (Number(row.orders) === 1 ? ' order' : ' orders'), 'muted')); list.append(item);
       }
       figure.append(list);
+      const sortLabel=node('label','Sort branches'), sort=node('select');sort.setAttribute('aria-label','Sort branches');
+      for(const [value,text] of [['high','Revenue: high to low'],['low','Revenue: low to high'],['name','Branch name']]) {const option=node('option',text);option.value=value;sort.append(option);}
+      sort.onchange=()=>{
+        const items=[...list.children].sort((a,b)=>sort.value==='name'?a.dataset.branchName.localeCompare(b.dataset.branchName):
+          (Number(a.dataset.revenue)-Number(b.dataset.revenue))*(sort.value==='low'?1:-1));
+        list.append(...items);
+      };
+      sortLabel.append(sort);sortLabel.className='chart-sort';figure.insertBefore(sortLabel,list);
       if (!max) figure.append(node('p', 'No sales recorded yet. All branch revenues are zero.', 'chart-empty'));
       reportTable(figure, 'View exact branch figures', branches.map(row => ({rank: row.revenue_rank, branch: row.branch, orders: row.orders, revenue_SGD: Number(row.revenue).toFixed(2)})));
     }
@@ -590,6 +704,7 @@
     target.replaceChildren();
     const names = new Map(branches.map(branch => [branch.id, branch.name]));
     const figure = reportFigure('Monthly branch ratings', 'Average customer rating out of 5. Months use UTC review dates; gaps mean no reviews, not a zero rating.', 'monthly-ratings');
+    const readout=chartReadout(figure);
     const points = (data.monthly_ratings || []).map(row => ({id: row._id?.branch_id, month: monthNumber(row._id?.month),
       rating: Number(row.average_rating), reviews: row.reviews})).filter(row => row.month !== null && Number.isFinite(row.rating) && row.rating >= 1 && row.rating <= 5)
       .sort((a,b) => a.month - b.month || a.id - b.id);
@@ -622,21 +737,89 @@
         for (const point of series) {
           const marker = svgNode('circle', {cx:x(point.month), cy:y(point.rating), r:5, fill:color, stroke:'white', 'stroke-width':2});
           marker.append(svgNode('title', {}, (names.get(id) || 'Branch ' + id) + ' · ' + monthLabel(point.month) + ': ' + point.rating.toFixed(2) + '/5 from ' + point.reviews + ' reviews'));
+          chartValue(marker,marker.textContent,readout,()=>{
+            chart.querySelectorAll('.selected-point').forEach(point=>point.classList.remove('selected-point'));marker.classList.add('selected-point');
+          });
           group.append(marker);
         }
         chart.append(group);
         const entry = node('li'), swatch = node('span', undefined, 'chart-swatch'); swatch.style.backgroundColor = color; swatch.setAttribute('aria-hidden','true');
-        entry.append(swatch, node('span', names.get(id) || 'Branch ' + id)); legend.append(entry);
+        const toggle=node('button',names.get(id) || 'Branch '+id,'chart-legend-toggle');toggle.type='button';toggle.setAttribute('aria-pressed','true');
+        toggle.onclick=()=>{
+          const shown=toggle.getAttribute('aria-pressed')==='true';toggle.setAttribute('aria-pressed',String(!shown));group.style.display=shown?'none':'';
+          group.querySelectorAll('circle').forEach(marker=>marker.tabIndex=shown?-1:0);
+          readout.textContent=(names.get(id) || 'Branch '+id)+(shown?' hidden. Select its legend to show it again.':' shown.');
+        };
+        toggle.prepend(swatch);entry.append(toggle);legend.append(entry);
       });
-      const plot = node('div', undefined, 'rating-plot'); plot.append(chart); figure.append(plot, legend);
+      const plot = node('div', undefined, 'rating-plot'); plot.append(chart); figure.append(legend, plot);
       if (min === max) figure.append(node('p', 'Only one month has reviews so far. Markers show the available averages.', 'muted'));
       reportTable(figure, 'View exact monthly ratings and review counts', points.map(row => ({month:monthLabel(row.month), branch:names.get(row.id) || 'Branch ' + row.id,
         average_rating_out_of_5:row.rating.toFixed(2), reviews:row.reviews})));
     }
     target.append(figure);
+    renderSentiments(data, names, target);
     const complaints = node('section'); complaints.append(node('h4', 'Common tags on 1–2 star reviews'));
     const content = node('div', undefined, 'table-wrap'); table((data.negative_tags || []).map(row => ({tag:row._id, reviews:row.count})), content);
     complaints.append(content); target.append(complaints);
+  }
+  function renderSentiments(data, names, target) {
+    const categories=[['positive','Positive','#14766e'],['neutral','Neutral','#b57415'],['negative','Negative','#aa3c4d']];
+    const counts=new Map((data.sentiments || []).map(row=>[row._id,Number(row.count)]));
+    const analysed=categories.reduce((sum,[key])=>sum+(counts.get(key)||0),0), pending=counts.get('unanalysed')||0;
+    const figure=reportFigure('Review sentiment','Predicted from review text. Percentages cover analysed reviews; reviews awaiting analysis are counted separately.','sentiment-chart');
+    const readout=chartReadout(figure), controls=node('div',undefined,'actions'), drill=node('button','View selected reviews');drill.type='button';drill.disabled=true;
+    let selected=null;drill.onclick=()=>openChartReviews(selected);controls.append(drill);
+    const layout=node('div',undefined,'sentiment-layout'), legend=node('ul',undefined,'chart-legend');
+    const select=(key,text)=>{selected=key;readout.textContent=text;drill.disabled=false;
+      legend.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.sentiment===key)));};
+    if(analysed) {
+      const svg=svgNode('svg',{viewBox:'0 0 240 240',role:'img','aria-label':'Sentiment distribution of '+analysed+' analysed reviews'});
+      svg.append(svgNode('circle',{cx:120,cy:120,r:85,fill:'none',stroke:'#e6dfd9','stroke-width':30}));
+      let offset=0;const circumference=2*Math.PI*85;
+      for(const [key,label,color] of categories) {
+        const count=counts.get(key)||0, length=count/analysed*circumference;
+        if(count) {
+          const slice=svgNode('circle',{cx:120,cy:120,r:85,fill:'none',stroke:color,'stroke-width':30,
+            'stroke-dasharray':length+' '+(circumference-length),'stroke-dashoffset':-offset,transform:'rotate(-90 120 120)','data-sentiment':key});
+          const text=label+': '+count+' reviews ('+(count/analysed*100).toFixed(1)+'%).';slice.append(svgNode('title',{},text));
+          chartValue(slice,text,readout,()=>select(key,text));svg.append(slice);
+        }
+        offset+=length;
+      }
+      svg.append(svgNode('text',{x:120,y:116,'text-anchor':'middle',class:'donut-total'},analysed),svgNode('text',{x:120,y:140,'text-anchor':'middle',class:'chart-axis'},'analysed reviews'));
+      layout.append(svg);
+    } else layout.append(node('p','No analysed reviews match these filters.','chart-empty'));
+    for(const [key,label,color] of [...categories,['unanalysed','Not analysed','#82777b']]) {
+      const count=counts.get(key)||0, item=node('li'), button=node('button',label+': '+count+(key!=='unanalysed'&&analysed?' ('+(count/analysed*100).toFixed(1)+'%)':''),'chart-legend-toggle');
+      button.type='button';button.dataset.sentiment=key;button.setAttribute('aria-pressed','false');
+      const swatch=node('span',undefined,'chart-swatch');swatch.style.backgroundColor=color;button.prepend(swatch);
+      button.onclick=()=>select(key,label+': '+count+' reviews.');item.append(button);legend.append(item);
+    }
+    layout.append(legend);figure.append(layout,controls,node('p',pending+' reviews awaiting analysis.','muted'));
+    const help=node('details');help.append(node('summary','How is sentiment calculated?'),node('p','VADER is an offline English rule-based model. Compound scores range from −1 to +1: positive ≥0.05, negative ≤−0.05, otherwise neutral. The score is not confidence. Mixed feedback, sarcasm and local expressions can be misclassified.'));
+    figure.append(help);target.append(figure);
+    const comparison=reportFigure('Sentiment by branch','Share of all matching reviews in each branch. Grey means not analysed. Activate a segment to browse its reviews.','sentiment-comparison');
+    const detail=chartReadout(comparison), groups=new Map();
+    for(const row of data.branch_sentiments || []) {
+      if(!groups.has(row._id.branch_id))groups.set(row._id.branch_id,new Map());
+      groups.get(row._id.branch_id).set(row._id.label,Number(row.count));
+    }
+    for(const [branch,values] of [...groups].sort((a,b)=>a[0]-b[0])) {
+      const row=node('div',undefined,'sentiment-branch'), total=[...values.values()].reduce((a,b)=>a+b,0), bar=node('div',undefined,'sentiment-stack');
+      row.append(node('strong',names.get(branch)||'Branch '+branch));
+      for(const [key,label,color] of [...categories,['unanalysed','Not analysed','#82777b']]) {
+        const count=values.get(key)||0;if(!count)continue;
+        const segment=node('button',Math.round(count/total*100)+'%');segment.type='button';segment.style.width=(count/total*100)+'%';segment.style.backgroundColor=color;
+        segment.dataset.sentiment=key;segment.dataset.branchId=branch;
+        const text=(names.get(branch)||'Branch '+branch)+' — '+label+': '+count+' of '+total+' reviews ('+(count/total*100).toFixed(1)+'%).';
+        segment.title=text;chartValue(segment,text,detail,()=>openChartReviews(key,branch));bar.append(segment);
+      }
+      row.append(bar,node('span',total+' reviews','muted'));comparison.append(row);
+    }
+    if(!groups.size)comparison.append(node('p','No reviews match these filters.','chart-empty'));
+    reportTable(comparison,'View exact sentiment counts',(data.branch_sentiments||[]).map(row=>({branch:names.get(row._id.branch_id)||'Branch '+row._id.branch_id,sentiment:row._id.label,reviews:row.count})));
+    target.append(comparison);
   }
   function updateAccountCreateRole() {
     const form = byId('account-editor'), customer = field(form, 'role').value === 'customer';
@@ -763,7 +946,7 @@
   }
   function renderOrders(orders, target) {
     target.replaceChildren();
-    if (!orders.length) { target.textContent = 'No purchases yet.'; return; }
+    if (!orders.length) { target.append(node('p','No purchases yet.','empty-state')); return; }
     for (const order of orders) {
       const card = node('article', undefined, 'review-record');
       card.append(node('h4', 'Order ' + order.order_id + ' · ' + money(order.total)));
@@ -890,6 +1073,7 @@
       const card = node('article', undefined, 'review-record');
       card.append(node('h4', 'Order ' + review.order_id + ' · ' + review.rating + '/5'));
       card.append(node('p', review.text));
+      if(review.sentiment_analysis) card.append(node('p','Predicted text sentiment: '+titleCase(review.sentiment_analysis.label),'muted'));
       card.append(node('p', 'Tags: ' + (review.tags || []).join(', '), 'muted'));
       if (Object.keys(review.category_ratings || {}).length)
         card.append(node('p', Object.entries(review.category_ratings).map(([name, rating]) => name + ': ' + rating + '/5').join(' · '), 'muted'));
@@ -957,6 +1141,7 @@
     const card = node('article', undefined, 'review-record');
     card.append(node('h4', review.rating + '/5'));
     card.append(node('p', review.text));
+    if(review.sentiment) card.append(node('p','Predicted text sentiment: '+titleCase(review.sentiment.label),'muted'));
     if ((review.tags || []).length) card.append(node('p', 'Tags: ' + review.tags.join(', '), 'muted'));
     if (Object.keys(review.category_ratings || {}).length)
       card.append(node('p', Object.entries(review.category_ratings).map(([name, rating]) => name + ': ' + rating + '/5').join(' \u00b7 '), 'muted'));
@@ -967,39 +1152,10 @@
     }
     return card;
   }
-  async function renderSharedReviews(initialReviews, target) {
+  async function renderSharedReviews(reviews, target) {
     target.replaceChildren();
-    // Branch filter: labels come from GET /api/branches; "All branches" clears the filter.
-    let branches = [];
-    try { branches = await api('branches'); } catch { branches = []; }
-    const picker = node('label', 'Branch');
-    const select = node('select'); select.id = 'shared-branch';
-    select.setAttribute('aria-label', 'Filter shared feedback by branch');
-    const all = node('option', 'All branches'); all.value = ''; select.append(all);
-    for (const branch of branches) {
-      const option = node('option', branch.name); option.value = String(branch.id); select.append(option);
-    }
-    picker.append(select); target.append(picker);
-    const list = node('div'); target.append(list);
-    const paint = reviews => {
-      list.replaceChildren();
-      if (!reviews.length) { list.append(node('p', 'No shared feedback yet.', 'muted')); return; }
-      for (const review of reviews) list.append(sharedReviewCard(review));
-    };
-    paint(initialReviews);
-    select.addEventListener('change', async () => {
-      const version = sessionVersion;
-      list.replaceChildren(node('p', 'Loading\u2026', 'loading'));
-      try {
-        const reviews = await api('reviews/shared' + (select.value ? '?branch_id=' + select.value : ''));
-        if (version !== sessionVersion) return;
-        paint(reviews);
-      } catch (error) {
-        if (version !== sessionVersion) return;
-        list.replaceChildren(node('p', 'Unable to load shared feedback. Try again.'));
-        await showError(error);
-      }
-    });
+    if (!reviews.length) target.append(node('p', 'No shared feedback yet.', 'muted'));
+    for (const review of reviews) target.append(sharedReviewCard(review));
   }
   async function loadView(requested = currentView) {
     let request = null, version = sessionVersion;
@@ -1012,24 +1168,27 @@
         sidebarState(false); byId('view-title').focus({preventScroll: true});
       }
       if (path !== 'accounts') { resetEditor('account-details'); resetEditor('account-password'); }
-      byId('view-title').textContent = VIEWS[path][0];
+      byId('view-title').textContent = path === 'reviews' && allowed(OPERATIONS) ? 'Customer feedback' : VIEWS[path][0];
       byId('results').replaceChildren(node('p', 'Loading…', 'loading'));
-      const data = await api(path === 'analytics/stock-forecast' ? forecastQuery() : path);
+      const rawData = await api(path === 'analytics/stock-forecast' ? forecastQuery() : recordQuery(path));
+      const data = PAGE_VIEWS.has(path) && !Array.isArray(rawData) ? rawData.items : rawData;
       if (request !== viewVersion || version !== sessionVersion) return;
+      let viewBranches=[];
+      if(PAGE_VIEWS.has(path) || REPORT_VIEWS.has(path)) {
+        viewBranches=await api('branches');
+        if (request !== viewVersion || version !== sessionVersion) return;
+      }
       const target = byId('results');
       if (path === 'reviews') { renderReviews(data, target); if (allowed(['customer'])) fillOwnOrderOptions(); }
       else if (path === 'analytics/sql') renderSalesInsights(data, target);
       else if (path === 'analytics/mongo') {
-        let branches = [];
-        try { branches = await api('branches'); } catch (error) { if (error instanceof Cancelled) return; }
-        if (request !== viewVersion || version !== sessionVersion) return;
-        renderFeedbackInsights(data, branches, target);
+        renderFeedbackInsights(data, viewBranches, target);
       }
       else if (path === 'reviews/shared') await renderSharedReviews(data, target);
       else if (path === 'orders') {
         if (allowed(OPERATIONS)) {
           saleCatalogReady = false; updateCheckoutSummary();
-          const catalog = await Promise.all([api('branches'), api('customers'), api('menu')]);
+          const catalog = [viewBranches,...await Promise.all([api('customers'), api('menu')])];
           if (request !== viewVersion || version !== sessionVersion) return;
           loadCheckout(catalog);
         }
@@ -1104,6 +1263,10 @@
       } else {
         render(data, target);
         if (path === 'orders' && allowed(['customer']) && !data.length) target.textContent = 'You have no purchases yet.';
+      }
+      if (PAGE_VIEWS.has(path) || REPORT_VIEWS.has(path)) {
+        if (request !== viewVersion || version !== sessionVersion) return;
+        recordControls(path, viewBranches, rawData, target);
       }
     } catch (error) {
       if ((request !== null && request !== viewVersion) || version !== sessionVersion) return;

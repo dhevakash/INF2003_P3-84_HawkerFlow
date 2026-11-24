@@ -69,6 +69,56 @@
           "application_purchase"
         ]
       },
+      "sentiment_analysis": {
+        "bsonType": "object",
+        "required": [
+          "label",
+          "score",
+          "method",
+          "text_hash",
+          "analysed_at"
+        ],
+        "properties": {
+          "label": {
+            "enum": [
+              "positive",
+              "neutral",
+              "negative"
+            ]
+          },
+          "score": {
+            "bsonType": [
+              "double",
+              "int"
+            ],
+            "minimum": -1,
+            "maximum": 1
+          },
+          "method": {
+            "bsonType": "string"
+          },
+          "text_hash": {
+            "bsonType": "string"
+          },
+          "analysed_at": {
+            "bsonType": "date"
+          }
+        }
+      },
+      "created_by_user_id": {
+        "bsonType": [
+          "int",
+          "long"
+        ],
+        "minimum": 1
+      },
+      "updated_by_user_id": {
+        "bsonType": [
+          "int",
+          "long"
+        ],
+        "minimum": 1
+      },
       "category_ratings": {
         "bsonType": "object",
         "additionalProperties": false,
@@ -123,6 +173,16 @@
             },
             "created_at": {
               "bsonType": "date"
+            },
+            "updated_at": {
+              "bsonType": "date"
+            },
+            "updated_by_user_id": {
+              "bsonType": [
+                "int",
+                "long"
+              ],
+              "minimum": 1
             }
           }
         }

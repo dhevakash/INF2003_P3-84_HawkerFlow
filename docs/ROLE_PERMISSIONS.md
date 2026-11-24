@@ -21,12 +21,13 @@ Store role values as `admin`, `staff`, and `customer`. Display them as Admin, St
 | Receive ingredients and view stock movements | Yes | Yes | No |
 | Correct an existing stock quantity with a reason and audit history | Yes | No | No |
 | Process sales and redeem points through checkout | Yes | Yes | No |
-| Create or update operational customer records | Yes | Yes | Own details through customer self-service only |
+| Create or update operational customer records | Yes | Yes | Own details are read-only |
 | View orders and loyalty history | All | All | Own only |
 | Edit customer point balances or remove available points with a recorded reason | Yes | No | No |
 | Edit or delete an already placed order | No | No | No |
 | View sales and feedback analytics | Yes | Yes | No |
-| Read purchase reviews | All | All, to support business replies | Own only |
+| Read anonymous shared reviews | All | All | All |
+| Read private purchase-linked review management records | All | All, to support business replies | Own only |
 | Add business replies to reviews | Yes | Yes | No |
 | Submit a customer purchase review | Yes, with valid customer and purchase context | No | Own verified purchases only |
 | Edit or delete review content, ratings, or tags | Any review | No | Own reviews only |

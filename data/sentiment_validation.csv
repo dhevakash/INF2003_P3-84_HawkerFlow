@@ -1,0 +1,25 @@
+text,expected_label
+Delicious food and wonderful friendly service!,positive
+I love this meal.,positive
+Excellent flavour and great value.,positive
+The staff were helpful and kind.,positive
+Fresh food and a lovely experience.,positive
+Really enjoyed lunch here.,positive
+Fantastic noodles; I will return.,positive
+Quick service and an amazing meal.,positive
+I ordered rice at noon.,neutral
+The meal costs six dollars.,neutral
+I collected my order at the counter.,neutral
+There were two items in the bag.,neutral
+The queue had five customers.,neutral
+The receipt was printed.,neutral
+The order contains noodles.,neutral
+The branch opens at ten.,neutral
+The food was awful and service was terrible.,negative
+I hate the burnt taste.,negative
+The staff were rude and unhelpful.,negative
+This food is not good.,negative
+Very disappointing meal and poor service.,negative
+Great food but terrible service.,negative
+Cold food and a long wait.,negative
+"Great, another hour wasted waiting for lunch.",negative
