@@ -4,7 +4,7 @@ import hashlib
 import hmac
 import secrets
 import jwt
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from app.config import JWT_SECRET
@@ -45,6 +45,7 @@ class Principal:
 
 
 bearer = HTTPBearer(auto_error=False)
+SESSION_COOKIE = 'hawkerflow_session'
 
 
 def principal_for(user):
@@ -57,11 +58,12 @@ def principal_for(user):
     return Principal(user.id, user.role, user.customer_id, user.session_version)
 
 
-def current_user(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
+def current_user(request: Request, credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
     try:
-        if credentials is None:
-            raise ValueError('Missing bearer token')
-        claims = jwt.decode(credentials.credentials, JWT_SECRET, algorithms=['HS256'], options={'require': ['exp', 'sub', 'ver']})
+        raw_token = credentials.credentials if credentials else request.cookies.get(SESSION_COOKIE)
+        if not raw_token:
+            raise ValueError('Missing session')
+        claims = jwt.decode(raw_token, JWT_SECRET, algorithms=['HS256'], options={'require': ['exp', 'sub', 'ver']})
         with SessionLocal() as session:
             user = session.scalar(select(User).where(User.id == int(claims['sub'])))
             if not user:

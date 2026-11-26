@@ -1,0 +1,831 @@
+{
+  "complaint_tags": [
+    {
+      "$match": {
+        "rating": {
+          "$lte": 2
+        }
+      }
+    },
+    {
+      "$unwind": "$tags"
+    },
+    {
+      "$group": {
+        "_id": "$tags",
+        "count": {
+          "$sum": 1
+        }
+      }
+    },
+    {
+      "$sort": {
+        "count": -1,
+        "_id": 1
+      }
+    }
+  ],
+  "monthly_ratings": [
+    {
+      "$group": {
+        "_id": {
+          "branch_id": "$branch_id",
+          "month": {
+            "$dateToString": {
+              "format": "%Y-%m",
+              "date": "$created_at",
+              "timezone": "UTC"
+            }
+          }
+        },
+        "average_rating": {
+          "$avg": "$rating"
+        },
+        "reviews": {
+          "$sum": 1
+        }
+      }
+    },
+    {
+      "$sort": {
+        "_id.month": 1,
+        "_id.branch_id": 1
+      }
+    }
+  ],
+  "feedback_report": [
+    {
+      "$match": {}
+    },
+    {
+      "$facet": {
+        "negative_tags": [
+          {
+            "$match": {
+              "rating": {
+                "$lte": 2
+              }
+            }
+          },
+          {
+            "$unwind": "$tags"
+          },
+          {
+            "$group": {
+              "_id": "$tags",
+              "count": {
+                "$sum": 1
+              }
+            }
+          },
+          {
+            "$sort": {
+              "count": -1,
+              "_id": 1
+            }
+          }
+        ],
+        "monthly_ratings": [
+          {
+            "$group": {
+              "_id": {
+                "branch_id": "$branch_id",
+                "month": {
+                  "$dateToString": {
+                    "format": "%Y-%m",
+                    "date": "$created_at",
+                    "timezone": "UTC"
+                  }
+                }
+              },
+              "average_rating": {
+                "$avg": "$rating"
+              },
+              "reviews": {
+                "$sum": 1
+              }
+            }
+          },
+          {
+            "$sort": {
+              "_id.month": 1,
+              "_id.branch_id": 1
+            }
+          }
+        ],
+        "sentiments": [
+          {
+            "$group": {
+              "_id": {
+                "$cond": [
+                  {
+                    "$in": [
+                      "$sentiment_analysis.label",
+                      [
+                        "positive",
+                        "neutral",
+                        "negative"
+                      ]
+                    ]
+                  },
+                  "$sentiment_analysis.label",
+                  "unanalysed"
+                ]
+              },
+              "count": {
+                "$sum": 1
+              }
+            }
+          },
+          {
+            "$sort": {
+              "_id": 1
+            }
+          }
+        ],
+        "branch_sentiments": [
+          {
+            "$group": {
+              "_id": {
+                "branch_id": "$branch_id",
+                "label": {
+                  "$cond": [
+                    {
+                      "$in": [
+                        "$sentiment_analysis.label",
+                        [
+                          "positive",
+                          "neutral",
+                          "negative"
+                        ]
+                      ]
+                    },
+                    "$sentiment_analysis.label",
+                    "unanalysed"
+                  ]
+                }
+              },
+              "count": {
+                "$sum": 1
+              }
+            }
+          }
+        ],
+        "total": [
+          {
+            "$count": "count"
+          }
+        ]
+      }
+    }
+  ],
+  "yelp_evaluation": [
+    {
+      "$match": {
+        "source": "UCI_YELP"
+      }
+    },
+    {
+      "$set": {
+        "expected": {
+          "$cond": [
+            {
+              "$eq": [
+                "$sentiment",
+                1
+              ]
+            },
+            "positive",
+            "negative"
+          ]
+        },
+        "predicted": {
+          "$cond": [
+            {
+              "$and": [
+                {
+                  "$eq": [
+                    "$prediction.method",
+                    "vader-3.3.2"
+                  ]
+                },
+                {
+                  "$in": [
+                    "$prediction.label",
+                    [
+                      "negative",
+                      "neutral",
+                      "positive"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "$prediction.label",
+            "unanalysed"
+          ]
+        }
+      }
+    },
+    {
+      "$facet": {
+        "ground_truth": [
+          {
+            "$group": {
+              "_id": "$expected",
+              "count": {
+                "$sum": 1
+              }
+            }
+          },
+          {
+            "$sort": {
+              "_id": 1
+            }
+          }
+        ],
+        "distribution": [
+          {
+            "$group": {
+              "_id": "$predicted",
+              "count": {
+                "$sum": 1
+              }
+            }
+          },
+          {
+            "$sort": {
+              "_id": 1
+            }
+          }
+        ],
+        "confusion": [
+          {
+            "$group": {
+              "_id": {
+                "expected": "$expected",
+                "predicted": "$predicted"
+              },
+              "count": {
+                "$sum": 1
+              }
+            }
+          },
+          {
+            "$sort": {
+              "_id.expected": 1,
+              "_id.predicted": 1
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "$group": {
+              "_id": {
+                "$eq": [
+                  "$expected",
+                  "$predicted"
+                ]
+              },
+              "count": {
+                "$sum": 1
+              }
+            }
+          }
+        ],
+        "misclassified_rows": [
+          {
+            "$match": {
+              "$expr": {
+                "$ne": [
+                  "$expected",
+                  "$predicted"
+                ]
+              }
+            }
+          },
+          {
+            "$sort": {
+              "source_row": 1
+            }
+          },
+          {
+            "$project": {
+              "_id": 0,
+              "source_row": 1,
+              "expected": 1,
+              "predicted": 1
+            }
+          }
+        ],
+        "duplicate_identities": [
+          {
+            "$group": {
+              "_id": "$source_row",
+              "count": {
+                "$sum": 1
+              }
+            }
+          },
+          {
+            "$match": {
+              "count": {
+                "$gt": 1
+              }
+            }
+          }
+        ],
+        "duplicate_texts": [
+          {
+            "$group": {
+              "_id": "$text",
+              "count": {
+                "$sum": 1
+              },
+              "rows": {
+                "$push": "$source_row"
+              }
+            }
+          },
+          {
+            "$match": {
+              "count": {
+                "$gt": 1
+              }
+            }
+          },
+          {
+            "$sort": {
+              "_id": 1
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "yelp_dashboard": [
+    {
+      "$match": {
+        "source": "UCI_YELP"
+      }
+    },
+    {
+      "$set": {
+        "expected": {
+          "$cond": [
+            {
+              "$eq": [
+                "$sentiment",
+                1
+              ]
+            },
+            "positive",
+            "negative"
+          ]
+        },
+        "predicted": {
+          "$cond": [
+            {
+              "$and": [
+                {
+                  "$eq": [
+                    "$prediction.method",
+                    "vader-3.3.2"
+                  ]
+                },
+                {
+                  "$in": [
+                    "$prediction.label",
+                    [
+                      "negative",
+                      "neutral",
+                      "positive"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "$prediction.label",
+            "unanalysed"
+          ]
+        }
+      }
+    },
+    {
+      "$set": {
+        "themes": {
+          "$filter": {
+            "input": [
+              {
+                "$cond": [
+                  {
+                    "$regexMatch": {
+                      "input": {
+                        "$ifNull": [
+                          "$text",
+                          ""
+                        ]
+                      },
+                      "regex": "\\b(food|tasty|taste|tastes|tasted|tasteless|delicious|bland|fresh|stale|flavor|flavour|overcooked|undercooked)\\b",
+                      "options": "i"
+                    }
+                  },
+                  "food_quality",
+                  null
+                ]
+              },
+              {
+                "$cond": [
+                  {
+                    "$regexMatch": {
+                      "input": {
+                        "$ifNull": [
+                          "$text",
+                          ""
+                        ]
+                      },
+                      "regex": "\\b(wait|waited|waiting|queue|queues|queued|slow|slower|quick|quickly|fast|minutes|hour|hours)\\b",
+                      "options": "i"
+                    }
+                  },
+                  "waiting_time",
+                  null
+                ]
+              },
+              {
+                "$cond": [
+                  {
+                    "$regexMatch": {
+                      "input": {
+                        "$ifNull": [
+                          "$text",
+                          ""
+                        ]
+                      },
+                      "regex": "\\b(service|staff|server|servers|waiter|waitress|friendly|rude|polite|helpful)\\b",
+                      "options": "i"
+                    }
+                  },
+                  "customer_service",
+                  null
+                ]
+              },
+              {
+                "$cond": [
+                  {
+                    "$regexMatch": {
+                      "input": {
+                        "$ifNull": [
+                          "$text",
+                          ""
+                        ]
+                      },
+                      "regex": "\\b(clean|cleaner|cleanliness|dirty|hygiene|hygienic|filthy|sticky)\\b",
+                      "options": "i"
+                    }
+                  },
+                  "cleanliness",
+                  null
+                ]
+              },
+              {
+                "$cond": [
+                  {
+                    "$regexMatch": {
+                      "input": {
+                        "$ifNull": [
+                          "$text",
+                          ""
+                        ]
+                      },
+                      "regex": "\\b(portion|portions|serving|servings|size|sizes|small|tiny|generous|filling)\\b",
+                      "options": "i"
+                    }
+                  },
+                  "portion_size",
+                  null
+                ]
+              },
+              {
+                "$cond": [
+                  {
+                    "$regexMatch": {
+                      "input": {
+                        "$ifNull": [
+                          "$text",
+                          ""
+                        ]
+                      },
+                      "regex": "\\b(value|price|prices|priced|pricey|expensive|cheap|cheaper|affordable|worth|overpriced|cost)\\b",
+                      "options": "i"
+                    }
+                  },
+                  "value",
+                  null
+                ]
+              }
+            ],
+            "as": "theme",
+            "cond": {
+              "$ne": [
+                "$$theme",
+                null
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "$set": {
+        "outcome": {
+          "$cond": [
+            {
+              "$eq": [
+                "$predicted",
+                "unanalysed"
+              ]
+            },
+            "unanalysed",
+            {
+              "$cond": [
+                {
+                  "$eq": [
+                    "$expected",
+                    "$predicted"
+                  ]
+                },
+                "correct",
+                "incorrect"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "$match": {}
+    },
+    {
+      "$facet": {
+        "total": [
+          {
+            "$count": "count"
+          }
+        ],
+        "themes": [
+          {
+            "$unwind": "$themes"
+          },
+          {
+            "$group": {
+              "_id": "$themes",
+              "count": {
+                "$sum": 1
+              }
+            }
+          },
+          {
+            "$sort": {
+              "_id": 1
+            }
+          }
+        ],
+        "distribution": [
+          {
+            "$group": {
+              "_id": "$predicted",
+              "count": {
+                "$sum": 1
+              }
+            }
+          }
+        ],
+        "ground_truth": [
+          {
+            "$group": {
+              "_id": "$expected",
+              "count": {
+                "$sum": 1
+              }
+            }
+          }
+        ],
+        "confusion": [
+          {
+            "$group": {
+              "_id": {
+                "expected": "$expected",
+                "predicted": "$predicted"
+              },
+              "count": {
+                "$sum": 1
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "$group": {
+              "_id": "$outcome",
+              "count": {
+                "$sum": 1
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "$sort": {
+              "source_row": 1
+            }
+          },
+          {
+            "$skip": 0
+          },
+          {
+            "$limit": 25
+          },
+          {
+            "$project": {
+              "_id": 0,
+              "source_row": 1,
+              "text": 1,
+              "expected": 1,
+              "predicted": 1,
+              "outcome": 1,
+              "themes": 1
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "operational_themes": [
+    {
+      "$match": {}
+    },
+    {
+      "$set": {
+        "themes": {
+          "$filter": {
+            "input": [
+              {
+                "$cond": [
+                  {
+                    "$regexMatch": {
+                      "input": {
+                        "$ifNull": [
+                          "$text",
+                          ""
+                        ]
+                      },
+                      "regex": "\\b(food|tasty|taste|tastes|tasted|tasteless|delicious|bland|fresh|stale|flavor|flavour|overcooked|undercooked)\\b",
+                      "options": "i"
+                    }
+                  },
+                  "food_quality",
+                  null
+                ]
+              },
+              {
+                "$cond": [
+                  {
+                    "$regexMatch": {
+                      "input": {
+                        "$ifNull": [
+                          "$text",
+                          ""
+                        ]
+                      },
+                      "regex": "\\b(wait|waited|waiting|queue|queues|queued|slow|slower|quick|quickly|fast|minutes|hour|hours)\\b",
+                      "options": "i"
+                    }
+                  },
+                  "waiting_time",
+                  null
+                ]
+              },
+              {
+                "$cond": [
+                  {
+                    "$regexMatch": {
+                      "input": {
+                        "$ifNull": [
+                          "$text",
+                          ""
+                        ]
+                      },
+                      "regex": "\\b(service|staff|server|servers|waiter|waitress|friendly|rude|polite|helpful)\\b",
+                      "options": "i"
+                    }
+                  },
+                  "customer_service",
+                  null
+                ]
+              },
+              {
+                "$cond": [
+                  {
+                    "$regexMatch": {
+                      "input": {
+                        "$ifNull": [
+                          "$text",
+                          ""
+                        ]
+                      },
+                      "regex": "\\b(clean|cleaner|cleanliness|dirty|hygiene|hygienic|filthy|sticky)\\b",
+                      "options": "i"
+                    }
+                  },
+                  "cleanliness",
+                  null
+                ]
+              },
+              {
+                "$cond": [
+                  {
+                    "$regexMatch": {
+                      "input": {
+                        "$ifNull": [
+                          "$text",
+                          ""
+                        ]
+                      },
+                      "regex": "\\b(portion|portions|serving|servings|size|sizes|small|tiny|generous|filling)\\b",
+                      "options": "i"
+                    }
+                  },
+                  "portion_size",
+                  null
+                ]
+              },
+              {
+                "$cond": [
+                  {
+                    "$regexMatch": {
+                      "input": {
+                        "$ifNull": [
+                          "$text",
+                          ""
+                        ]
+                      },
+                      "regex": "\\b(value|price|prices|priced|pricey|expensive|cheap|cheaper|affordable|worth|overpriced|cost)\\b",
+                      "options": "i"
+                    }
+                  },
+                  "value",
+                  null
+                ]
+              }
+            ],
+            "as": "theme",
+            "cond": {
+              "$ne": [
+                "$$theme",
+                null
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "$facet": {
+        "total": [
+          {
+            "$count": "count"
+          }
+        ],
+        "themes": [
+          {
+            "$unwind": "$themes"
+          },
+          {
+            "$group": {
+              "_id": "$themes",
+              "count": {
+                "$sum": 1
+              }
+            }
+          },
+          {
+            "$sort": {
+              "_id": 1
+            }
+          }
+        ],
+        "sources": [
+          {
+            "$group": {
+              "_id": "$source",
+              "count": {
+                "$sum": 1
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

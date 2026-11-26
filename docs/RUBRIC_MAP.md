@@ -19,4 +19,11 @@ The supplied project brief gives the group project 50% of the module grade, spli
 
 Extra-credit work should solve a useful problem and have evidence. A forecasting screen or attractive interface alone is insufficient if the underlying database operations are not implemented and explained.
 
-Source documents: `INF2003_project_description(1).pdf` (Tasks and Assessment Criteria), `Project_QA1(1).pdf` (language/data/UI clarifications), and `84_INF2003_Progress_Report.docx` (Team 84 agreed application and data plan). The final-report template is not modified or populated.
+The [current requirement-by-requirement audit](ACADEMIC_REQUIREMENTS_AUDIT.md)
+links implementation and verification evidence and lists remaining submission
+tasks. The supplied files inspected beside this repository were
+`Template and Briefs/INF2003_project_description.pdf`, the final-report
+template, and `84_INF2003_Progress_Report.docx`. The older `Project_QA1` and
+separate written lecturer-feedback files were not present in this workspace;
+the individual-action timing request was provided in the project conversation.
+The final-report template has not been populated or submitted here.

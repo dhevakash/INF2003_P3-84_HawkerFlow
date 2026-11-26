@@ -1,0 +1,153 @@
+{
+  "checked_at": "2026-11-25T09:45:20.537511+00:00",
+  "unchanged": true,
+  "before": {
+    "sql": {
+      "branch_stock": {
+        "count": 75,
+        "sha256": "82629be52e60fb544eae4100047675e0ffedc73ae3767ba231d49ef227e86b07"
+      },
+      "branches": {
+        "count": 5,
+        "sha256": "f3dc54024f2cb449e215e755978a4491ce31171c07da98009c3724d4357811cf"
+      },
+      "customers": {
+        "count": 50,
+        "sha256": "776eaca460acd1b9883f3b638a57b1812adfd4932848a33b3d319daeb2445922"
+      },
+      "ingredients": {
+        "count": 15,
+        "sha256": "14acf0f69af1c5f7f38217579b2fe7f413cf4bab8edd13e70f8b313950a00b4a"
+      },
+      "loyalty_adjustments": {
+        "count": 1,
+        "sha256": "28071e1f7bc86bd0a5136b3764aa97524cf66424237c4f4fac7f64e4ea4947ef"
+      },
+      "loyalty_transactions": {
+        "count": 200,
+        "sha256": "7120eea8f7f237abc58d733019db1bd4df46bd303ae42fd15a9eddf90427aa58"
+      },
+      "menu_items": {
+        "count": 20,
+        "sha256": "abf5d2dd01bb036ed647389412023a326b69dd6ebfa0297faf9c94b43a9ddf6a"
+      },
+      "order_lines": {
+        "count": 200,
+        "sha256": "070260c12e3288c96183ccb1c7ffb7bd2f1dc9b20e593c8de14a9a4141b996e4"
+      },
+      "orders": {
+        "count": 200,
+        "sha256": "32e347e9d03a155fc26c1a0e4d842ee6633d76fcca187a0eae7923585bf0bbb8"
+      },
+      "recipe_components": {
+        "count": 60,
+        "sha256": "405fd0217f4ae88a250ddf40a043444215be192c98bcd0849ebbdd7d141c2811"
+      },
+      "stock_adjustments": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stock_movements": {
+        "count": 675,
+        "sha256": "956ddc76e4a7c49fd489042cf01cc9e75ca14563d0ea4ebe9e8b88c5e21c5cc5"
+      },
+      "stock_receipts": {
+        "count": 75,
+        "sha256": "e772b3a4a1b1062472443b44f878a7c37e5bd07b1b28203478cc0a491ae495a2"
+      },
+      "users": {
+        "count": 54,
+        "sha256": "95460c1f5fc8369b6bbc71dab54ad9dbbd75bf1699228035391c74b88ff0ce76"
+      }
+    },
+    "mongo": {
+      "reviews": {
+        "count": 40,
+        "sha256": "19a91ea176d07ec4255461d75c5676650dbbaf1938d2cde6120b51f9dd7eb008"
+      },
+      "profiles": {
+        "count": 50,
+        "sha256": "01ba1a28cae16814cecf56e221eb11dd70e2215b41ff0e51533d72a4783a34f2"
+      }
+    },
+    "external_examples": {
+      "count": 1000,
+      "sha256": "fdb7904f1c5ed8fec865359cac88ee078c5b5782169038d31c9ec9f8df637ae2"
+    }
+  },
+  "after": {
+    "sql": {
+      "branch_stock": {
+        "count": 75,
+        "sha256": "82629be52e60fb544eae4100047675e0ffedc73ae3767ba231d49ef227e86b07"
+      },
+      "branches": {
+        "count": 5,
+        "sha256": "f3dc54024f2cb449e215e755978a4491ce31171c07da98009c3724d4357811cf"
+      },
+      "customers": {
+        "count": 50,
+        "sha256": "776eaca460acd1b9883f3b638a57b1812adfd4932848a33b3d319daeb2445922"
+      },
+      "ingredients": {
+        "count": 15,
+        "sha256": "14acf0f69af1c5f7f38217579b2fe7f413cf4bab8edd13e70f8b313950a00b4a"
+      },
+      "loyalty_adjustments": {
+        "count": 1,
+        "sha256": "28071e1f7bc86bd0a5136b3764aa97524cf66424237c4f4fac7f64e4ea4947ef"
+      },
+      "loyalty_transactions": {
+        "count": 200,
+        "sha256": "7120eea8f7f237abc58d733019db1bd4df46bd303ae42fd15a9eddf90427aa58"
+      },
+      "menu_items": {
+        "count": 20,
+        "sha256": "abf5d2dd01bb036ed647389412023a326b69dd6ebfa0297faf9c94b43a9ddf6a"
+      },
+      "order_lines": {
+        "count": 200,
+        "sha256": "070260c12e3288c96183ccb1c7ffb7bd2f1dc9b20e593c8de14a9a4141b996e4"
+      },
+      "orders": {
+        "count": 200,
+        "sha256": "32e347e9d03a155fc26c1a0e4d842ee6633d76fcca187a0eae7923585bf0bbb8"
+      },
+      "recipe_components": {
+        "count": 60,
+        "sha256": "405fd0217f4ae88a250ddf40a043444215be192c98bcd0849ebbdd7d141c2811"
+      },
+      "stock_adjustments": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stock_movements": {
+        "count": 675,
+        "sha256": "956ddc76e4a7c49fd489042cf01cc9e75ca14563d0ea4ebe9e8b88c5e21c5cc5"
+      },
+      "stock_receipts": {
+        "count": 75,
+        "sha256": "e772b3a4a1b1062472443b44f878a7c37e5bd07b1b28203478cc0a491ae495a2"
+      },
+      "users": {
+        "count": 54,
+        "sha256": "95460c1f5fc8369b6bbc71dab54ad9dbbd75bf1699228035391c74b88ff0ce76"
+      }
+    },
+    "mongo": {
+      "reviews": {
+        "count": 40,
+        "sha256": "19a91ea176d07ec4255461d75c5676650dbbaf1938d2cde6120b51f9dd7eb008"
+      },
+      "profiles": {
+        "count": 50,
+        "sha256": "01ba1a28cae16814cecf56e221eb11dd70e2215b41ff0e51533d72a4783a34f2"
+      }
+    },
+    "external_examples": {
+      "count": 1000,
+      "sha256": "fdb7904f1c5ed8fec865359cac88ee078c5b5782169038d31c9ec9f8df637ae2"
+    }
+  },
+  "method": "Read-only full-record counts and canonical content fingerprints; no row contents exported."
+}

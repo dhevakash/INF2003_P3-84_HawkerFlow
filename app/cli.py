@@ -14,7 +14,7 @@ from sqlalchemy.schema import CreateIndex, CreateTable
 from sqlalchemy.dialects import mysql
 from app.analytics import initialize_views
 from app.auth import hash_password
-from app.config import ROOT
+from app.config import APP_ENV, ROOT
 from app.database import Base, SessionLocal, engine
 from app.models import (Branch, BranchStock, Customer, Ingredient, MenuItem, Order,
                         RecipeComponent, StockMovement, StockReceipt, User)
@@ -22,9 +22,10 @@ from app.nosql import initialize_mongo, mongo_db
 from app.schemas import CheckoutInput, InitialAdminInput
 from app.services.accounts import AccountSetupError, bootstrap_admin
 from app.services.checkout import checkout
-from app.services.sentiment import backfill_sentiment
+from app.services.sentiment import analyse_text, backfill_sentiment
 from app.demo_forecast import seed_forecast_demo
 from app.demo_data import (BRANCH_NAMES, CUSTOMER_NAMES, INGREDIENT_NAMES, MENU,
+                           demo_customer_email,
                            sample_review, refresh_demo_sql, refresh_demo_reviews, monthly_review_plan)
 
 
@@ -38,7 +39,8 @@ def seed_sql():
                 locations = list(csv.DictReader(stream))[:5]
             session.add_all([Branch(id=i, name=BRANCH_NAMES[i-1], address=row['location_of_centre'],
                 source_label='fictional branch; address from historical NEA snapshot') for i, row in enumerate(locations, 1)])
-            customers = [Customer(id=i, name=name, email=f'customer{i}@hawkerflow.local') for i, name in enumerate(CUSTOMER_NAMES,1)]
+            customers = [Customer(id=i, name=name, email=demo_customer_email(name))
+                         for i, name in enumerate(CUSTOMER_NAMES, 1)]
             session.add_all(customers)
             session.flush()
             password = hash_password('DemoPass123!')
@@ -93,6 +95,7 @@ def seed_mongo():
         db.reviews.update_one({'order_id': order.id}, {'$setOnInsert': {
             'customer_id': order.customer_id, 'branch_id': order.branch_id, 'rating': rating,
             'text': sample_review(index, rating),
+            'sentiment_analysis': analyse_text(sample_review(index, rating)),
             'tags': ['waiting-time', 'service'] if rating <= 2 else ['food'],
             'category_ratings': {'food': rating}, 'replies': [], 'source': 'synthetic_purchase',
             'created_at': order.created_at.replace(tzinfo=timezone.utc)}}, upsert=True)
@@ -114,27 +117,18 @@ def fill_review_months():
     for doc in additions:
         result = db.reviews.update_one({'order_id': doc['order_id']}, {'$setOnInsert': doc}, upsert=True)
         added += result.upserted_id is not None
+    backfill_sentiment(db.reviews)
     print({'sample_reviews_added': added, 'reviews': db.reviews.count_documents({}),
            'minimum_per_branch_month': 3, 'unfillable': missing})
 
 
 def import_uci(path):
-    # The supplied UCI readme is not the dataset. Require the actual Yelp sentences.
-    path = Path(path)
-    if not path.is_file():
-        raise RuntimeError('Supply the downloaded yelp_labelled.txt file. The readme alone cannot be imported.')
-    records = []
-    for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
-        sentence, label = line.rsplit('\t', 1)
-        if label not in {'0', '1'}:
-            raise ValueError(f'Invalid binary label at row {number}')
-        records.append({'source': 'UCI_YELP', 'source_row': number, 'text': sentence, 'sentiment': int(label)})
-    if len(records) != 1000:
-        raise ValueError(f'Expected the 1,000-row Yelp subset, found {len(records)}. Verify the source file.')
+    from app.services.external_sentiment import import_yelp, load_yelp
+    from app.nosql import initialize_external_examples
+    load_yelp(path)
     db = mongo_db()
-    for record in records:
-        db.external_examples.update_one({'source': record['source'], 'source_row': record['source_row']}, {'$set': record}, upsert=True)
-    print({'external_examples_imported': len(records)})
+    initialize_external_examples(db)
+    print(import_yelp(db.external_examples, path))
 
 
 def admin_credentials(email):
@@ -163,6 +157,9 @@ def main():
     parser.add_argument('--file', help='Path to the real yelp_labelled.txt for import-uci')
     parser.add_argument('--email', help='Initial Admin email for init-admin; prompts if omitted')
     args = parser.parse_args()
+    if APP_ENV == 'production' and args.command in {
+            'seed', 'refresh-demo-data', 'fill-review-months', 'seed-forecast-demo'}:
+        parser.error('Demonstration data commands are disabled in production.')
     if args.email is not None and args.command != 'init-admin':
         parser.error('--email is only supported by init-admin')
     if args.command == 'init-db':

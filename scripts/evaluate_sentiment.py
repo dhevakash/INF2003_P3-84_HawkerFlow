@@ -1,5 +1,7 @@
-"""Small, manually labelled English spot-check; not a representative accuracy claim."""
+"""Evaluate the manual spot-check or external Yelp corpus without changing model thresholds."""
 import csv
+import argparse
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import sys
@@ -9,6 +11,18 @@ from app.services.sentiment import analyse_text, METHOD
 
 def main():
     root=Path(__file__).resolve().parents[1]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--dataset', choices=['spot-check', 'yelp'], default='spot-check')
+    args = parser.parse_args()
+    if args.dataset == 'yelp':
+        from app.nosql import mongo_db
+        from app.services.external_sentiment import evaluate_yelp
+        report = evaluate_yelp(mongo_db().external_examples, root/'data/raw/uci_yelp_labelled.txt')
+        report['evaluated_at'] = datetime.now(timezone.utc).isoformat()
+        target = root/'evidence/yelp_evaluation.json'
+        target.write_text(json.dumps(report, indent=2, default=str), encoding='utf-8')
+        print(json.dumps({k: v for k, v in report.items() if k not in {'predictions', 'aggregation'}}, indent=2))
+        return
     with (root/'data/sentiment_validation.csv').open(encoding='utf-8') as stream:
         examples=list(csv.DictReader(stream))
     predictions=[]

@@ -1,0 +1,53 @@
+{
+  "graphviz": "16.1.0",
+  "diagrams": [
+    {
+      "diagram": "cross-database-relationships",
+      "width": 3600,
+      "height": 2792,
+      "warnings": []
+    },
+    {
+      "diagram": "mongo-external_examples",
+      "width": 3600,
+      "height": 2271,
+      "warnings": []
+    },
+    {
+      "diagram": "mongo-profiles",
+      "width": 3600,
+      "height": 3512,
+      "warnings": []
+    },
+    {
+      "diagram": "mongo-reviews",
+      "width": 3600,
+      "height": 4249,
+      "warnings": []
+    },
+    {
+      "diagram": "relational-erd",
+      "width": 6400,
+      "height": 10490,
+      "warnings": []
+    },
+    {
+      "diagram": "relational-sales-points",
+      "width": 3600,
+      "height": 2824,
+      "warnings": []
+    },
+    {
+      "diagram": "relational-stock",
+      "width": 3600,
+      "height": 4995,
+      "warnings": []
+    },
+    {
+      "diagram": "system-architecture",
+      "width": 3600,
+      "height": 2913,
+      "warnings": []
+    }
+  ]
+}

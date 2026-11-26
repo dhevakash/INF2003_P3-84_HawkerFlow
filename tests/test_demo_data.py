@@ -120,7 +120,9 @@ def test_review_refresh_only_changes_untouched_seed_text():
 
     assert refresh_demo_reviews(Collection(), orders) == 1
     assert docs[0]['text'] != old_text
-    assert {k: v for k, v in docs[0].items() if k != 'text'} == {k: v for k, v in original[0].items() if k != 'text'}
+    from app.services.sentiment import analyse_text
+    assert docs[0]['sentiment_analysis']['text_hash'] == analyse_text(docs[0]['text'])['text_hash']
+    assert {k: v for k, v in docs[0].items() if k not in {'text', 'sentiment_analysis'}} == {k: v for k, v in original[0].items() if k != 'text'}
     assert docs[1:] == original[1:]
     assert refresh_demo_reviews(Collection(), orders) == 0
 
@@ -175,6 +177,8 @@ def test_monthly_review_fill_uses_real_unused_seed_orders_and_is_repeatable():
         assert (doc['branch_id'], doc['customer_id']) == (order.branch_id, order.customer_id)
         assert doc['created_at'] == order.created_at.replace(tzinfo=timezone.utc)
         assert doc['text'].startswith('[Sample review]') and doc['source'] == 'synthetic_purchase'
+        from app.services.sentiment import analyse_text
+        assert doc['sentiment_analysis']['text_hash'] == analyse_text(doc['text'])['text_hash']
     counts = Counter((doc['branch_id'], doc['created_at'].month) for doc in existing+additions)
     assert set(counts.values()) == {3} and len(counts) == 6
     assert monthly_review_plan(orders, existing+additions, {1, 2}) == ([], [])

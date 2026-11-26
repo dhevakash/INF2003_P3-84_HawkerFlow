@@ -1,11 +1,14 @@
 from datetime import date, datetime, timezone
 from decimal import Decimal
-from fastapi import APIRouter, Depends, HTTPException, Path, Query
+from typing import Literal
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
+from fastapi.responses import JSONResponse
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app import analytics
-from app.auth import current_user, document_writer, hash_password, issue_token, principal_for, require_roles, verify_password
+from app.auth import SESSION_COOKIE, current_user, document_writer, hash_password, issue_token, principal_for, require_roles, verify_password
+from app.config import APP_ENV
 from app.database import engine, get_session
 from app.models import (Branch, BranchStock, Customer, Ingredient, LoyaltyAdjustment, LoyaltyTransaction,
                         MenuItem, Order, OrderLine, RecipeComponent, StockAdjustment, StockMovement,
@@ -13,6 +16,7 @@ from app.models import (Branch, BranchStock, Customer, Ingredient, LoyaltyAdjust
 from app.nosql import complaint_pipeline, mongo_db, monthly_pipeline, feedback_pipeline
 from app.reporting import date_bounds, sql_filters, mongo_filters, page_result, record_filters
 from app.services.sentiment import analyse_text
+from app.services.feedback_insights import yelp_insights
 from app.roles import Role
 from app.schemas import (AccountCreateInput, AccountDetailsInput, AccountListResult, AccountPasswordInput,
                          AccountResult, AccountRoleInput, AccountStatusInput, CheckoutInput, CustomerInput, Login,
@@ -69,6 +73,10 @@ def public_review(doc):
 
 @router.get('/health')
 def health():
+    return _database_status()
+
+
+def _database_status():
     result = {'sql': 'unavailable', 'mongo': 'unavailable', 'sql_dialect': engine.dialect.name}
     try:
         with engine.connect() as connection:
@@ -105,13 +113,28 @@ def signup(payload: SignupInput, session: Session = Depends(get_session)):
 
 
 @router.post('/auth/login')
-def login(payload: Login, session: Session = Depends(get_session)):
+def login(payload: Login, request: Request, response: Response, session: Session = Depends(get_session)):
     user = session.scalar(select(User).where(func.lower(User.email) == payload.email.strip().lower()))
     if not user or not user.active or not verify_password(payload.password, user.password_hash):
         raise HTTPException(401, 'Invalid email or password.')
     principal_for(user)
-    return {'access_token': issue_token(user), 'token_type': 'bearer',
+    token = issue_token(user)
+    if request.headers.get('X-HawkerFlow-Browser-Session') == '1':
+        response.set_cookie(SESSION_COOKIE, token, max_age=7200, httponly=True,
+                            secure=APP_ENV == 'production', samesite='strict', path='/api')
+        return {'role': user.role, 'customer_id': user.customer_id}
+    return {'access_token': token, 'token_type': 'bearer',
             'role': user.role, 'customer_id': user.customer_id}
+
+
+@router.post('/auth/logout', status_code=204)
+def logout(response: Response, user=Depends(current_user), session: Session = Depends(get_session)):
+    with session.begin():
+        account = session.scalar(select(User).where(User.id == user.id).with_for_update())
+        if account is None or not account.active or account.session_version != user.session_version:
+            raise HTTPException(401, 'Please sign in again.')
+        account.session_version += 1
+    response.delete_cookie(SESSION_COOKIE, path='/api', secure=APP_ENV == 'production', samesite='strict')
 
 
 @router.get('/auth/me')
@@ -633,3 +656,27 @@ def mongo_analytics(branch_id: int | None = Query(default=None, gt=0), start_dat
     result['branch_id'] = branch_id
     result['total_reviews'] = next(iter(result.pop('total', [])), {}).get('count', 0)
     return result
+
+
+@router.get('/ready')
+def ready():
+    result = _database_status()
+    status = 200 if result['sql'] == 'connected' and result['mongo'] == 'connected' else 503
+    return JSONResponse(status_code=status, content=result)
+
+
+@router.get('/analytics/yelp')
+def external_feedback(
+    theme: Literal['food_quality', 'waiting_time', 'customer_service', 'cleanliness', 'portion_size', 'value'] | None = None,
+    predicted: Literal['negative', 'neutral', 'positive', 'unanalysed'] | None = None,
+    expected: Literal['negative', 'positive'] | None = None,
+    outcome: Literal['correct', 'incorrect', 'unanalysed'] | None = None,
+    text: str | None = Query(default=None, max_length=100),
+    offset: int = Query(default=0, ge=0, le=100000), limit: int = Query(default=25, ge=1, le=100),
+    branch_id: int | None = Query(default=None, gt=0), start_date: date | None = None,
+    end_date: date | None = None, user=Operations,
+):
+    start, end = date_bounds(start_date, end_date, aware=True)
+    return yelp_insights(mongo_db(), mongo_filters(branch_id, start, end), theme=theme,
+                         predicted=predicted, expected=expected, outcome=outcome,
+                         text=text, offset=offset, limit=limit)

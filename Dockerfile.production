@@ -1,0 +1,14 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /code
+COPY requirements-lock.txt .
+RUN pip install --no-cache-dir -r requirements-lock.txt
+
+ARG APP_UID=1000
+RUN test "$APP_UID" -gt 0 && useradd --uid "$APP_UID" --create-home --shell /usr/sbin/nologin hawkerflow
+COPY --chown=hawkerflow:hawkerflow app/ ./app/
+COPY --chown=hawkerflow:hawkerflow database/migrations/ ./database/migrations/
+USER hawkerflow
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]

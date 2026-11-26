@@ -149,7 +149,7 @@ integration('Admin point corrections and removals update the balance while prese
 
 integration('Admin creates and edits recipes through the website while history and role boundaries are preserved', async t => {
   const request = await authorized(), staff = await authorized('manager@hawkerflow.local', 'DemoPass123!');
-  const customer = await authorized('customer1@hawkerflow.local', 'DemoPass123!');
+  const customer = await authorized('alicia.tan@hawkerflow.local', 'DemoPass123!');
   const name = 'Recipe UI ' + randomUUID();
   const created = await request('menu', 'POST', {name, price: '5.00'});
   assert.equal(created.status, 201); const item = await created.json();
@@ -228,7 +228,7 @@ integration('Admin stock corrections are audited, restricted and preserve placed
   assert.equal((await request(path, 'PUT', {...body, quantity: '1e3', expected_quantity: corrected})).status, 422);
   assert.equal((await request('stock/receipts', 'POST', {branch_id: initial.branch_id, ingredient_id: initial.ingredient_id, quantity: '1e3'})).status, 422);
   assert.equal((await request(path, 'PUT', body)).status, 409);
-  for (const email of ['manager@hawkerflow.local', 'customer1@hawkerflow.local']) {
+  for (const email of ['manager@hawkerflow.local', 'alicia.tan@hawkerflow.local']) {
     const other = await authorized(email, 'DemoPass123!');
     assert.equal((await other(path, 'PUT', {...body, expected_quantity: corrected})).status, 403);
   }

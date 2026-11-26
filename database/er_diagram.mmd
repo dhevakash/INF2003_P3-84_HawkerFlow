@@ -1,95 +1,144 @@
+%% Generated from SQLAlchemy metadata. Cardinalities reflect SQL, not stronger service rules.
 erDiagram
-    direction TB
-    BRANCHES ||--o{ BRANCH_STOCK : holds
-    INGREDIENTS ||--o{ BRANCH_STOCK : stocked_at
-    MENU_ITEMS ||--o{ RECIPE_COMPONENTS : requires
-    INGREDIENTS ||--o{ RECIPE_COMPONENTS : used_in
-    CUSTOMERS ||--o| USERS : may_have_account
-    CUSTOMERS ||--o{ ORDERS : places
-    BRANCHES ||--o{ ORDERS : fulfills
-    USERS ||--o{ ORDERS : cashier
-    ORDERS ||--|{ ORDER_LINES : contains
-    MENU_ITEMS ||--o{ ORDER_LINES : appears_in
-    BRANCHES ||--o{ STOCK_RECEIPTS : receives
-    INGREDIENTS ||--o{ STOCK_RECEIPTS : replenished
-    USERS ||--o{ STOCK_RECEIPTS : records
-    BRANCHES ||--o{ STOCK_MOVEMENTS : logs
-    INGREDIENTS ||--o{ STOCK_MOVEMENTS : changes
-    ORDERS o|--o{ STOCK_MOVEMENTS : deducts
-    STOCK_RECEIPTS o|--o{ STOCK_MOVEMENTS : adds
-    ORDERS ||--o{ LOYALTY_TRANSACTIONS : generates
-    CUSTOMERS ||--o{ LOYALTY_TRANSACTIONS : earns_or_redeems
+    direction LR
+    BRANCHES ||--o{ BRANCH_STOCK : branch_id
+    INGREDIENTS ||--o{ BRANCH_STOCK : ingredient_id
+    MENU_ITEMS ||--o{ RECIPE_COMPONENTS : menu_item_id
+    INGREDIENTS ||--o{ RECIPE_COMPONENTS : ingredient_id
+    CUSTOMERS o|..o| USERS : customer_id
+    CUSTOMERS ||..o{ LOYALTY_ADJUSTMENTS : customer_id
+    USERS ||..o{ LOYALTY_ADJUSTMENTS : actor_user_id
+    BRANCHES ||..o{ ORDERS : branch_id
+    CUSTOMERS ||..o{ ORDERS : customer_id
+    USERS ||..o{ ORDERS : cashier_user_id
+    BRANCHES ||..o{ STOCK_ADJUSTMENTS : branch_id
+    INGREDIENTS ||..o{ STOCK_ADJUSTMENTS : ingredient_id
+    USERS ||..o{ STOCK_ADJUSTMENTS : actor_user_id
+    BRANCHES ||..o{ STOCK_RECEIPTS : branch_id
+    INGREDIENTS ||..o{ STOCK_RECEIPTS : ingredient_id
+    USERS ||..o{ STOCK_RECEIPTS : actor_user_id
+    CUSTOMERS ||..o{ LOYALTY_TRANSACTIONS : customer_id
+    ORDERS ||..o{ LOYALTY_TRANSACTIONS : order_id
+    ORDERS ||..o{ ORDER_LINES : order_id
+    MENU_ITEMS ||..o{ ORDER_LINES : menu_item_id
+    BRANCHES ||..o{ STOCK_MOVEMENTS : branch_id
+    INGREDIENTS ||..o{ STOCK_MOVEMENTS : ingredient_id
+    ORDERS o|..o{ STOCK_MOVEMENTS : order_id
+    STOCK_RECEIPTS o|..o{ STOCK_MOVEMENTS : receipt_id
+    STOCK_ADJUSTMENTS o|..o{ STOCK_MOVEMENTS : adjustment_id
     BRANCHES {
-        int id PK
+        INTEGER id PK "INTEGER; required"
+        VARCHAR name UK "VARCHAR(120); required"
+        VARCHAR address  "VARCHAR(255); required"
+        VARCHAR source_label  "VARCHAR(120); required"
     }
     CUSTOMERS {
-        int id PK
-        string email UK
-        int points
-    }
-    USERS {
-        int id PK
-        int customer_id FK
-        string role
-    }
-    MENU_ITEMS {
-        int id PK
-        decimal price
-        boolean active
+        INTEGER id PK "INTEGER; required"
+        VARCHAR name  "VARCHAR(120); required"
+        VARCHAR email UK "VARCHAR(180); required"
+        DATE birthday  "DATE; nullable"
+        INTEGER points  "INTEGER; required"
+        BOOL active  "BOOL; required"
     }
     INGREDIENTS {
-        int id PK
-        string unit
+        INTEGER id PK "INTEGER; required"
+        VARCHAR name UK "VARCHAR(100); required"
+        VARCHAR unit  "VARCHAR(12); required"
     }
-    RECIPE_COMPONENTS {
-        int menu_item_id PK,FK
-        int ingredient_id PK,FK
-        decimal quantity
+    MENU_ITEMS {
+        INTEGER id PK "INTEGER; required"
+        VARCHAR name UK "VARCHAR(120); required"
+        NUMERIC price  "NUMERIC(10, 2); required"
+        BOOL active  "BOOL; required"
     }
     BRANCH_STOCK {
-        int branch_id PK,FK
-        int ingredient_id PK,FK
-        decimal quantity
-        decimal reorder_level
+        INTEGER branch_id PK,FK "INTEGER; required"
+        INTEGER ingredient_id PK,FK "INTEGER; required"
+        NUMERIC quantity  "NUMERIC(14, 3); required"
+        NUMERIC reorder_level  "NUMERIC(14, 3); required"
+    }
+    RECIPE_COMPONENTS {
+        INTEGER menu_item_id PK,FK "INTEGER; required"
+        INTEGER ingredient_id PK,FK "INTEGER; required"
+        NUMERIC quantity  "NUMERIC(14, 3); required"
+    }
+    USERS {
+        INTEGER id PK "INTEGER; required"
+        VARCHAR email UK "VARCHAR(180); required"
+        VARCHAR password_hash  "VARCHAR(255); required"
+        VARCHAR role  "VARCHAR(20); required"
+        INTEGER customer_id FK,UK "INTEGER; nullable"
+        BOOL active  "BOOL; required"
+        INTEGER session_version  "INTEGER; required"
+    }
+    LOYALTY_ADJUSTMENTS {
+        INTEGER id PK "INTEGER; required"
+        INTEGER customer_id FK "INTEGER; required"
+        INTEGER actor_user_id FK "INTEGER; required"
+        VARCHAR action  "VARCHAR(12); required"
+        INTEGER previous_points  "INTEGER; required"
+        INTEGER points  "INTEGER; required"
+        INTEGER delta  "INTEGER; required"
+        VARCHAR reason  "VARCHAR(255); required"
+        DATETIME created_at  "DATETIME; required"
     }
     ORDERS {
-        int id PK
-        string request_key UK
-        int branch_id FK
-        int customer_id FK
-        int cashier_user_id FK
-        decimal total
+        INTEGER id PK "INTEGER; required"
+        VARCHAR request_key UK "VARCHAR(80); required"
+        VARCHAR request_hash  "VARCHAR(64); required"
+        INTEGER branch_id FK "INTEGER; required"
+        INTEGER customer_id FK "INTEGER; required"
+        INTEGER cashier_user_id FK "INTEGER; required"
+        NUMERIC subtotal  "NUMERIC(12, 2); required"
+        NUMERIC discount  "NUMERIC(12, 2); required"
+        NUMERIC total  "NUMERIC(12, 2); required"
+        DATETIME created_at  "DATETIME; required"
     }
-    ORDER_LINES {
-        int id PK
-        int order_id FK
-        int menu_item_id FK
-        decimal unit_price
-        int quantity
+    STOCK_ADJUSTMENTS {
+        INTEGER id PK "INTEGER; required"
+        INTEGER branch_id FK "INTEGER; required"
+        INTEGER ingredient_id FK "INTEGER; required"
+        NUMERIC previous_quantity  "NUMERIC(14, 3); required"
+        NUMERIC quantity  "NUMERIC(14, 3); required"
+        INTEGER actor_user_id FK "INTEGER; required"
+        VARCHAR reason  "VARCHAR(255); required"
+        DATETIME created_at  "DATETIME; required"
     }
     STOCK_RECEIPTS {
-        int id PK
-        int branch_id FK
-        int ingredient_id FK
-        int actor_user_id FK
-        decimal quantity
-        string reference
-        string request_key UK
-        string request_hash
-        decimal balance_after
-    }
-    STOCK_MOVEMENTS {
-        int id PK
-        int branch_id FK
-        int ingredient_id FK
-        int order_id FK
-        int receipt_id FK
-        decimal delta
+        INTEGER id PK "INTEGER; required"
+        INTEGER branch_id FK "INTEGER; required"
+        INTEGER ingredient_id FK "INTEGER; required"
+        NUMERIC quantity  "NUMERIC(14, 3); required"
+        INTEGER actor_user_id FK "INTEGER; required"
+        VARCHAR note  "VARCHAR(255); required"
+        VARCHAR reference  "VARCHAR(100); required"
+        VARCHAR request_key UK "VARCHAR(80); nullable"
+        VARCHAR request_hash  "VARCHAR(64); nullable"
+        NUMERIC balance_after  "NUMERIC(14, 3); nullable"
+        DATETIME created_at  "DATETIME; required"
     }
     LOYALTY_TRANSACTIONS {
-        int id PK
-        int customer_id FK
-        int order_id FK
-        int delta
-        string kind
+        INTEGER id PK "INTEGER; required"
+        INTEGER customer_id FK "INTEGER; required"
+        INTEGER order_id FK,UK "INTEGER; required"
+        VARCHAR kind UK "VARCHAR(12); required"
+        INTEGER delta  "INTEGER; required"
+        DATETIME created_at  "DATETIME; required"
+    }
+    ORDER_LINES {
+        INTEGER id PK "INTEGER; required"
+        INTEGER order_id FK,UK "INTEGER; required"
+        INTEGER menu_item_id FK,UK "INTEGER; required"
+        INTEGER quantity  "INTEGER; required"
+        NUMERIC unit_price  "NUMERIC(10, 2); required"
+    }
+    STOCK_MOVEMENTS {
+        INTEGER id PK "INTEGER; required"
+        INTEGER branch_id FK "INTEGER; required"
+        INTEGER ingredient_id FK "INTEGER; required"
+        NUMERIC delta  "NUMERIC(14, 3); required"
+        INTEGER order_id FK "INTEGER; nullable"
+        INTEGER receipt_id FK "INTEGER; nullable"
+        INTEGER adjustment_id FK "INTEGER; nullable"
+        DATETIME created_at  "DATETIME; required"
     }

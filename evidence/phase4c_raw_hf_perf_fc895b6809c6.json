@@ -1,0 +1,3643 @@
+{
+  "started_at_utc": "2026-11-25T13:32:36.362482+00:00",
+  "phase4a_baseline": "database/documentation/system_configuration.json",
+  "isolated_database_id": "hf_perf_fc895b6809c6",
+  "warmups": 5,
+  "repetitions": 30,
+  "p95_method": "nearest rank ceil(0.95*n), one-based",
+  "stddev_method": "sample n-1",
+  "api_backend_method": "temporary ASGI wrapper from request entry to response start, enabled only by HF_BENCH_TIMING=1",
+  "http_method": "httpx persistent loopback connection, request through complete response body",
+  "database_client_method": "perf_counter around existing service or direct driver call and result materialization",
+  "operational_before": {
+    "sql": {
+      "branch_stock": {
+        "count": 75,
+        "sha256": "97dfa861a66db6969d9067066ed9710ce2e749862e188934695486dad81e87d4"
+      },
+      "branches": {
+        "count": 5,
+        "sha256": "f3dc54024f2cb449e215e755978a4491ce31171c07da98009c3724d4357811cf"
+      },
+      "customers": {
+        "count": 50,
+        "sha256": "776eaca460acd1b9883f3b638a57b1812adfd4932848a33b3d319daeb2445922"
+      },
+      "ingredients": {
+        "count": 15,
+        "sha256": "14acf0f69af1c5f7f38217579b2fe7f413cf4bab8edd13e70f8b313950a00b4a"
+      },
+      "loyalty_adjustments": {
+        "count": 1,
+        "sha256": "28071e1f7bc86bd0a5136b3764aa97524cf66424237c4f4fac7f64e4ea4947ef"
+      },
+      "loyalty_transactions": {
+        "count": 200,
+        "sha256": "7120eea8f7f237abc58d733019db1bd4df46bd303ae42fd15a9eddf90427aa58"
+      },
+      "menu_items": {
+        "count": 20,
+        "sha256": "abf5d2dd01bb036ed647389412023a326b69dd6ebfa0297faf9c94b43a9ddf6a"
+      },
+      "order_lines": {
+        "count": 200,
+        "sha256": "070260c12e3288c96183ccb1c7ffb7bd2f1dc9b20e593c8de14a9a4141b996e4"
+      },
+      "orders": {
+        "count": 200,
+        "sha256": "32e347e9d03a155fc26c1a0e4d842ee6633d76fcca187a0eae7923585bf0bbb8"
+      },
+      "recipe_components": {
+        "count": 60,
+        "sha256": "405fd0217f4ae88a250ddf40a043444215be192c98bcd0849ebbdd7d141c2811"
+      },
+      "stock_adjustments": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stock_movements": {
+        "count": 675,
+        "sha256": "956ddc76e4a7c49fd489042cf01cc9e75ca14563d0ea4ebe9e8b88c5e21c5cc5"
+      },
+      "stock_receipts": {
+        "count": 75,
+        "sha256": "87fc500d350af86a08d146553cec3fa1a5edb84a4965da3f8ece82b5598cd9aa"
+      },
+      "users": {
+        "count": 54,
+        "sha256": "95460c1f5fc8369b6bbc71dab54ad9dbbd75bf1699228035391c74b88ff0ce76"
+      }
+    },
+    "mongo": {
+      "reviews": {
+        "count": 40,
+        "sha256": "19a91ea176d07ec4255461d75c5676650dbbaf1938d2cde6120b51f9dd7eb008"
+      },
+      "profiles": {
+        "count": 50,
+        "sha256": "01ba1a28cae16814cecf56e221eb11dd70e2215b41ff0e51533d72a4783a34f2"
+      },
+      "external_examples": {
+        "count": 1000,
+        "sha256": "fdb7904f1c5ed8fec865359cac88ee078c5b5782169038d31c9ec9f8df637ae2"
+      }
+    }
+  },
+  "operations": {
+    "mariadb_create": {
+      "scope": "database_client",
+      "warmups": 5,
+      "samples_ms": [
+        2.990938,
+        4.1466,
+        3.392637,
+        2.791348,
+        2.418393,
+        2.436825,
+        2.009544,
+        3.354376,
+        2.063821,
+        2.102975,
+        2.031329,
+        1.777428,
+        2.349409,
+        2.713722,
+        3.318782,
+        1.992099,
+        2.109104,
+        1.886966,
+        1.88979,
+        1.951199,
+        3.027899,
+        3.394657,
+        3.843604,
+        2.551104,
+        2.13356,
+        2.004893,
+        2.188999,
+        3.099955,
+        2.134066,
+        2.19848
+      ],
+      "statistics": {
+        "n": 30,
+        "mean_ms": 2.5434834,
+        "median_ms": 2.2739445,
+        "p95_ms": 3.843604,
+        "sample_stddev_ms": 0.6431285041807474,
+        "min_ms": 1.777428,
+        "max_ms": 4.1466
+      }
+    },
+    "mariadb_read": {
+      "scope": "database_client",
+      "warmups": 5,
+      "samples_ms": [
+        2.600625,
+        2.090086,
+        2.058299,
+        1.985708,
+        1.663415,
+        1.700647,
+        9.124443,
+        2.142223,
+        1.924588,
+        1.951083,
+        2.000622,
+        1.635111,
+        1.741098,
+        1.6005,
+        2.046172,
+        2.841646,
+        6.279862,
+        2.041414,
+        1.619155,
+        1.552164,
+        2.410844,
+        1.238976,
+        1.132542,
+        1.363292,
+        4.508218,
+        2.416805,
+        1.8,
+        1.568934,
+        1.530612,
+        1.346699
+      ],
+      "statistics": {
+        "n": 30,
+        "mean_ms": 2.3305261,
+        "median_ms": 1.9378354999999998,
+        "p95_ms": 6.279862,
+        "sample_stddev_ms": 1.6301301965006554,
+        "min_ms": 1.132542,
+        "max_ms": 9.124443
+      }
+    },
+    "mariadb_update": {
+      "scope": "database_client",
+      "warmups": 5,
+      "samples_ms": [
+        3.502379,
+        3.299362,
+        2.806648,
+        3.055014,
+        2.992628,
+        2.411932,
+        2.434722,
+        2.366592,
+        2.709362,
+        2.126151,
+        2.209036,
+        2.829244,
+        1.855107,
+        2.098978,
+        2.836079,
+        2.720507,
+        3.010158,
+        2.977683,
+        2.922175,
+        2.0903,
+        2.008601,
+        3.110459,
+        1.805324,
+        1.820075,
+        3.021397,
+        2.085476,
+        2.006605,
+        1.727973,
+        1.957482,
+        2.497609
+      ],
+      "statistics": {
+        "n": 30,
+        "mean_ms": 2.509835266666667,
+        "median_ms": 2.4661655,
+        "p95_ms": 3.299362,
+        "sample_stddev_ms": 0.5051924202216851,
+        "min_ms": 1.727973,
+        "max_ms": 3.502379
+      }
+    },
+    "mariadb_delete": {
+      "scope": "database_client",
+      "warmups": 5,
+      "samples_ms": [
+        1.543986,
+        1.360193,
+        2.964951,
+        2.161039,
+        1.677052,
+        1.493075,
+        1.543954,
+        1.44055,
+        1.39187,
+        1.479154,
+        1.403815,
+        1.351489,
+        1.736977,
+        1.455649,
+        1.412686,
+        1.289571,
+        2.184702,
+        1.466455,
+        1.338925,
+        1.290516,
+        1.302392,
+        1.473155,
+        1.48894,
+        1.463474,
+        2.569569,
+        1.577303,
+        1.383156,
+        1.395078,
+        1.37188,
+        1.940355
+      ],
+      "statistics": {
+        "n": 30,
+        "mean_ms": 1.5983970333333333,
+        "median_ms": 1.4649645,
+        "p95_ms": 2.569569,
+        "sample_stddev_ms": 0.39261892025250167,
+        "min_ms": 1.289571,
+        "max_ms": 2.964951
+      }
+    },
+    "mariadb_checkout": {
+      "scope": "database_client",
+      "warmups": 5,
+      "samples_ms": [
+        7.148189,
+        5.676982,
+        7.07485,
+        8.226766,
+        7.718731,
+        6.00234,
+        6.210939,
+        15.701236,
+        7.051567,
+        6.565499,
+        6.841745,
+        9.015706,
+        9.901829,
+        7.352887,
+        8.37304,
+        10.746591,
+        7.632708,
+        8.128909,
+        7.227587,
+        11.055259,
+        7.859624,
+        7.634144,
+        6.920574,
+        10.35527,
+        7.570183,
+        9.319444,
+        11.856084,
+        11.839517,
+        9.204029,
+        11.243093
+      ],
+      "statistics": {
+        "n": 30,
+        "mean_ms": 8.581844066666667,
+        "median_ms": 7.7891775,
+        "p95_ms": 11.856084,
+        "sample_stddev_ms": 2.2046564364310424,
+        "min_ms": 5.676982,
+        "max_ms": 15.701236
+      }
+    },
+    "mariadb_sales_analytics": {
+      "scope": "database_client",
+      "warmups": 5,
+      "samples_ms": [
+        2.979698,
+        2.517696,
+        2.486233,
+        2.357005,
+        3.570197,
+        3.49259,
+        2.885818,
+        2.568269,
+        2.490217,
+        2.491807,
+        2.888034,
+        3.011193,
+        3.66858,
+        4.211886,
+        4.53716,
+        2.897623,
+        2.854019,
+        2.559713,
+        2.491079,
+        2.75754,
+        2.526537,
+        2.824784,
+        3.654829,
+        3.335242,
+        2.562547,
+        3.184918,
+        4.209684,
+        3.922763,
+        3.411451,
+        3.089268
+      ],
+      "statistics": {
+        "n": 30,
+        "mean_ms": 3.0812793333333333,
+        "median_ms": 2.8928285000000002,
+        "p95_ms": 4.211886,
+        "sample_stddev_ms": 0.5972898729625994,
+        "min_ms": 2.357005,
+        "max_ms": 4.53716
+      }
+    },
+    "mariadb_inventory_forecast": {
+      "scope": "database_client",
+      "warmups": 5,
+      "samples_ms": [
+        1.585915,
+        1.617077,
+        1.578775,
+        2.228128,
+        2.267634,
+        1.896893,
+        1.389678,
+        1.428952,
+        1.254002,
+        1.378547,
+        1.324179,
+        1.241575,
+        1.225951,
+        1.509532,
+        1.865348,
+        1.994995,
+        1.608987,
+        1.566074,
+        1.635062,
+        1.64252,
+        1.687749,
+        1.581607,
+        1.660192,
+        2.073746,
+        2.389942,
+        1.654737,
+        1.755493,
+        1.73692,
+        1.608767,
+        1.692791
+      ],
+      "statistics": {
+        "n": 30,
+        "mean_ms": 1.6693922666666667,
+        "median_ms": 1.6260695,
+        "p95_ms": 2.267634,
+        "sample_stddev_ms": 0.29508688436867064,
+        "min_ms": 1.225951,
+        "max_ms": 2.389942
+      }
+    },
+    "mongodb_create": {
+      "scope": "database_client",
+      "warmups": 5,
+      "samples_ms": [
+        0.380883,
+        0.424907,
+        0.536856,
+        0.45175,
+        0.462573,
+        0.392235,
+        0.392318,
+        0.387745,
+        0.448435,
+        0.425156,
+        0.438332,
+        0.477331,
+        0.387081,
+        0.378773,
+        0.372661,
+        0.361449,
+        0.438389,
+        0.370749,
+        0.363258,
+        0.393037,
+        0.416623,
+        0.395349,
+        0.373448,
+        0.365758,
+        0.375074,
+        0.361247,
+        0.372766,
+        0.448428,
+        0.369438,
+        0.381932
+      ],
+      "statistics": {
+        "n": 30,
+        "mean_ms": 0.40479936666666666,
+        "median_ms": 0.38999,
+        "p95_ms": 0.477331,
+        "sample_stddev_ms": 0.042157509237818844,
+        "min_ms": 0.361247,
+        "max_ms": 0.536856
+      }
+    },
+    "mongodb_read": {
+      "scope": "database_client",
+      "warmups": 5,
+      "samples_ms": [
+        0.391087,
+        0.374409,
+        0.408012,
+        0.375876,
+        0.376724,
+        0.413588,
+        0.495654,
+        0.435334,
+        0.491983,
+        0.570884,
+        0.612629,
+        0.440218,
+        0.440112,
+        0.424352,
+        0.493091,
+        0.429114,
+        0.401093,
+        0.416619,
+        0.579457,
+        0.626603,
+        0.39527,
+        0.375368,
+        0.407765,
+        0.452303,
+        0.408205,
+        0.411422,
+        0.412686,
+        0.452279,
+        0.441353,
+        0.495539
+      ],
+      "statistics": {
+        "n": 30,
+        "mean_ms": 0.4483009666666667,
+        "median_ms": 0.42673300000000003,
+        "p95_ms": 0.612629,
+        "sample_stddev_ms": 0.0694579108651957,
+        "min_ms": 0.374409,
+        "max_ms": 0.626603
+      }
+    },
+    "mongodb_update": {
+      "scope": "database_client",
+      "warmups": 5,
+      "samples_ms": [
+        0.47713,
+        0.491057,
+        0.473213,
+        0.449514,
+        0.546845,
+        0.47528,
+        0.495712,
+        0.46221,
+        0.478098,
+        0.467849,
+        0.552514,
+        0.506294,
+        0.496721,
+        0.444872,
+        0.472184,
+        0.426236,
+        0.479618,
+        0.434317,
+        0.773143,
+        0.740727,
+        0.509596,
+        0.490014,
+        0.438123,
+        0.488925,
+        0.424304,
+        0.464533,
+        0.496195,
+        0.506751,
+        0.489366,
+        0.442796
+      ],
+      "statistics": {
+        "n": 30,
+        "mean_ms": 0.4964712333333333,
+        "median_ms": 0.478858,
+        "p95_ms": 0.740727,
+        "sample_stddev_ms": 0.07727826429285335,
+        "min_ms": 0.424304,
+        "max_ms": 0.773143
+      }
+    },
+    "mongodb_delete": {
+      "scope": "database_client",
+      "warmups": 5,
+      "samples_ms": [
+        0.433397,
+        0.44159,
+        0.439415,
+        0.426013,
+        0.456311,
+        0.484236,
+        0.476595,
+        0.432047,
+        0.42158,
+        0.421163,
+        0.462143,
+        0.436662,
+        0.435061,
+        0.548921,
+        0.483113,
+        0.518416,
+        0.526012,
+        0.462424,
+        0.444903,
+        0.464317,
+        0.502181,
+        0.497342,
+        0.51139,
+        0.459794,
+        0.44241,
+        0.511343,
+        0.523852,
+        0.46337,
+        0.502571,
+        0.49563
+      ],
+      "statistics": {
+        "n": 30,
+        "mean_ms": 0.47080673333333334,
+        "median_ms": 0.462897,
+        "p95_ms": 0.526012,
+        "sample_stddev_ms": 0.03587780276970162,
+        "min_ms": 0.421163,
+        "max_ms": 0.548921
+      }
+    },
+    "mongodb_embedded_reply": {
+      "scope": "database_client",
+      "warmups": 5,
+      "samples_ms": [
+        0.635521,
+        0.574015,
+        0.543039,
+        0.511326,
+        0.577109,
+        0.610216,
+        0.522723,
+        0.886759,
+        1.034319,
+        0.62312,
+        0.603203,
+        0.565708,
+        0.581807,
+        0.62981,
+        0.549479,
+        0.576557,
+        0.550598,
+        0.591241,
+        0.575269,
+        0.505446,
+        0.575423,
+        0.648036,
+        0.615948,
+        0.781365,
+        0.665874,
+        0.512234,
+        0.496818,
+        0.592992,
+        0.54306,
+        0.613319
+      ],
+      "statistics": {
+        "n": 30,
+        "mean_ms": 0.6097444666666667,
+        "median_ms": 0.579458,
+        "p95_ms": 0.886759,
+        "sample_stddev_ms": 0.11264652892114167,
+        "min_ms": 0.496818,
+        "max_ms": 1.034319
+      }
+    },
+    "mongodb_feedback_aggregation": {
+      "scope": "database_client",
+      "warmups": 5,
+      "samples_ms": [
+        1.066973,
+        1.145294,
+        1.13677,
+        1.049032,
+        1.007184,
+        1.729059,
+        1.706767,
+        1.659606,
+        1.603853,
+        1.591476,
+        1.147599,
+        1.065556,
+        1.518302,
+        1.580059,
+        1.05452,
+        1.163409,
+        1.121784,
+        1.024856,
+        1.016976,
+        1.024412,
+        1.087006,
+        1.035815,
+        1.004421,
+        1.072581,
+        1.082411,
+        1.009721,
+        1.02559,
+        1.029422,
+        1.059276,
+        1.036104
+      ],
+      "statistics": {
+        "n": 30,
+        "mean_ms": 1.1951944666666667,
+        "median_ms": 1.069777,
+        "p95_ms": 1.706767,
+        "sample_stddev_ms": 0.24836713777247574,
+        "min_ms": 1.004421,
+        "max_ms": 1.729059
+      }
+    },
+    "mongodb_yelp_sentiment_themes": {
+      "scope": "database_client",
+      "warmups": 5,
+      "samples_ms": [
+        23.111337,
+        27.050244,
+        23.254958,
+        23.586983,
+        25.705281,
+        22.838026,
+        24.449857,
+        23.313219,
+        22.96717,
+        25.635376,
+        25.987974,
+        30.204901,
+        29.533219,
+        24.447023,
+        29.808911,
+        25.140144,
+        39.283865,
+        36.031775,
+        31.318408,
+        27.820469,
+        30.899274,
+        28.441147,
+        27.66227,
+        25.762728,
+        26.854269,
+        25.862577,
+        25.831051,
+        59.710735,
+        37.390063,
+        28.655488
+      ],
+      "statistics": {
+        "n": 30,
+        "mean_ms": 28.618624733333334,
+        "median_ms": 26.421121499999998,
+        "p95_ms": 39.283865,
+        "sample_stddev_ms": 7.214462633697307,
+        "min_ms": 22.838026,
+        "max_ms": 59.710735
+      }
+    },
+    "api_sales_analytics": {
+      "scope": "real_loopback_http",
+      "warmups": 5,
+      "http_samples_ms": [
+        8.655389,
+        7.771809,
+        8.986356,
+        8.062669,
+        8.189305,
+        7.886953,
+        9.602214,
+        7.790052,
+        7.597924,
+        7.035688,
+        7.57373,
+        8.88458,
+        7.06044,
+        7.026081,
+        6.838435,
+        8.077942,
+        7.49558,
+        6.677286,
+        6.680736,
+        7.238787,
+        8.220442,
+        6.680143,
+        7.85722,
+        7.253637,
+        8.76561,
+        6.781167,
+        6.802602,
+        6.991386,
+        6.700955,
+        22.681089
+      ],
+      "backend_samples_ms": [
+        7.172,
+        6.57,
+        6.714,
+        6.953,
+        7.055,
+        6.696,
+        8.377,
+        6.624,
+        6.43,
+        5.938,
+        6.474,
+        6.56,
+        5.952,
+        5.842,
+        5.809,
+        6.903,
+        6.294,
+        5.69,
+        5.58,
+        6.007,
+        6.988,
+        5.677,
+        6.78,
+        6.207,
+        7.653,
+        5.769,
+        5.724,
+        5.822,
+        5.642,
+        21.486
+      ],
+      "http_statistics": {
+        "n": 30,
+        "mean_ms": 8.128873566666666,
+        "median_ms": 7.585827,
+        "p95_ms": 9.602214,
+        "sample_stddev_ms": 2.860545872442093,
+        "min_ms": 6.677286,
+        "max_ms": 22.681089
+      },
+      "backend_statistics": {
+        "n": 30,
+        "mean_ms": 6.912933333333333,
+        "median_ms": 6.452,
+        "p95_ms": 8.377,
+        "sample_stddev_ms": 2.83016322099473,
+        "min_ms": 5.58,
+        "max_ms": 21.486
+      }
+    },
+    "api_inventory_forecast": {
+      "scope": "real_loopback_http",
+      "warmups": 5,
+      "http_samples_ms": [
+        7.849662,
+        7.571741,
+        6.613213,
+        6.595633,
+        6.314164,
+        6.196954,
+        7.542618,
+        7.628642,
+        6.29445,
+        6.434093,
+        6.830338,
+        7.16481,
+        6.128264,
+        6.838338,
+        8.699784,
+        7.940236,
+        6.661696,
+        6.632715,
+        6.795267,
+        6.690833,
+        7.778139,
+        7.080422,
+        7.863827,
+        6.981695,
+        7.456826,
+        6.97755,
+        8.520736,
+        7.830424,
+        9.911731,
+        7.56495
+      ],
+      "backend_samples_ms": [
+        6.583,
+        6.454,
+        5.471,
+        5.355,
+        5.162,
+        4.993,
+        6.321,
+        6.337,
+        5.218,
+        5.239,
+        5.486,
+        5.449,
+        5.114,
+        5.593,
+        7.338,
+        6.621,
+        5.295,
+        5.38,
+        5.643,
+        5.41,
+        6.743,
+        5.857,
+        6.446,
+        5.631,
+        6.178,
+        5.75,
+        7.138,
+        6.468,
+        7.668,
+        6.268
+      ],
+      "http_statistics": {
+        "n": 30,
+        "mean_ms": 7.246325033333333,
+        "median_ms": 7.0310585,
+        "p95_ms": 8.699784,
+        "sample_stddev_ms": 0.8414688495300829,
+        "min_ms": 6.128264,
+        "max_ms": 9.911731
+      },
+      "backend_statistics": {
+        "n": 30,
+        "mean_ms": 5.953633333333333,
+        "median_ms": 5.6965,
+        "p95_ms": 7.338,
+        "sample_stddev_ms": 0.7125016386349377,
+        "min_ms": 4.993,
+        "max_ms": 7.668
+      }
+    },
+    "api_feedback_aggregation": {
+      "scope": "real_loopback_http",
+      "warmups": 5,
+      "http_samples_ms": [
+        8.104031,
+        7.080556,
+        7.568684,
+        6.417511,
+        6.230618,
+        6.693111,
+        6.711591,
+        7.345648,
+        6.088534,
+        6.086731,
+        6.333743,
+        6.091233,
+        7.164817,
+        6.112846,
+        5.738596,
+        6.364726,
+        6.28615,
+        7.0236,
+        6.118635,
+        5.744328,
+        7.261024,
+        6.188736,
+        7.165353,
+        6.342613,
+        6.133295,
+        6.948311,
+        6.335862,
+        8.022349,
+        6.198662,
+        6.311239
+      ],
+      "backend_samples_ms": [
+        6.735,
+        5.451,
+        6.353,
+        5.22,
+        5.093,
+        5.446,
+        5.294,
+        6.213,
+        4.927,
+        4.95,
+        5.153,
+        4.921,
+        6.003,
+        4.977,
+        4.659,
+        5.291,
+        5.197,
+        5.843,
+        4.987,
+        4.638,
+        6.079,
+        5.028,
+        5.435,
+        5.167,
+        4.867,
+        5.665,
+        5.182,
+        6.445,
+        5.031,
+        4.904
+      ],
+      "http_statistics": {
+        "n": 30,
+        "mean_ms": 6.607104433333333,
+        "median_ms": 6.339237499999999,
+        "p95_ms": 8.022349,
+        "sample_stddev_ms": 0.6240978787233167,
+        "min_ms": 5.738596,
+        "max_ms": 8.104031
+      },
+      "backend_statistics": {
+        "n": 30,
+        "mean_ms": 5.3718,
+        "median_ms": 5.189500000000001,
+        "p95_ms": 6.445,
+        "sample_stddev_ms": 0.551173569257703,
+        "min_ms": 4.638,
+        "max_ms": 6.735
+      }
+    },
+    "api_yelp_sentiment_themes": {
+      "scope": "real_loopback_http",
+      "warmups": 5,
+      "http_samples_ms": [
+        40.151843,
+        31.43962,
+        32.449799,
+        43.155598,
+        34.883668,
+        31.963358,
+        32.55708,
+        54.434544,
+        40.403303,
+        39.389769,
+        36.922104,
+        39.539066,
+        35.072375,
+        41.114037,
+        44.996223,
+        35.156403,
+        35.81436,
+        42.938193,
+        34.845475,
+        33.246397,
+        33.894714,
+        36.440701,
+        41.644149,
+        37.289103,
+        35.17591,
+        34.134349,
+        36.071708,
+        33.747632,
+        41.54439,
+        34.714591
+      ],
+      "backend_samples_ms": [
+        38.696,
+        30.134,
+        31.01,
+        41.237,
+        33.095,
+        30.734,
+        31.156,
+        52.84,
+        38.513,
+        38.009,
+        35.539,
+        38.283,
+        33.602,
+        39.549,
+        42.721,
+        33.742,
+        34.142,
+        41.443,
+        33.462,
+        31.86,
+        32.613,
+        34.659,
+        39.389,
+        35.657,
+        33.782,
+        32.778,
+        34.294,
+        31.621,
+        40.231,
+        33.378
+      ],
+      "http_statistics": {
+        "n": 30,
+        "mean_ms": 37.50434873333333,
+        "median_ms": 35.943034,
+        "p95_ms": 44.996223,
+        "sample_stddev_ms": 4.888241140504368,
+        "min_ms": 31.43962,
+        "max_ms": 54.434544
+      },
+      "backend_statistics": {
+        "n": 30,
+        "mean_ms": 35.938966666666666,
+        "median_ms": 34.218,
+        "p95_ms": 42.721,
+        "sample_stddev_ms": 4.789357033251335,
+        "min_ms": 30.134,
+        "max_ms": 52.84
+      }
+    },
+    "api_checkout": {
+      "scope": "real_loopback_http",
+      "warmups": 5,
+      "http_samples_ms": [
+        16.037831,
+        17.148909,
+        17.169147,
+        17.465302,
+        16.105326,
+        17.379028,
+        16.342823,
+        17.517015,
+        16.771593,
+        19.519551,
+        21.036391,
+        18.170704,
+        17.222381,
+        18.3268,
+        18.366166,
+        16.33947,
+        18.225225,
+        21.295519,
+        26.570328,
+        21.343312,
+        19.18142,
+        30.901799,
+        24.27609,
+        25.138465,
+        25.691375,
+        24.556415,
+        68.709149,
+        16.866387,
+        17.798572,
+        18.002672
+      ],
+      "backend_samples_ms": [
+        13.856,
+        15.805,
+        15.645,
+        15.709,
+        14.857,
+        16.016,
+        15.027,
+        15.981,
+        15.395,
+        17.934,
+        18.857,
+        16.126,
+        15.674,
+        16.933,
+        16.99,
+        15.054,
+        16.588,
+        19.604,
+        24.9,
+        19.715,
+        17.783,
+        29.107,
+        22.338,
+        23.254,
+        23.975,
+        22.783,
+        66.741,
+        15.313,
+        16.264,
+        16.301
+      ],
+      "http_statistics": {
+        "n": 30,
+        "mean_ms": 21.315838833333334,
+        "median_ms": 18.197964499999998,
+        "p95_ms": 30.901799,
+        "sample_stddev_ms": 9.698840305201122,
+        "min_ms": 16.037831,
+        "max_ms": 68.709149
+      },
+      "backend_statistics": {
+        "n": 30,
+        "mean_ms": 19.684166666666666,
+        "median_ms": 16.444499999999998,
+        "p95_ms": 29.107,
+        "sample_stddev_ms": 9.602520093375393,
+        "min_ms": 13.856,
+        "max_ms": 66.741
+      }
+    },
+    "api_embedded_reply": {
+      "scope": "real_loopback_http",
+      "warmups": 5,
+      "http_samples_ms": [
+        9.077641,
+        8.61929,
+        7.866433,
+        11.784218,
+        9.164165,
+        9.302718,
+        10.254885,
+        9.657993,
+        11.330929,
+        8.370283,
+        7.773745,
+        7.39377,
+        8.997741,
+        7.813745,
+        8.71968,
+        9.50058,
+        8.765401,
+        9.792023,
+        7.683579,
+        9.286851,
+        9.432864,
+        10.199619,
+        8.347329,
+        10.266784,
+        10.098355,
+        8.84168,
+        8.735813,
+        8.539722,
+        9.147986,
+        8.134883
+      ],
+      "backend_samples_ms": [
+        7.243,
+        7.183,
+        6.445,
+        10.378,
+        7.613,
+        7.777,
+        8.665,
+        8.084,
+        9.221,
+        6.788,
+        6.419,
+        5.833,
+        6.598,
+        6.314,
+        6.393,
+        7.701,
+        7.377,
+        8.433,
+        6.272,
+        7.794,
+        7.297,
+        8.631,
+        6.955,
+        8.708,
+        8.581,
+        7.34,
+        7.146,
+        7.112,
+        7.811,
+        6.664
+      ],
+      "http_statistics": {
+        "n": 30,
+        "mean_ms": 9.096690166666667,
+        "median_ms": 9.037690999999999,
+        "p95_ms": 11.330929,
+        "sample_stddev_ms": 1.0359341477867003,
+        "min_ms": 7.39377,
+        "max_ms": 11.784218
+      },
+      "backend_statistics": {
+        "n": 30,
+        "mean_ms": 7.492533333333333,
+        "median_ms": 7.3185,
+        "p95_ms": 9.221,
+        "sample_stddev_ms": 1.0183349064081006,
+        "min_ms": 5.833,
+        "max_ms": 10.378
+      }
+    }
+  },
+  "server_execution_evidence": {
+    "mariadb": {
+      "sales_ranked": {
+        "explain": [
+          {
+            "id": 1,
+            "select_type": "PRIMARY",
+            "table": "<derived3>",
+            "type": "ALL",
+            "possible_keys": null,
+            "key": null,
+            "key_len": null,
+            "ref": null,
+            "rows": "2",
+            "Extra": "Using temporary; Using filesort"
+          },
+          {
+            "id": 3,
+            "select_type": "DERIVED",
+            "table": "b",
+            "type": "index",
+            "possible_keys": null,
+            "key": "name",
+            "key_len": "482",
+            "ref": null,
+            "rows": "1",
+            "Extra": "Using index; Using temporary; Using filesort"
+          },
+          {
+            "id": 3,
+            "select_type": "DERIVED",
+            "table": "o",
+            "type": "ALL",
+            "possible_keys": "ix_orders_branch_created",
+            "key": null,
+            "key_len": null,
+            "ref": null,
+            "rows": "140",
+            "Extra": "Using where; Using join buffer (flat, BNL join)"
+          }
+        ],
+        "analyze_format_json": {
+          "query_optimization": {
+            "r_total_time_ms": 0.250427741
+          },
+          "query_block": {
+            "select_id": 1,
+            "cost": 0.011352907,
+            "r_loops": 1,
+            "r_total_time_ms": 0.397678084,
+            "filesort": {
+              "sort_key": "dense_rank() over ( order by v_branch_sales.revenue desc), v_branch_sales.branch_id",
+              "r_loops": 1,
+              "r_total_time_ms": 0.002012126,
+              "r_used_priority_queue": false,
+              "r_output_rows": 1,
+              "r_buffer_size": "424",
+              "r_sort_mode": "sort_key,rowid",
+              "window_functions_computation": {
+                "sorts": [
+                  {
+                    "filesort": {
+                      "sort_key": "v_branch_sales.revenue desc",
+                      "r_loops": 1,
+                      "r_total_time_ms": 0.00193324,
+                      "r_used_priority_queue": false,
+                      "r_output_rows": 1,
+                      "r_buffer_size": "480",
+                      "r_sort_mode": "sort_key,rowid"
+                    }
+                  }
+                ],
+                "temporary_table": {
+                  "nested_loop": [
+                    {
+                      "table": {
+                        "table_name": "<derived3>",
+                        "access_type": "ALL",
+                        "loops": 1,
+                        "r_loops": 1,
+                        "rows": 2,
+                        "r_rows": 1,
+                        "cost": 0.010089369,
+                        "r_table_time_ms": 0.0009002273,
+                        "r_other_time_ms": 0.011161819,
+                        "filtered": 100,
+                        "r_filtered": 100,
+                        "materialized": {
+                          "query_block": {
+                            "select_id": 3,
+                            "cost": 0.10826363,
+                            "r_loops": 1,
+                            "r_total_time_ms": 0.368288625,
+                            "const_condition": "1",
+                            "filesort": {
+                              "sort_key": "b.`id`, b.`name`",
+                              "r_loops": 1,
+                              "r_total_time_ms": 0.006853792,
+                              "r_used_priority_queue": false,
+                              "r_output_rows": 1,
+                              "r_buffer_size": "7KiB",
+                              "r_sort_mode": "packed_sort_key,rowid",
+                              "temporary_table": {
+                                "nested_loop": [
+                                  {
+                                    "table": {
+                                      "table_name": "b",
+                                      "access_type": "index",
+                                      "key": "name",
+                                      "key_length": "482",
+                                      "used_key_parts": [
+                                        "name"
+                                      ],
+                                      "loops": 1,
+                                      "r_loops": 1,
+                                      "rows": 1,
+                                      "r_rows": 1,
+                                      "cost": 0.006792605,
+                                      "r_table_time_ms": 0.014116649,
+                                      "r_other_time_ms": 0.00592144,
+                                      "r_engine_stats": {
+                                        "pages_accessed": 1
+                                      },
+                                      "filtered": 100,
+                                      "r_filtered": 100,
+                                      "using_index": true
+                                    }
+                                  },
+                                  {
+                                    "block-nl-join": {
+                                      "table": {
+                                        "table_name": "o",
+                                        "access_type": "ALL",
+                                        "possible_keys": [
+                                          "ix_orders_branch_created"
+                                        ],
+                                        "loops": 1,
+                                        "r_loops": 1,
+                                        "rows": 140,
+                                        "r_rows": 140,
+                                        "cost": 0.0336748,
+                                        "r_table_time_ms": 0.048602279,
+                                        "r_other_time_ms": 0.011564815,
+                                        "r_engine_stats": {
+                                          "pages_accessed": 3
+                                        },
+                                        "filtered": 75,
+                                        "r_filtered": 100
+                                      },
+                                      "buffer_type": "flat",
+                                      "buffer_size": "5KiB",
+                                      "join_type": "BNL",
+                                      "attached_condition": "trigcond(o.branch_id = b.`id`)",
+                                      "r_loops": 1,
+                                      "r_filtered": 100,
+                                      "r_unpack_time_ms": 0.010230894,
+                                      "r_other_time_ms": 0.254665092,
+                                      "r_effective_rows": 140
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "sales_items": {
+        "explain": [
+          {
+            "id": 1,
+            "select_type": "PRIMARY",
+            "table": "<derived2>",
+            "type": "ALL",
+            "possible_keys": null,
+            "key": null,
+            "key_len": null,
+            "ref": null,
+            "rows": "2",
+            "Extra": "Using filesort"
+          },
+          {
+            "id": 2,
+            "select_type": "DERIVED",
+            "table": "m",
+            "type": "index",
+            "possible_keys": null,
+            "key": "name",
+            "key_len": "482",
+            "ref": null,
+            "rows": "1",
+            "Extra": "Using index; Using temporary; Using filesort"
+          },
+          {
+            "id": 2,
+            "select_type": "DERIVED",
+            "table": "l",
+            "type": "ref",
+            "possible_keys": "menu_item_id",
+            "key": "menu_item_id",
+            "key_len": "4",
+            "ref": "hf_perf_fc895b6809c6.m.id",
+            "rows": "1",
+            "Extra": ""
+          }
+        ],
+        "analyze_format_json": {
+          "query_optimization": {
+            "r_total_time_ms": 0.084023475
+          },
+          "query_block": {
+            "select_id": 1,
+            "cost": 0.011352907,
+            "r_loops": 1,
+            "r_total_time_ms": 0.40222027,
+            "nested_loop": [
+              {
+                "read_sorted_file": {
+                  "r_rows": 1,
+                  "filesort": {
+                    "sort_key": "v_item_sales.gross_sales desc",
+                    "r_loops": 1,
+                    "r_total_time_ms": 0.060950956,
+                    "r_used_priority_queue": false,
+                    "r_output_rows": 1,
+                    "r_buffer_size": "528",
+                    "r_sort_mode": "sort_key,rowid",
+                    "table": {
+                      "table_name": "<derived2>",
+                      "access_type": "ALL",
+                      "loops": 1,
+                      "r_loops": 1,
+                      "rows": 2,
+                      "r_rows": 1,
+                      "cost": 0.010089369,
+                      "r_table_time_ms": 0.003061201,
+                      "r_other_time_ms": 0.007705474,
+                      "filtered": 100,
+                      "r_filtered": 100,
+                      "materialized": {
+                        "query_block": {
+                          "select_id": 2,
+                          "cost": 0.010881352,
+                          "r_loops": 1,
+                          "r_total_time_ms": 0.333377511,
+                          "const_condition": "1",
+                          "filesort": {
+                            "sort_key": "m.`id`, m.`name`",
+                            "r_loops": 1,
+                            "r_total_time_ms": 0.006401537,
+                            "r_used_priority_queue": false,
+                            "r_output_rows": 1,
+                            "r_buffer_size": "7KiB",
+                            "r_sort_mode": "packed_sort_key,rowid",
+                            "temporary_table": {
+                              "nested_loop": [
+                                {
+                                  "table": {
+                                    "table_name": "m",
+                                    "access_type": "index",
+                                    "key": "name",
+                                    "key_length": "482",
+                                    "used_key_parts": [
+                                      "name"
+                                    ],
+                                    "loops": 1,
+                                    "r_loops": 1,
+                                    "rows": 1,
+                                    "r_rows": 1,
+                                    "cost": 0.006792605,
+                                    "r_table_time_ms": 0.005084035,
+                                    "r_other_time_ms": 0.00486344,
+                                    "r_engine_stats": {
+                                      "pages_accessed": 1
+                                    },
+                                    "filtered": 100,
+                                    "r_filtered": 100,
+                                    "using_index": true
+                                  }
+                                },
+                                {
+                                  "table": {
+                                    "table_name": "l",
+                                    "access_type": "ref",
+                                    "possible_keys": [
+                                      "menu_item_id"
+                                    ],
+                                    "key": "menu_item_id",
+                                    "key_length": "4",
+                                    "used_key_parts": [
+                                      "menu_item_id"
+                                    ],
+                                    "ref": [
+                                      "hf_perf_fc895b6809c6.m.id"
+                                    ],
+                                    "loops": 1,
+                                    "r_loops": 1,
+                                    "rows": 1,
+                                    "r_rows": 140,
+                                    "cost": 0.00345856,
+                                    "r_table_time_ms": 0.110238579,
+                                    "r_other_time_ms": 0.194771064,
+                                    "r_engine_stats": {
+                                      "pages_accessed": 141
+                                    },
+                                    "filtered": 100,
+                                    "r_filtered": 100
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "sales_above_average": {
+        "explain": [
+          {
+            "id": 1,
+            "select_type": "PRIMARY",
+            "table": "c",
+            "type": "ALL",
+            "possible_keys": "PRIMARY",
+            "key": null,
+            "key_len": null,
+            "ref": null,
+            "rows": "1",
+            "Extra": "Using temporary; Using filesort"
+          },
+          {
+            "id": 1,
+            "select_type": "PRIMARY",
+            "table": "o",
+            "type": "ALL",
+            "possible_keys": "customer_id",
+            "key": null,
+            "key_len": null,
+            "ref": null,
+            "rows": "140",
+            "Extra": "Using where; Using join buffer (flat, BNL join)"
+          },
+          {
+            "id": 2,
+            "select_type": "SUBQUERY",
+            "table": "<derived3>",
+            "type": "ALL",
+            "possible_keys": null,
+            "key": null,
+            "key_len": null,
+            "ref": null,
+            "rows": "2",
+            "Extra": ""
+          },
+          {
+            "id": 3,
+            "select_type": "DERIVED",
+            "table": "orders",
+            "type": "ALL",
+            "possible_keys": null,
+            "key": null,
+            "key_len": null,
+            "ref": null,
+            "rows": "140",
+            "Extra": "Using temporary; Using filesort"
+          }
+        ],
+        "analyze_format_json": {
+          "query_optimization": {
+            "r_total_time_ms": 0.083880695
+          },
+          "query_block": {
+            "select_id": 1,
+            "cost": 0.057754706,
+            "r_loops": 1,
+            "r_total_time_ms": 0.356611371,
+            "having_condition": "sum(o.total) > (subquery#2)",
+            "filesort": {
+              "sort_key": "sum(o.total) desc",
+              "r_loops": 1,
+              "r_total_time_ms": 0.142309087,
+              "r_used_priority_queue": false,
+              "r_output_rows": 0,
+              "r_buffer_size": "496",
+              "r_sort_mode": "sort_key,rowid",
+              "temporary_table": {
+                "nested_loop": [
+                  {
+                    "table": {
+                      "table_name": "c",
+                      "access_type": "ALL",
+                      "possible_keys": [
+                        "PRIMARY"
+                      ],
+                      "loops": 1,
+                      "r_loops": 1,
+                      "rows": 1,
+                      "r_rows": 1,
+                      "cost": 0.0110178,
+                      "r_table_time_ms": 0.004496853,
+                      "r_other_time_ms": 0.002133132,
+                      "r_engine_stats": {
+                        "pages_accessed": 1
+                      },
+                      "filtered": 100,
+                      "r_filtered": 100
+                    }
+                  },
+                  {
+                    "block-nl-join": {
+                      "table": {
+                        "table_name": "o",
+                        "access_type": "ALL",
+                        "possible_keys": [
+                          "customer_id"
+                        ],
+                        "loops": 1,
+                        "r_loops": 1,
+                        "rows": 140,
+                        "r_rows": 140,
+                        "cost": 0.046736906,
+                        "r_table_time_ms": 0.031112812,
+                        "r_other_time_ms": 0.006401537,
+                        "r_engine_stats": {
+                          "pages_accessed": 3
+                        },
+                        "filtered": 75,
+                        "r_filtered": 100
+                      },
+                      "buffer_type": "flat",
+                      "buffer_size": "5KiB",
+                      "join_type": "BNL",
+                      "attached_condition": "o.customer_id = c.`id`",
+                      "r_loops": 1,
+                      "r_filtered": 100,
+                      "r_unpack_time_ms": 0.006324436,
+                      "r_other_time_ms": 0.158849782,
+                      "r_effective_rows": 140
+                    }
+                  }
+                ],
+                "subqueries": [
+                  {
+                    "query_block": {
+                      "select_id": 2,
+                      "cost": 0.010089369,
+                      "r_loops": 1,
+                      "r_total_time_ms": 0.134515446,
+                      "nested_loop": [
+                        {
+                          "table": {
+                            "table_name": "<derived3>",
+                            "access_type": "ALL",
+                            "loops": 1,
+                            "r_loops": 1,
+                            "rows": 2,
+                            "r_rows": 1,
+                            "cost": 0.010089369,
+                            "r_table_time_ms": 0.012869467,
+                            "r_other_time_ms": 0.006527183,
+                            "filtered": 100,
+                            "r_filtered": 100,
+                            "materialized": {
+                              "query_block": {
+                                "select_id": 3,
+                                "cost": 0.124225628,
+                                "r_loops": 1,
+                                "r_total_time_ms": 0.127352178,
+                                "filesort": {
+                                  "sort_key": "orders.customer_id",
+                                  "r_loops": 1,
+                                  "r_total_time_ms": 0.003939654,
+                                  "r_used_priority_queue": false,
+                                  "r_output_rows": 1,
+                                  "r_buffer_size": "304",
+                                  "r_sort_mode": "sort_key,rowid",
+                                  "temporary_table": {
+                                    "nested_loop": [
+                                      {
+                                        "table": {
+                                          "table_name": "orders",
+                                          "access_type": "ALL",
+                                          "loops": 1,
+                                          "r_loops": 1,
+                                          "rows": 140,
+                                          "r_rows": 140,
+                                          "cost": 0.0336748,
+                                          "r_table_time_ms": 0.027028593,
+                                          "r_other_time_ms": 0.078259093,
+                                          "r_engine_stats": {
+                                            "pages_accessed": 3
+                                          },
+                                          "filtered": 100,
+                                          "r_filtered": 100
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "inventory_forecast": {
+        "explain": [
+          {
+            "id": 1,
+            "select_type": "PRIMARY",
+            "table": "b",
+            "type": "const",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "const",
+            "rows": "1",
+            "Extra": ""
+          },
+          {
+            "id": 1,
+            "select_type": "PRIMARY",
+            "table": "s",
+            "type": "ref",
+            "possible_keys": "PRIMARY,ingredient_id",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "const",
+            "rows": "1",
+            "Extra": "Using where"
+          },
+          {
+            "id": 1,
+            "select_type": "PRIMARY",
+            "table": "<derived2>",
+            "type": "ref",
+            "possible_keys": "key1",
+            "key": "key1",
+            "key_len": "5",
+            "ref": "const",
+            "rows": "0",
+            "Extra": "Using where"
+          },
+          {
+            "id": 1,
+            "select_type": "PRIMARY",
+            "table": "i",
+            "type": "eq_ref",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "hf_perf_fc895b6809c6.s.ingredient_id",
+            "rows": "1",
+            "Extra": ""
+          },
+          {
+            "id": 2,
+            "select_type": "LATERAL DERIVED",
+            "table": "stock_movements",
+            "type": "ref",
+            "possible_keys": "branch_id,ingredient_id,order_id",
+            "key": "branch_id",
+            "key_len": "4",
+            "ref": "const",
+            "rows": "1",
+            "Extra": "Using index condition; Using where"
+          }
+        ],
+        "analyze_format_json": {
+          "query_optimization": {
+            "r_total_time_ms": 0.126905634
+          },
+          "query_block": {
+            "select_id": 1,
+            "cost": 0.007580492,
+            "r_loops": 1,
+            "r_total_time_ms": 0.206948048,
+            "nested_loop": [
+              {
+                "table": {
+                  "table_name": "b",
+                  "access_type": "const",
+                  "possible_keys": [
+                    "PRIMARY"
+                  ],
+                  "key": "PRIMARY",
+                  "key_length": "4",
+                  "used_key_parts": [
+                    "id"
+                  ],
+                  "ref": [
+                    "const"
+                  ],
+                  "r_loops": 0,
+                  "rows": 1,
+                  "r_rows": null,
+                  "r_engine_stats": {
+                    "pages_accessed": 1
+                  },
+                  "filtered": 100,
+                  "r_filtered": null
+                }
+              },
+              {
+                "table": {
+                  "table_name": "s",
+                  "access_type": "ref",
+                  "possible_keys": [
+                    "PRIMARY",
+                    "ingredient_id"
+                  ],
+                  "key": "PRIMARY",
+                  "key_length": "4",
+                  "used_key_parts": [
+                    "branch_id"
+                  ],
+                  "ref": [
+                    "const"
+                  ],
+                  "loops": 1,
+                  "r_loops": 1,
+                  "rows": 1,
+                  "r_rows": 1,
+                  "cost": 0.00183779,
+                  "r_table_time_ms": 0.002337307,
+                  "r_other_time_ms": 0.003818292,
+                  "r_engine_stats": {
+                    "pages_accessed": 2
+                  },
+                  "filtered": 100,
+                  "r_filtered": 100,
+                  "attached_condition": "s.branch_id <=> 1"
+                }
+              },
+              {
+                "table": {
+                  "table_name": "<derived2>",
+                  "access_type": "ref",
+                  "possible_keys": [
+                    "key1"
+                  ],
+                  "key": "key1",
+                  "key_length": "5",
+                  "used_key_parts": [
+                    "branch_id"
+                  ],
+                  "ref": [
+                    "const"
+                  ],
+                  "loops": 1,
+                  "r_loops": 1,
+                  "rows": 0,
+                  "r_rows": 1,
+                  "cost": 0.004029062,
+                  "r_table_time_ms": 0.062418377,
+                  "r_other_time_ms": 0.002898075,
+                  "filtered": 100,
+                  "r_filtered": 100,
+                  "attached_condition": "trigcond(u.ingredient_id = s.ingredient_id)",
+                  "materialized": {
+                    "lateral": 1,
+                    "query_block": {
+                      "select_id": 2,
+                      "cost": 0.004088747,
+                      "r_loops": 1,
+                      "r_total_time_ms": 0.191474276,
+                      "nested_loop": [
+                        {
+                          "table": {
+                            "table_name": "stock_movements",
+                            "access_type": "ref",
+                            "possible_keys": [
+                              "branch_id",
+                              "ingredient_id",
+                              "order_id"
+                            ],
+                            "key": "branch_id",
+                            "key_length": "4",
+                            "used_key_parts": [
+                              "branch_id"
+                            ],
+                            "ref": [
+                              "const"
+                            ],
+                            "loops": 1,
+                            "r_loops": 1,
+                            "rows": 1,
+                            "r_rows": 140,
+                            "cost": 0.00345856,
+                            "r_table_time_ms": 0.079921765,
+                            "r_other_time_ms": 0.04778772,
+                            "r_engine_stats": {
+                              "pages_accessed": 142
+                            },
+                            "filtered": 100,
+                            "r_filtered": 100,
+                            "index_condition": "stock_movements.branch_id = s.branch_id",
+                            "attached_condition": "stock_movements.order_id is not null and stock_movements.delta < 0 and stock_movements.created_at >= '2026-10-28 13:32:43.834962' and stock_movements.created_at < '2026-11-25 13:32:43.834986' and stock_movements.ingredient_id = s.ingredient_id"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "table": {
+                  "table_name": "i",
+                  "access_type": "eq_ref",
+                  "possible_keys": [
+                    "PRIMARY"
+                  ],
+                  "key": "PRIMARY",
+                  "key_length": "4",
+                  "used_key_parts": [
+                    "id"
+                  ],
+                  "ref": [
+                    "hf_perf_fc895b6809c6.s.ingredient_id"
+                  ],
+                  "loops": 1,
+                  "r_loops": 1,
+                  "rows": 1,
+                  "r_rows": 1,
+                  "cost": 0.00171364,
+                  "r_table_time_ms": 0.002457242,
+                  "r_other_time_ms": 0.002195598,
+                  "r_engine_stats": {
+                    "pages_accessed": 1
+                  },
+                  "filtered": 100,
+                  "r_filtered": 100
+                }
+              }
+            ]
+          }
+        }
+      },
+      "crud_read": {
+        "explain": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "ingredients",
+            "type": "const",
+            "possible_keys": "PRIMARY",
+            "key": "PRIMARY",
+            "key_len": "4",
+            "ref": "const",
+            "rows": "1",
+            "Extra": ""
+          }
+        ],
+        "analyze_format_json": {
+          "query_optimization": {
+            "r_total_time_ms": 0.02149016
+          },
+          "query_block": {
+            "select_id": 1,
+            "r_loops": 1,
+            "r_total_time_ms": 0.0009973176,
+            "nested_loop": [
+              {
+                "table": {
+                  "table_name": "ingredients",
+                  "access_type": "const",
+                  "possible_keys": [
+                    "PRIMARY"
+                  ],
+                  "key": "PRIMARY",
+                  "key_length": "4",
+                  "used_key_parts": [
+                    "id"
+                  ],
+                  "ref": [
+                    "const"
+                  ],
+                  "r_loops": 0,
+                  "rows": 1,
+                  "r_rows": null,
+                  "r_engine_stats": {
+                    "pages_accessed": 1
+                  },
+                  "filtered": 100,
+                  "r_filtered": null
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "mongodb": {
+      "feedback": {
+        "explainVersion": "1",
+        "stages": [
+          {
+            "$cursor": {
+              "queryPlanner": {
+                "namespace": "hf_perf_fc895b6809c6.reviews",
+                "parsedQuery": {},
+                "indexFilterSet": false,
+                "queryHash": "BB5CCE26",
+                "planCacheShapeHash": "BB5CCE26",
+                "planCacheKey": "01CFBED6",
+                "optimizationTimeMillis": 0,
+                "maxIndexedOrSolutionsReached": false,
+                "maxIndexedAndSolutionsReached": false,
+                "maxScansToExplodeReached": false,
+                "prunedSimilarIndexes": false,
+                "winningPlan": {
+                  "isCached": false,
+                  "stage": "PROJECTION_DEFAULT",
+                  "transformBy": {
+                    "branch_id": 1,
+                    "created_at": 1,
+                    "rating": 1,
+                    "sentiment_analysis.label": 1,
+                    "tags": 1,
+                    "_id": 0
+                  },
+                  "inputStage": {
+                    "stage": "COLLSCAN",
+                    "direction": "forward"
+                  }
+                },
+                "rejectedPlans": []
+              },
+              "executionStats": {
+                "executionSuccess": true,
+                "nReturned": 70,
+                "executionTimeMillis": 1,
+                "totalKeysExamined": 0,
+                "totalDocsExamined": 70,
+                "executionStages": {
+                  "isCached": false,
+                  "stage": "PROJECTION_DEFAULT",
+                  "nReturned": 70,
+                  "executionTimeMillisEstimate": 0,
+                  "works": 71,
+                  "advanced": 70,
+                  "needTime": 0,
+                  "needYield": 0,
+                  "saveState": 2,
+                  "restoreState": 2,
+                  "isEOF": 1,
+                  "transformBy": {
+                    "branch_id": 1,
+                    "created_at": 1,
+                    "rating": 1,
+                    "sentiment_analysis.label": 1,
+                    "tags": 1,
+                    "_id": 0
+                  },
+                  "inputStage": {
+                    "stage": "COLLSCAN",
+                    "nReturned": 70,
+                    "executionTimeMillisEstimate": 0,
+                    "works": 71,
+                    "advanced": 70,
+                    "needTime": 0,
+                    "needYield": 0,
+                    "saveState": 2,
+                    "restoreState": 2,
+                    "isEOF": 1,
+                    "direction": "forward",
+                    "docsExamined": 70
+                  }
+                }
+              }
+            },
+            "nReturned": 70,
+            "executionTimeMillisEstimate": 0
+          },
+          {
+            "$facet": {
+              "negative_tags": [
+                {
+                  "$internalFacetTeeConsumer": {},
+                  "nReturned": 70,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$match": {
+                    "rating": {
+                      "$lte": 2
+                    }
+                  },
+                  "nReturned": 24,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$unwind": {
+                    "path": "$tags"
+                  },
+                  "nReturned": 24,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$group": {
+                    "_id": "$tags",
+                    "count": {
+                      "$sum": {
+                        "$const": 1
+                      }
+                    }
+                  },
+                  "maxAccumulatorMemoryUsageBytes": {
+                    "count": 128
+                  },
+                  "totalOutputDataSizeBytes": 245,
+                  "usedDisk": false,
+                  "spills": 0,
+                  "spilledDataStorageSize": 0,
+                  "numBytesSpilledEstimate": 0,
+                  "spilledRecords": 0,
+                  "nReturned": 1,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$sort": {
+                    "sortKey": {
+                      "count": -1,
+                      "_id": 1
+                    }
+                  },
+                  "totalDataSizeSortedBytesEstimate": 325,
+                  "usedDisk": false,
+                  "spills": 0,
+                  "spilledDataStorageSize": 0,
+                  "nReturned": 1,
+                  "executionTimeMillisEstimate": 0
+                }
+              ],
+              "monthly_ratings": [
+                {
+                  "$internalFacetTeeConsumer": {},
+                  "nReturned": 70,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$group": {
+                    "_id": {
+                      "branch_id": "$branch_id",
+                      "month": {
+                        "$dateToString": {
+                          "date": "$created_at",
+                          "format": {
+                            "$const": "%Y-%m"
+                          },
+                          "timezone": {
+                            "$const": "UTC"
+                          }
+                        }
+                      }
+                    },
+                    "average_rating": {
+                      "$avg": "$rating"
+                    },
+                    "reviews": {
+                      "$sum": {
+                        "$const": 1
+                      }
+                    }
+                  },
+                  "maxAccumulatorMemoryUsageBytes": {
+                    "average_rating": 104,
+                    "reviews": 128
+                  },
+                  "totalOutputDataSizeBytes": 522,
+                  "usedDisk": false,
+                  "spills": 0,
+                  "spilledDataStorageSize": 0,
+                  "numBytesSpilledEstimate": 0,
+                  "spilledRecords": 0,
+                  "nReturned": 1,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$sort": {
+                    "sortKey": {
+                      "_id.month": 1,
+                      "_id.branch_id": 1
+                    }
+                  },
+                  "totalDataSizeSortedBytesEstimate": 602,
+                  "usedDisk": false,
+                  "spills": 0,
+                  "spilledDataStorageSize": 0,
+                  "nReturned": 1,
+                  "executionTimeMillisEstimate": 0
+                }
+              ],
+              "sentiments": [
+                {
+                  "$internalFacetTeeConsumer": {},
+                  "nReturned": 70,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$group": {
+                    "_id": {
+                      "$cond": [
+                        {
+                          "$in": [
+                            "$sentiment_analysis.label",
+                            {
+                              "$const": [
+                                "positive",
+                                "neutral",
+                                "negative"
+                              ]
+                            }
+                          ]
+                        },
+                        "$sentiment_analysis.label",
+                        {
+                          "$const": "unanalysed"
+                        }
+                      ]
+                    },
+                    "count": {
+                      "$sum": {
+                        "$const": 1
+                      }
+                    }
+                  },
+                  "maxAccumulatorMemoryUsageBytes": {
+                    "count": 128
+                  },
+                  "totalOutputDataSizeBytes": 245,
+                  "usedDisk": false,
+                  "spills": 0,
+                  "spilledDataStorageSize": 0,
+                  "numBytesSpilledEstimate": 0,
+                  "spilledRecords": 0,
+                  "nReturned": 1,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$sort": {
+                    "sortKey": {
+                      "_id": 1
+                    }
+                  },
+                  "totalDataSizeSortedBytesEstimate": 253,
+                  "usedDisk": false,
+                  "spills": 0,
+                  "spilledDataStorageSize": 0,
+                  "nReturned": 1,
+                  "executionTimeMillisEstimate": 0
+                }
+              ],
+              "branch_sentiments": [
+                {
+                  "$internalFacetTeeConsumer": {},
+                  "nReturned": 70,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$group": {
+                    "_id": {
+                      "branch_id": "$branch_id",
+                      "label": {
+                        "$cond": [
+                          {
+                            "$in": [
+                              "$sentiment_analysis.label",
+                              {
+                                "$const": [
+                                  "positive",
+                                  "neutral",
+                                  "negative"
+                                ]
+                              }
+                            ]
+                          },
+                          "$sentiment_analysis.label",
+                          {
+                            "$const": "unanalysed"
+                          }
+                        ]
+                      }
+                    },
+                    "count": {
+                      "$sum": {
+                        "$const": 1
+                      }
+                    }
+                  },
+                  "maxAccumulatorMemoryUsageBytes": {
+                    "count": 128
+                  },
+                  "totalOutputDataSizeBytes": 490,
+                  "usedDisk": false,
+                  "spills": 0,
+                  "spilledDataStorageSize": 0,
+                  "numBytesSpilledEstimate": 0,
+                  "spilledRecords": 0,
+                  "nReturned": 1,
+                  "executionTimeMillisEstimate": 0
+                }
+              ],
+              "total": [
+                {
+                  "$internalFacetTeeConsumer": {},
+                  "nReturned": 70,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$group": {
+                    "_id": {
+                      "$const": null
+                    },
+                    "count": {
+                      "$sum": {
+                        "$const": 1
+                      }
+                    }
+                  },
+                  "maxAccumulatorMemoryUsageBytes": {
+                    "count": 128
+                  },
+                  "totalOutputDataSizeBytes": 245,
+                  "usedDisk": false,
+                  "spills": 0,
+                  "spilledDataStorageSize": 0,
+                  "numBytesSpilledEstimate": 0,
+                  "spilledRecords": 0,
+                  "nReturned": 1,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$project": {
+                    "count": true,
+                    "_id": false
+                  },
+                  "nReturned": 1,
+                  "executionTimeMillisEstimate": 0
+                }
+              ]
+            },
+            "nReturned": 1,
+            "executionTimeMillisEstimate": 0
+          }
+        ],
+        "serverInfo": {
+          "host": "d6bbc20d6df2",
+          "port": 27017,
+          "version": "8.0.34",
+          "gitVersion": "51db4515a6597aedcf6188ee4e48a27e65b065ae"
+        },
+        "serverParameters": {
+          "internalQueryFacetBufferSizeBytes": 104857600,
+          "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+          "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+          "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+          "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+          "internalQueryProhibitBlockingMergeOnMongoS": 0,
+          "internalQueryMaxAddToSetBytes": 104857600,
+          "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+          "internalQueryFrameworkControl": "trySbeRestricted",
+          "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+        },
+        "command": {
+          "aggregate": "reviews",
+          "pipeline": [
+            {
+              "$match": {}
+            },
+            {
+              "$facet": {
+                "negative_tags": [
+                  {
+                    "$match": {
+                      "rating": {
+                        "$lte": 2
+                      }
+                    }
+                  },
+                  {
+                    "$unwind": "$tags"
+                  },
+                  {
+                    "$group": {
+                      "_id": "$tags",
+                      "count": {
+                        "$sum": 1
+                      }
+                    }
+                  },
+                  {
+                    "$sort": {
+                      "count": -1,
+                      "_id": 1
+                    }
+                  }
+                ],
+                "monthly_ratings": [
+                  {
+                    "$group": {
+                      "_id": {
+                        "branch_id": "$branch_id",
+                        "month": {
+                          "$dateToString": {
+                            "format": "%Y-%m",
+                            "date": "$created_at",
+                            "timezone": "UTC"
+                          }
+                        }
+                      },
+                      "average_rating": {
+                        "$avg": "$rating"
+                      },
+                      "reviews": {
+                        "$sum": 1
+                      }
+                    }
+                  },
+                  {
+                    "$sort": {
+                      "_id.month": 1,
+                      "_id.branch_id": 1
+                    }
+                  }
+                ],
+                "sentiments": [
+                  {
+                    "$group": {
+                      "_id": {
+                        "$cond": [
+                          {
+                            "$in": [
+                              "$sentiment_analysis.label",
+                              [
+                                "positive",
+                                "neutral",
+                                "negative"
+                              ]
+                            ]
+                          },
+                          "$sentiment_analysis.label",
+                          "unanalysed"
+                        ]
+                      },
+                      "count": {
+                        "$sum": 1
+                      }
+                    }
+                  },
+                  {
+                    "$sort": {
+                      "_id": 1
+                    }
+                  }
+                ],
+                "branch_sentiments": [
+                  {
+                    "$group": {
+                      "_id": {
+                        "branch_id": "$branch_id",
+                        "label": {
+                          "$cond": [
+                            {
+                              "$in": [
+                                "$sentiment_analysis.label",
+                                [
+                                  "positive",
+                                  "neutral",
+                                  "negative"
+                                ]
+                              ]
+                            },
+                            "$sentiment_analysis.label",
+                            "unanalysed"
+                          ]
+                        }
+                      },
+                      "count": {
+                        "$sum": 1
+                      }
+                    }
+                  }
+                ],
+                "total": [
+                  {
+                    "$count": "count"
+                  }
+                ]
+              }
+            }
+          ],
+          "cursor": {},
+          "$db": "hf_perf_fc895b6809c6"
+        },
+        "ok": 1.0
+      },
+      "yelp_sentiment_themes": {
+        "explainVersion": "1",
+        "stages": [
+          {
+            "$cursor": {
+              "queryPlanner": {
+                "namespace": "hf_perf_fc895b6809c6.external_examples",
+                "parsedQuery": {
+                  "source": {
+                    "$eq": "UCI_YELP"
+                  }
+                },
+                "indexFilterSet": false,
+                "queryHash": "53A3D075",
+                "planCacheShapeHash": "53A3D075",
+                "planCacheKey": "50AF566E",
+                "optimizationTimeMillis": 0,
+                "maxIndexedOrSolutionsReached": false,
+                "maxIndexedAndSolutionsReached": false,
+                "maxScansToExplodeReached": false,
+                "prunedSimilarIndexes": false,
+                "winningPlan": {
+                  "isCached": false,
+                  "stage": "PROJECTION_DEFAULT",
+                  "transformBy": {
+                    "prediction.label": 1,
+                    "prediction.method": 1,
+                    "sentiment": 1,
+                    "source_row": 1,
+                    "text": 1,
+                    "_id": 0
+                  },
+                  "inputStage": {
+                    "stage": "FETCH",
+                    "inputStage": {
+                      "stage": "IXSCAN",
+                      "keyPattern": {
+                        "source": 1,
+                        "source_row": 1
+                      },
+                      "indexName": "source_1_source_row_1",
+                      "isMultiKey": false,
+                      "multiKeyPaths": {
+                        "source": [],
+                        "source_row": []
+                      },
+                      "isUnique": true,
+                      "isSparse": false,
+                      "isPartial": false,
+                      "indexVersion": 2,
+                      "direction": "forward",
+                      "indexBounds": {
+                        "source": [
+                          "[\"UCI_YELP\", \"UCI_YELP\"]"
+                        ],
+                        "source_row": [
+                          "[MinKey, MaxKey]"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "rejectedPlans": []
+              },
+              "executionStats": {
+                "executionSuccess": true,
+                "nReturned": 1000,
+                "executionTimeMillis": 19,
+                "totalKeysExamined": 1000,
+                "totalDocsExamined": 1000,
+                "executionStages": {
+                  "isCached": false,
+                  "stage": "PROJECTION_DEFAULT",
+                  "nReturned": 1000,
+                  "executionTimeMillisEstimate": 0,
+                  "works": 1001,
+                  "advanced": 1000,
+                  "needTime": 0,
+                  "needYield": 0,
+                  "saveState": 6,
+                  "restoreState": 6,
+                  "isEOF": 1,
+                  "transformBy": {
+                    "prediction.label": 1,
+                    "prediction.method": 1,
+                    "sentiment": 1,
+                    "source_row": 1,
+                    "text": 1,
+                    "_id": 0
+                  },
+                  "inputStage": {
+                    "stage": "FETCH",
+                    "nReturned": 1000,
+                    "executionTimeMillisEstimate": 0,
+                    "works": 1001,
+                    "advanced": 1000,
+                    "needTime": 0,
+                    "needYield": 0,
+                    "saveState": 6,
+                    "restoreState": 6,
+                    "isEOF": 1,
+                    "docsExamined": 1000,
+                    "alreadyHasObj": 0,
+                    "inputStage": {
+                      "stage": "IXSCAN",
+                      "nReturned": 1000,
+                      "executionTimeMillisEstimate": 0,
+                      "works": 1001,
+                      "advanced": 1000,
+                      "needTime": 0,
+                      "needYield": 0,
+                      "saveState": 6,
+                      "restoreState": 6,
+                      "isEOF": 1,
+                      "keyPattern": {
+                        "source": 1,
+                        "source_row": 1
+                      },
+                      "indexName": "source_1_source_row_1",
+                      "isMultiKey": false,
+                      "multiKeyPaths": {
+                        "source": [],
+                        "source_row": []
+                      },
+                      "isUnique": true,
+                      "isSparse": false,
+                      "isPartial": false,
+                      "indexVersion": 2,
+                      "direction": "forward",
+                      "indexBounds": {
+                        "source": [
+                          "[\"UCI_YELP\", \"UCI_YELP\"]"
+                        ],
+                        "source_row": [
+                          "[MinKey, MaxKey]"
+                        ]
+                      },
+                      "keysExamined": 1000,
+                      "seeks": 1,
+                      "dupsTested": 0,
+                      "dupsDropped": 0
+                    }
+                  }
+                }
+              }
+            },
+            "nReturned": 1000,
+            "executionTimeMillisEstimate": 6
+          },
+          {
+            "$set": {
+              "expected": {
+                "$cond": [
+                  {
+                    "$eq": [
+                      "$sentiment",
+                      {
+                        "$const": 1
+                      }
+                    ]
+                  },
+                  {
+                    "$const": "positive"
+                  },
+                  {
+                    "$const": "negative"
+                  }
+                ]
+              },
+              "predicted": {
+                "$cond": [
+                  {
+                    "$and": [
+                      {
+                        "$eq": [
+                          "$prediction.method",
+                          {
+                            "$const": "vader-3.3.2"
+                          }
+                        ]
+                      },
+                      {
+                        "$in": [
+                          "$prediction.label",
+                          {
+                            "$const": [
+                              "negative",
+                              "neutral",
+                              "positive"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "$prediction.label",
+                  {
+                    "$const": "unanalysed"
+                  }
+                ]
+              }
+            },
+            "nReturned": 1000,
+            "executionTimeMillisEstimate": 6
+          },
+          {
+            "$set": {
+              "themes": {
+                "$filter": {
+                  "input": [
+                    {
+                      "$cond": [
+                        {
+                          "$regexMatch": {
+                            "input": {
+                              "$ifNull": [
+                                "$text",
+                                {
+                                  "$const": ""
+                                }
+                              ]
+                            },
+                            "regex": {
+                              "$const": "\\b(food|tasty|taste|tastes|tasted|tasteless|delicious|bland|fresh|stale|flavor|flavour|overcooked|undercooked)\\b"
+                            },
+                            "options": {
+                              "$const": "i"
+                            }
+                          }
+                        },
+                        {
+                          "$const": "food_quality"
+                        },
+                        {
+                          "$const": null
+                        }
+                      ]
+                    },
+                    {
+                      "$cond": [
+                        {
+                          "$regexMatch": {
+                            "input": {
+                              "$ifNull": [
+                                "$text",
+                                {
+                                  "$const": ""
+                                }
+                              ]
+                            },
+                            "regex": {
+                              "$const": "\\b(wait|waited|waiting|queue|queues|queued|slow|slower|quick|quickly|fast|minutes|hour|hours)\\b"
+                            },
+                            "options": {
+                              "$const": "i"
+                            }
+                          }
+                        },
+                        {
+                          "$const": "waiting_time"
+                        },
+                        {
+                          "$const": null
+                        }
+                      ]
+                    },
+                    {
+                      "$cond": [
+                        {
+                          "$regexMatch": {
+                            "input": {
+                              "$ifNull": [
+                                "$text",
+                                {
+                                  "$const": ""
+                                }
+                              ]
+                            },
+                            "regex": {
+                              "$const": "\\b(service|staff|server|servers|waiter|waitress|friendly|rude|polite|helpful)\\b"
+                            },
+                            "options": {
+                              "$const": "i"
+                            }
+                          }
+                        },
+                        {
+                          "$const": "customer_service"
+                        },
+                        {
+                          "$const": null
+                        }
+                      ]
+                    },
+                    {
+                      "$cond": [
+                        {
+                          "$regexMatch": {
+                            "input": {
+                              "$ifNull": [
+                                "$text",
+                                {
+                                  "$const": ""
+                                }
+                              ]
+                            },
+                            "regex": {
+                              "$const": "\\b(clean|cleaner|cleanliness|dirty|hygiene|hygienic|filthy|sticky)\\b"
+                            },
+                            "options": {
+                              "$const": "i"
+                            }
+                          }
+                        },
+                        {
+                          "$const": "cleanliness"
+                        },
+                        {
+                          "$const": null
+                        }
+                      ]
+                    },
+                    {
+                      "$cond": [
+                        {
+                          "$regexMatch": {
+                            "input": {
+                              "$ifNull": [
+                                "$text",
+                                {
+                                  "$const": ""
+                                }
+                              ]
+                            },
+                            "regex": {
+                              "$const": "\\b(portion|portions|serving|servings|size|sizes|small|tiny|generous|filling)\\b"
+                            },
+                            "options": {
+                              "$const": "i"
+                            }
+                          }
+                        },
+                        {
+                          "$const": "portion_size"
+                        },
+                        {
+                          "$const": null
+                        }
+                      ]
+                    },
+                    {
+                      "$cond": [
+                        {
+                          "$regexMatch": {
+                            "input": {
+                              "$ifNull": [
+                                "$text",
+                                {
+                                  "$const": ""
+                                }
+                              ]
+                            },
+                            "regex": {
+                              "$const": "\\b(value|price|prices|priced|pricey|expensive|cheap|cheaper|affordable|worth|overpriced|cost)\\b"
+                            },
+                            "options": {
+                              "$const": "i"
+                            }
+                          }
+                        },
+                        {
+                          "$const": "value"
+                        },
+                        {
+                          "$const": null
+                        }
+                      ]
+                    }
+                  ],
+                  "as": "theme",
+                  "cond": {
+                    "$ne": [
+                      "$$theme",
+                      {
+                        "$const": null
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "nReturned": 1000,
+            "executionTimeMillisEstimate": 17
+          },
+          {
+            "$set": {
+              "outcome": {
+                "$cond": [
+                  {
+                    "$eq": [
+                      "$predicted",
+                      {
+                        "$const": "unanalysed"
+                      }
+                    ]
+                  },
+                  {
+                    "$const": "unanalysed"
+                  },
+                  {
+                    "$cond": [
+                      {
+                        "$eq": [
+                          "$expected",
+                          "$predicted"
+                        ]
+                      },
+                      {
+                        "$const": "correct"
+                      },
+                      {
+                        "$const": "incorrect"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "nReturned": 1000,
+            "executionTimeMillisEstimate": 17
+          },
+          {
+            "$facet": {
+              "total": [
+                {
+                  "$internalFacetTeeConsumer": {},
+                  "nReturned": 1000,
+                  "executionTimeMillisEstimate": 17
+                },
+                {
+                  "$group": {
+                    "_id": {
+                      "$const": null
+                    },
+                    "count": {
+                      "$sum": {
+                        "$const": 1
+                      }
+                    }
+                  },
+                  "maxAccumulatorMemoryUsageBytes": {
+                    "count": 128
+                  },
+                  "totalOutputDataSizeBytes": 245,
+                  "usedDisk": false,
+                  "spills": 0,
+                  "spilledDataStorageSize": 0,
+                  "numBytesSpilledEstimate": 0,
+                  "spilledRecords": 0,
+                  "nReturned": 1,
+                  "executionTimeMillisEstimate": 17
+                },
+                {
+                  "$project": {
+                    "count": true,
+                    "_id": false
+                  },
+                  "nReturned": 1,
+                  "executionTimeMillisEstimate": 17
+                }
+              ],
+              "themes": [
+                {
+                  "$internalFacetTeeConsumer": {},
+                  "nReturned": 1000,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$unwind": {
+                    "path": "$themes"
+                  },
+                  "nReturned": 463,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$group": {
+                    "_id": "$themes",
+                    "count": {
+                      "$sum": {
+                        "$const": 1
+                      }
+                    }
+                  },
+                  "maxAccumulatorMemoryUsageBytes": {
+                    "count": 768
+                  },
+                  "totalOutputDataSizeBytes": 1510,
+                  "usedDisk": false,
+                  "spills": 0,
+                  "spilledDataStorageSize": 0,
+                  "numBytesSpilledEstimate": 0,
+                  "spilledRecords": 0,
+                  "nReturned": 6,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$sort": {
+                    "sortKey": {
+                      "_id": 1
+                    }
+                  },
+                  "totalDataSizeSortedBytesEstimate": 1598,
+                  "usedDisk": false,
+                  "spills": 0,
+                  "spilledDataStorageSize": 0,
+                  "nReturned": 6,
+                  "executionTimeMillisEstimate": 0
+                }
+              ],
+              "distribution": [
+                {
+                  "$internalFacetTeeConsumer": {},
+                  "nReturned": 1000,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$group": {
+                    "_id": "$predicted",
+                    "count": {
+                      "$sum": {
+                        "$const": 1
+                      }
+                    }
+                  },
+                  "maxAccumulatorMemoryUsageBytes": {
+                    "count": 384
+                  },
+                  "totalOutputDataSizeBytes": 735,
+                  "usedDisk": false,
+                  "spills": 0,
+                  "spilledDataStorageSize": 0,
+                  "numBytesSpilledEstimate": 0,
+                  "spilledRecords": 0,
+                  "nReturned": 3,
+                  "executionTimeMillisEstimate": 0
+                }
+              ],
+              "ground_truth": [
+                {
+                  "$internalFacetTeeConsumer": {},
+                  "nReturned": 1000,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$group": {
+                    "_id": "$expected",
+                    "count": {
+                      "$sum": {
+                        "$const": 1
+                      }
+                    }
+                  },
+                  "maxAccumulatorMemoryUsageBytes": {
+                    "count": 256
+                  },
+                  "totalOutputDataSizeBytes": 490,
+                  "usedDisk": false,
+                  "spills": 0,
+                  "spilledDataStorageSize": 0,
+                  "numBytesSpilledEstimate": 0,
+                  "spilledRecords": 0,
+                  "nReturned": 2,
+                  "executionTimeMillisEstimate": 0
+                }
+              ],
+              "confusion": [
+                {
+                  "$internalFacetTeeConsumer": {},
+                  "nReturned": 1000,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$group": {
+                    "_id": {
+                      "expected": "$expected",
+                      "predicted": "$predicted"
+                    },
+                    "count": {
+                      "$sum": {
+                        "$const": 1
+                      }
+                    }
+                  },
+                  "maxAccumulatorMemoryUsageBytes": {
+                    "count": 768
+                  },
+                  "totalOutputDataSizeBytes": 2940,
+                  "usedDisk": false,
+                  "spills": 0,
+                  "spilledDataStorageSize": 0,
+                  "numBytesSpilledEstimate": 0,
+                  "spilledRecords": 0,
+                  "nReturned": 6,
+                  "executionTimeMillisEstimate": 0
+                }
+              ],
+              "outcomes": [
+                {
+                  "$internalFacetTeeConsumer": {},
+                  "nReturned": 1000,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$group": {
+                    "_id": "$outcome",
+                    "count": {
+                      "$sum": {
+                        "$const": 1
+                      }
+                    }
+                  },
+                  "maxAccumulatorMemoryUsageBytes": {
+                    "count": 256
+                  },
+                  "totalOutputDataSizeBytes": 490,
+                  "usedDisk": false,
+                  "spills": 0,
+                  "spilledDataStorageSize": 0,
+                  "numBytesSpilledEstimate": 0,
+                  "spilledRecords": 0,
+                  "nReturned": 2,
+                  "executionTimeMillisEstimate": 0
+                }
+              ],
+              "items": [
+                {
+                  "$internalFacetTeeConsumer": {},
+                  "nReturned": 1000,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$sort": {
+                    "sortKey": {
+                      "source_row": 1
+                    },
+                    "limit": 25
+                  },
+                  "totalDataSizeSortedBytesEstimate": 14355,
+                  "usedDisk": false,
+                  "spills": 0,
+                  "spilledDataStorageSize": 0,
+                  "nReturned": 25,
+                  "executionTimeMillisEstimate": 0
+                },
+                {
+                  "$project": {
+                    "source_row": true,
+                    "text": true,
+                    "expected": true,
+                    "predicted": true,
+                    "outcome": true,
+                    "themes": true,
+                    "_id": false
+                  },
+                  "nReturned": 25,
+                  "executionTimeMillisEstimate": 0
+                }
+              ]
+            },
+            "nReturned": 1,
+            "executionTimeMillisEstimate": 17
+          }
+        ],
+        "serverInfo": {
+          "host": "d6bbc20d6df2",
+          "port": 27017,
+          "version": "8.0.34",
+          "gitVersion": "51db4515a6597aedcf6188ee4e48a27e65b065ae"
+        },
+        "serverParameters": {
+          "internalQueryFacetBufferSizeBytes": 104857600,
+          "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+          "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+          "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+          "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+          "internalQueryProhibitBlockingMergeOnMongoS": 0,
+          "internalQueryMaxAddToSetBytes": 104857600,
+          "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+          "internalQueryFrameworkControl": "trySbeRestricted",
+          "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+        },
+        "command": {
+          "aggregate": "external_examples",
+          "pipeline": [
+            {
+              "$match": {
+                "source": "UCI_YELP"
+              }
+            },
+            {
+              "$set": {
+                "expected": {
+                  "$cond": [
+                    {
+                      "$eq": [
+                        "$sentiment",
+                        1
+                      ]
+                    },
+                    "positive",
+                    "negative"
+                  ]
+                },
+                "predicted": {
+                  "$cond": [
+                    {
+                      "$and": [
+                        {
+                          "$eq": [
+                            "$prediction.method",
+                            "vader-3.3.2"
+                          ]
+                        },
+                        {
+                          "$in": [
+                            "$prediction.label",
+                            [
+                              "negative",
+                              "neutral",
+                              "positive"
+                            ]
+                          ]
+                        }
+                      ]
+                    },
+                    "$prediction.label",
+                    "unanalysed"
+                  ]
+                }
+              }
+            },
+            {
+              "$set": {
+                "themes": {
+                  "$filter": {
+                    "input": [
+                      {
+                        "$cond": [
+                          {
+                            "$regexMatch": {
+                              "input": {
+                                "$ifNull": [
+                                  "$text",
+                                  ""
+                                ]
+                              },
+                              "regex": "\\b(food|tasty|taste|tastes|tasted|tasteless|delicious|bland|fresh|stale|flavor|flavour|overcooked|undercooked)\\b",
+                              "options": "i"
+                            }
+                          },
+                          "food_quality",
+                          null
+                        ]
+                      },
+                      {
+                        "$cond": [
+                          {
+                            "$regexMatch": {
+                              "input": {
+                                "$ifNull": [
+                                  "$text",
+                                  ""
+                                ]
+                              },
+                              "regex": "\\b(wait|waited|waiting|queue|queues|queued|slow|slower|quick|quickly|fast|minutes|hour|hours)\\b",
+                              "options": "i"
+                            }
+                          },
+                          "waiting_time",
+                          null
+                        ]
+                      },
+                      {
+                        "$cond": [
+                          {
+                            "$regexMatch": {
+                              "input": {
+                                "$ifNull": [
+                                  "$text",
+                                  ""
+                                ]
+                              },
+                              "regex": "\\b(service|staff|server|servers|waiter|waitress|friendly|rude|polite|helpful)\\b",
+                              "options": "i"
+                            }
+                          },
+                          "customer_service",
+                          null
+                        ]
+                      },
+                      {
+                        "$cond": [
+                          {
+                            "$regexMatch": {
+                              "input": {
+                                "$ifNull": [
+                                  "$text",
+                                  ""
+                                ]
+                              },
+                              "regex": "\\b(clean|cleaner|cleanliness|dirty|hygiene|hygienic|filthy|sticky)\\b",
+                              "options": "i"
+                            }
+                          },
+                          "cleanliness",
+                          null
+                        ]
+                      },
+                      {
+                        "$cond": [
+                          {
+                            "$regexMatch": {
+                              "input": {
+                                "$ifNull": [
+                                  "$text",
+                                  ""
+                                ]
+                              },
+                              "regex": "\\b(portion|portions|serving|servings|size|sizes|small|tiny|generous|filling)\\b",
+                              "options": "i"
+                            }
+                          },
+                          "portion_size",
+                          null
+                        ]
+                      },
+                      {
+                        "$cond": [
+                          {
+                            "$regexMatch": {
+                              "input": {
+                                "$ifNull": [
+                                  "$text",
+                                  ""
+                                ]
+                              },
+                              "regex": "\\b(value|price|prices|priced|pricey|expensive|cheap|cheaper|affordable|worth|overpriced|cost)\\b",
+                              "options": "i"
+                            }
+                          },
+                          "value",
+                          null
+                        ]
+                      }
+                    ],
+                    "as": "theme",
+                    "cond": {
+                      "$ne": [
+                        "$$theme",
+                        null
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "$set": {
+                "outcome": {
+                  "$cond": [
+                    {
+                      "$eq": [
+                        "$predicted",
+                        "unanalysed"
+                      ]
+                    },
+                    "unanalysed",
+                    {
+                      "$cond": [
+                        {
+                          "$eq": [
+                            "$expected",
+                            "$predicted"
+                          ]
+                        },
+                        "correct",
+                        "incorrect"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "$match": {}
+            },
+            {
+              "$facet": {
+                "total": [
+                  {
+                    "$count": "count"
+                  }
+                ],
+                "themes": [
+                  {
+                    "$unwind": "$themes"
+                  },
+                  {
+                    "$group": {
+                      "_id": "$themes",
+                      "count": {
+                        "$sum": 1
+                      }
+                    }
+                  },
+                  {
+                    "$sort": {
+                      "_id": 1
+                    }
+                  }
+                ],
+                "distribution": [
+                  {
+                    "$group": {
+                      "_id": "$predicted",
+                      "count": {
+                        "$sum": 1
+                      }
+                    }
+                  }
+                ],
+                "ground_truth": [
+                  {
+                    "$group": {
+                      "_id": "$expected",
+                      "count": {
+                        "$sum": 1
+                      }
+                    }
+                  }
+                ],
+                "confusion": [
+                  {
+                    "$group": {
+                      "_id": {
+                        "expected": "$expected",
+                        "predicted": "$predicted"
+                      },
+                      "count": {
+                        "$sum": 1
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "$group": {
+                      "_id": "$outcome",
+                      "count": {
+                        "$sum": 1
+                      }
+                    }
+                  }
+                ],
+                "items": [
+                  {
+                    "$sort": {
+                      "source_row": 1
+                    }
+                  },
+                  {
+                    "$skip": 0
+                  },
+                  {
+                    "$limit": 25
+                  },
+                  {
+                    "$project": {
+                      "_id": 0,
+                      "source_row": 1,
+                      "text": 1,
+                      "expected": 1,
+                      "predicted": 1,
+                      "outcome": 1,
+                      "themes": 1
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "cursor": {},
+          "$db": "hf_perf_fc895b6809c6"
+        },
+        "ok": 1.0
+      }
+    },
+    "write_operation_server_time": {
+      "value": null,
+      "reason": "No per-statement server timing exposed for measured CRUD/checkout writes"
+    }
+  },
+  "fixture": {
+    "seed": "deterministic sequential IDs and 70 checkout fixtures",
+    "synthetic_review_count": 70,
+    "real_yelp_copied_count": 1000,
+    "synthetic_source": "dedicated benchmark databases only"
+  },
+  "database_versions": {
+    "mariadb": "11.4.13-MariaDB-ubu2404",
+    "mongodb": "8.0.34"
+  },
+  "cleanup": {
+    "sql_database_absent": true,
+    "mongo_database_absent": true
+  },
+  "operational_after": {
+    "sql": {
+      "branch_stock": {
+        "count": 75,
+        "sha256": "97dfa861a66db6969d9067066ed9710ce2e749862e188934695486dad81e87d4"
+      },
+      "branches": {
+        "count": 5,
+        "sha256": "f3dc54024f2cb449e215e755978a4491ce31171c07da98009c3724d4357811cf"
+      },
+      "customers": {
+        "count": 50,
+        "sha256": "776eaca460acd1b9883f3b638a57b1812adfd4932848a33b3d319daeb2445922"
+      },
+      "ingredients": {
+        "count": 15,
+        "sha256": "14acf0f69af1c5f7f38217579b2fe7f413cf4bab8edd13e70f8b313950a00b4a"
+      },
+      "loyalty_adjustments": {
+        "count": 1,
+        "sha256": "28071e1f7bc86bd0a5136b3764aa97524cf66424237c4f4fac7f64e4ea4947ef"
+      },
+      "loyalty_transactions": {
+        "count": 200,
+        "sha256": "7120eea8f7f237abc58d733019db1bd4df46bd303ae42fd15a9eddf90427aa58"
+      },
+      "menu_items": {
+        "count": 20,
+        "sha256": "abf5d2dd01bb036ed647389412023a326b69dd6ebfa0297faf9c94b43a9ddf6a"
+      },
+      "order_lines": {
+        "count": 200,
+        "sha256": "070260c12e3288c96183ccb1c7ffb7bd2f1dc9b20e593c8de14a9a4141b996e4"
+      },
+      "orders": {
+        "count": 200,
+        "sha256": "32e347e9d03a155fc26c1a0e4d842ee6633d76fcca187a0eae7923585bf0bbb8"
+      },
+      "recipe_components": {
+        "count": 60,
+        "sha256": "405fd0217f4ae88a250ddf40a043444215be192c98bcd0849ebbdd7d141c2811"
+      },
+      "stock_adjustments": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stock_movements": {
+        "count": 675,
+        "sha256": "956ddc76e4a7c49fd489042cf01cc9e75ca14563d0ea4ebe9e8b88c5e21c5cc5"
+      },
+      "stock_receipts": {
+        "count": 75,
+        "sha256": "87fc500d350af86a08d146553cec3fa1a5edb84a4965da3f8ece82b5598cd9aa"
+      },
+      "users": {
+        "count": 54,
+        "sha256": "95460c1f5fc8369b6bbc71dab54ad9dbbd75bf1699228035391c74b88ff0ce76"
+      }
+    },
+    "mongo": {
+      "reviews": {
+        "count": 40,
+        "sha256": "19a91ea176d07ec4255461d75c5676650dbbaf1938d2cde6120b51f9dd7eb008"
+      },
+      "profiles": {
+        "count": 50,
+        "sha256": "01ba1a28cae16814cecf56e221eb11dd70e2215b41ff0e51533d72a4783a34f2"
+      },
+      "external_examples": {
+        "count": 1000,
+        "sha256": "fdb7904f1c5ed8fec865359cac88ee078c5b5782169038d31c9ec9f8df637ae2"
+      }
+    }
+  },
+  "operational_preserved": true,
+  "completed_at_utc": "2026-11-25T13:32:44.041851+00:00"
+}

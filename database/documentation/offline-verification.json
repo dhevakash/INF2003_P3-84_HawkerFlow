@@ -1,0 +1,11 @@
+{
+  "result": "passed",
+  "database_access": "none",
+  "tables": 14,
+  "columns": 88,
+  "foreign_key_edges": 25,
+  "mongo_schema_exports": 3,
+  "svg_png_pairs": 8,
+  "minimum_png_width": 3600,
+  "limits": "Checks coverage, schema export equality, SVG XML and PNG dimensions. Visual inspection is separate; Mermaid source is not rendered by this check."
+}

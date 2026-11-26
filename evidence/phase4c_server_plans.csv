@@ -1,0 +1,8 @@
+database,query,server_diagnostic_time_ms,time_kind,rows_or_documents_examined,indexes_used,keys_examined,unavailable_reason
+MariaDB,sales_ranked,0.204600033,ANALYZE FORMAT=JSON query_block.r_total_time_ms,"<derived3>:1, b:1, o:140",b:name,,
+MariaDB,sales_items,0.334840291,ANALYZE FORMAT=JSON query_block.r_total_time_ms,"<derived2>:1, m:1, l:140","m:name, l:menu_item_id",,
+MariaDB,sales_above_average,0.82224912,ANALYZE FORMAT=JSON query_block.r_total_time_ms,"c:1, o:140, <derived3>:1, orders:140",none,,
+MariaDB,inventory_forecast,0.707294521,ANALYZE FORMAT=JSON query_block.r_total_time_ms,"b:0, s:1, <derived2>:1, stock_movements:140, i:1","b:PRIMARY, s:PRIMARY, <derived2>:key1, stock_movements:branch_id, i:PRIMARY",,
+MariaDB,crud_read,0.001216842,ANALYZE FORMAT=JSON query_block.r_total_time_ms,ingredients:0,ingredients:PRIMARY,,
+MongoDB,feedback,1,final aggregation stage executionTimeMillisEstimate,70,none,0,
+MongoDB,yelp_sentiment_themes,20,final aggregation stage executionTimeMillisEstimate,1000,source_1_source_row_1,1000,

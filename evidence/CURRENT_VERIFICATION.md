@@ -1,5 +1,12 @@
 # Current verification - 25 November 2026
 
+## Dataset integration follow-up
+
+See [DATASET_INTEGRATION.md](DATASET_INTEGRATION.md) for the new measured Yelp/NEA
+verification and preservation checks. It imported 1,000 external Yelp rows without
+altering operational records. The older full-suite, benchmark and operational
+dataset figures below are historical recorded results, not rerun by this task.
+
 ## Delivered behaviour
 
 - Automatic text sentiment on review creation/editing, safe backfill and MongoDB validation/indexes.

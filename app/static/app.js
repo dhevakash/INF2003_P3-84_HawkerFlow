@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  // Credentials and tokens live in memory only. Refresh requires sign-in.
+  // Browser authentication uses an HTTP-only, same-site cookie; no JWT is stored in JavaScript.
   let token = null, principal = null, currentView = 'menu', pendingSale = null, pendingDelivery = null;
   let sessionVersion = 0, viewVersion = 0;
   let signInMessageTimer = null;
@@ -14,6 +14,10 @@
   const REPORT_VIEWS = new Set(['analytics/sql', 'analytics/mongo']);
   const MAX_POINTS = 2147483647;
   const byId = id => document.getElementById(id);
+  const sessionChannel = window.BroadcastChannel ? new BroadcastChannel('hawkerflow-session') : null;
+  sessionChannel?.addEventListener('message', event => {
+    if (event.data === 'logout') endSession();
+  });
   const OPERATIONS = ['admin', 'staff'], REVIEWERS = ['admin', 'customer'];
   const ROLES = ['admin', 'staff', 'customer'];
   const sidebarMedia = window.matchMedia?.('(max-width: 900px)');
@@ -403,11 +407,13 @@
     }[user.role];
     updateVisibility();
   }
-  async function api(path, method = 'GET', body) {
-    const requestToken = token, version = sessionVersion;
+  async function api(path, method = 'GET', body, quiet401 = false) {
+    const requestToken = path === 'auth/login' || path === 'auth/signup' ? null : token;
+    const version = sessionVersion;
     const response = await fetch('/api/' + path, {
       method,
-      headers: {'Content-Type': 'application/json', ...(requestToken ? {Authorization: 'Bearer ' + requestToken} : {})},
+      credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json', ...(path === 'auth/login' ? {'X-HawkerFlow-Browser-Session': '1'} : {})},
       ...(body === undefined ? {} : {body: JSON.stringify(body)})
     });
     if (requestToken && (requestToken !== token || version !== sessionVersion)) throw new Cancelled();
@@ -417,8 +423,9 @@
     if (requestToken && (requestToken !== token || version !== sessionVersion)) throw new Cancelled();
     if (!response.ok) {
       if (response.status === 401 && requestToken) {
+        if (quiet401 && !principal) { token = null; throw new Cancelled(); }
         endSession();
-        message('Your session has ended. Please sign in again.', true);
+        if (!quiet401) message('Your session has ended. Please sign in again.', true);
         throw new Cancelled();
       }
       // Validation responses can include submitted inputs. Display messages only.
@@ -430,9 +437,9 @@
     }
     return data;
   }
-  async function syncPrincipal() {
+  async function syncPrincipal(quiet401 = false) {
     if (!token) throw new Cancelled();
-    applyPrincipal(await api('auth/me'));
+    applyPrincipal(await api('auth/me', 'GET', undefined, quiet401));
     if (allowed(['customer'])) {
       const version = sessionVersion;
       const customer = await api('customers/me');
@@ -702,6 +709,7 @@
   }
   function renderFeedbackInsights(data, branches, target) {
     target.replaceChildren();
+    target.append(node('h2','HawkerFlow customer feedback'),node('p','Operational purchase reviews. Seeded reviews are synthetic; application-submitted reviews are recorded separately by source. The branch and date filters apply to this dataset.','muted'));
     const names = new Map(branches.map(branch => [branch.id, branch.name]));
     const figure = reportFigure('Monthly branch ratings', 'Average customer rating out of 5. Months use UTC review dates; gaps mean no reviews, not a zero rating.', 'monthly-ratings');
     const readout=chartReadout(figure);
@@ -820,6 +828,80 @@
     if(!groups.size)comparison.append(node('p','No reviews match these filters.','chart-empty'));
     reportTable(comparison,'View exact sentiment counts',(data.branch_sentiments||[]).map(row=>({branch:names.get(row._id.branch_id)||'Branch '+row._id.branch_id,sentiment:row._id.label,reviews:row.count})));
     target.append(comparison);
+  }
+  function renderExternalInsights(target) {
+    const section=reportFigure('External Yelp review analytics','Real-world UCI Yelp labelled sentences, kept separate from HawkerFlow purchases. Yelp has no HawkerFlow branch or transaction dates.','external-insights');
+    const content=node('div');section.append(content);target.append(section);
+    const state={offset:0,limit:25}, operational={...recordState('analytics/mongo')};
+    let generation=0;
+    const percentage=(n,d)=>d ? (100*n/d).toFixed(1)+'%' : 'N/A';
+    const name=value=>titleCase(value.replaceAll('_',' '));
+    async function load(changes={}) {
+      Object.assign(state,changes);const request=++generation;
+      content.replaceChildren(node('p','Loading external analytics…','loading'));
+      const params=new URLSearchParams();
+      for(const key of ['branch_id','start_date','end_date']) if(operational[key])params.set(key,operational[key]);
+      for(const [key,value] of Object.entries(state))if(value!=='' && value!==null)params.set(key,value);
+      try {
+        const data=await api('analytics/yelp?'+params);
+        if(request!==generation || !section.isConnected)return;
+        if(!Number.isInteger(data.total))throw new Error('External analytics unavailable');
+        paint(data);
+      } catch(error) {
+        if(request!==generation || !section.isConnected)return;
+        content.replaceChildren(node('p','External analytics could not be loaded. HawkerFlow feedback remains available.'));
+        content.append(action('Retry external analytics',()=>load()));
+      }
+    }
+    function inspect(filters) {return load({...filters,offset:0});}
+    function paint(data) {
+      content.replaceChildren();
+      const form=node('form',undefined,'report-filters');form.setAttribute('aria-label','Filter external Yelp reviews');
+      const options={theme:['',...Object.keys(data.rules)],predicted:['','negative','neutral','positive','unanalysed'],expected:['','negative','positive'],outcome:['','correct','incorrect','unanalysed']};
+      for(const [key,values] of Object.entries(options)) {
+        const label=node('label',key==='expected'?'Ground truth':key==='predicted'?'VADER prediction':name(key)),select=node('select');select.name=key;
+        for(const value of values){const option=node('option',value?name(value):'All');option.value=value;select.append(option);}
+        select.value=state[key]||'';label.append(select);form.append(label);
+      }
+      const label=node('label','Review text contains'),input=node('input');input.name='text';input.maxLength=100;input.value=state.text||'';label.append(input);form.append(label);
+      const submit=node('button','Apply Yelp filters');submit.type='submit';form.append(submit,action('Reset Yelp filters',()=>load({theme:'',predicted:'',expected:'',outcome:'',text:'',offset:0})));
+      form.onsubmit=event=>{event.preventDefault();const values=Object.fromEntries(new FormData(form));inspect(values);};content.append(form);
+      content.append(node('p',data.total+' matching Yelp source rows; '+data.evaluated+' evaluated. All figures below use this filtered Yelp selection, not just the current page.'));
+      content.append(node('p','Missing or old-method predictions are “unanalysed” and excluded from metrics. Neutral predictions count as incorrect against the binary labels. No predictions are changed by this dashboard.','muted'));
+      const distribution=node('div');content.append(node('h3','Sentiment distributions'),distribution);
+      const counts=(rows,key)=>rows.find(row=>row._id===key)?.count||0;
+      table(['negative','neutral','positive','unanalysed'].map(key=>({sentiment:key,ground_truth:counts(data.ground_truth,key),predicted:counts(data.distribution,key)})),distribution,
+        (row,cell)=>{const controls=node('div',undefined,'actions');controls.append(action('Inspect prediction',()=>inspect({predicted:row.sentiment})));
+          if(['negative','positive'].includes(row.sentiment))controls.append(action('Inspect truth',()=>inspect({expected:row.sentiment})));cell.append(controls);});
+      content.append(node('h3','Evaluation metrics'));
+      if(data.metrics){const m=data.metrics,metricsTarget=node('div');table([{measure:'Accuracy',value:percentage(m.accuracy,1)},
+        ...['precision','recall','f1'].map(key=>({measure:'Macro '+key,value:percentage(m.macro_average[key],1)})),
+        {measure:'Neutral prediction rate',value:percentage(m.neutral_prediction_rate,1)}],metricsTarget);content.append(metricsTarget);
+        reportTable(content,'Per-class precision, recall and F1',Object.entries(m.per_class).map(([key,value])=>({label:key,support:value.support,precision:percentage(value.precision,1),recall:percentage(value.recall,1),f1:percentage(value.f1,1)})));
+      }else content.append(node('p','No evaluated reviews in this selection; metrics are unavailable.'));
+      content.append(node('p','Macro metrics give equal weight to the two truth classes. Precision with no predicted positives is defined as zero. The VADER score is not confidence.','muted'));
+      const outcomes=node('div',undefined,'actions');
+      for(const key of ['correct','incorrect','unanalysed'])outcomes.append(action(name(key)+': '+counts(data.outcomes,key),()=>inspect({outcome:key})));
+      content.append(outcomes,node('h3','Confusion matrix — truth rows × prediction columns'));
+      const matrix=node('table'),head=node('tr');head.append(node('th','Ground truth'));
+      for(const predicted of ['negative','neutral','positive','unanalysed'])head.append(node('th',name(predicted)));matrix.append(head);
+      for(const expected of ['negative','positive']){const row=node('tr');row.append(node('th',name(expected)));
+        for(const predicted of ['negative','neutral','positive','unanalysed']){const cell=node('td'),count=data.confusion.find(c=>c._id.expected===expected && c._id.predicted===predicted)?.count||0;
+          const button=action(String(count),()=>inspect({expected,predicted}));button.setAttribute('aria-label','Inspect '+expected+' truth, '+predicted+' prediction: '+count+' reviews');cell.append(button);row.append(cell);}matrix.append(row);}
+      const matrixWrap=node('div',undefined,'table-wrap');matrixWrap.append(matrix);content.append(matrixWrap);
+      content.append(node('h3','Shared keyword themes'),node('p','Mentions, not complaints or aspect sentiment. One review can match several themes; percentages need not sum to 100%. HawkerFlow uses the selected branch/date range; Yelp uses the filters above.'));
+      const op=data.operational;content.append(node('p','HawkerFlow: '+op.total+' reviews. Sources: '+op.sources.map(row=>(row._id||'unknown')+': '+row.count).join(', ')+'. Yelp: '+data.total+' real-world source sentences.','muted'));
+      const themes=node('div');table(Object.keys(data.rules).map(key=>({theme:key,hawkerflow_mentions:counts(op.themes,key),hawkerflow_share:percentage(counts(op.themes,key),op.total),yelp_mentions:counts(data.themes,key),yelp_share:percentage(counts(data.themes,key),data.total)})),themes,
+        (row,cell)=>cell.append(action('Inspect Yelp theme',()=>inspect({theme:row.theme}))));content.append(themes);
+      reportTable(content,'Keyword rules and limitations',Object.entries(data.rules).map(([theme,rule])=>({theme,rule})));
+      content.append(node('p','Case-insensitive whole-word rules run identically on review text in MongoDB. They miss synonyms and local expressions and can match ambiguous words (for example “small” or “fast”). Balanced, selected Yelp sentences are not representative of Singapore customers. Four repeated source texts are retained; no neutral ground-truth class exists.','muted'));
+      content.append(node('h3','Inspect external Yelp reviews'));
+      const rows=node('div');table(data.items,rows);content.append(rows);
+      const pages=node('div',undefined,'actions'),previous=action('Previous Yelp page',()=>load({offset:Math.max(0,state.offset-state.limit)})),next=action('Next Yelp page',()=>load({offset:state.offset+state.limit}));
+      previous.disabled=state.offset===0;next.disabled=state.offset+state.limit>=data.total;
+      pages.append(previous,node('span',data.total?'Rows '+Math.min(state.offset+1,data.total)+'–'+Math.min(state.offset+state.limit,data.total)+' of '+data.total:'No matching Yelp reviews'),next);content.append(pages);
+    }
+    load();
   }
   function updateAccountCreateRole() {
     const form = byId('account-editor'), customer = field(form, 'role').value === 'customer';
@@ -1183,6 +1265,7 @@
       else if (path === 'analytics/sql') renderSalesInsights(data, target);
       else if (path === 'analytics/mongo') {
         renderFeedbackInsights(data, viewBranches, target);
+        renderExternalInsights(target);
       }
       else if (path === 'reviews/shared') await renderSharedReviews(data, target);
       else if (path === 'orders') {
@@ -1292,12 +1375,20 @@
     message('Your customer account is ready. Sign in to continue.');
   });
   handleForm(byId('login'), null, async (data, form) => {
-    const result = await api('auth/login', 'POST', {email: data.email, password: data.password});
-    form.reset(); token = result.access_token;
+    await api('auth/login', 'POST', {email: data.email, password: data.password});
+    form.reset(); sessionVersion++; token = 'cookie';
     try { await syncPrincipal(); } catch (error) { endSession(); throw error; }
     message('Signed in.'); await loadView('menu');
   });
-  byId('logout').onclick = () => { endSession(); message('Signed out.'); };
+  byId('logout').onclick = () => {
+    const revoke = fetch('/api/auth/logout', {method: 'POST', credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json'}});
+    endSession(); message('Signed out.');
+    sessionChannel?.postMessage('logout');
+    revoke.then(response => {
+      if (!response.ok && response.status !== 401) message('Session revocation could not be confirmed.', true);
+    }).catch(() => message('Session revocation could not be confirmed.', true));
+  };
   byId('sidebar-toggle').onclick = () => sidebarState(!sidebarOpen, true);
   byId('sidebar-close').onclick = () => sidebarState(false, true);
   byId('sidebar-backdrop').onclick = () => sidebarState(false, true);
@@ -1499,6 +1590,10 @@
   }).catch(showError));
   sidebarState(false);
   updateVisibility();
+  token = 'cookie';
+  syncPrincipal(true).then(() => loadView('menu')).catch(error => {
+    if (!(error instanceof Cancelled) && !principal) endSession();
+  });
   api('health').then(status => {
     const ready = status.sql === 'connected' && status.mongo === 'connected';
     byId('health').textContent = ready ? 'All systems ready' : 'Some services are unavailable';

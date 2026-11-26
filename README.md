@@ -4,6 +4,16 @@ INF2003 Team 84. A local food-business application using **MariaDB** for account
 orders, recipes, ingredient balances and points, and **MongoDB** for purchase
 reviews, replies, preferences and text-sentiment results.
 
+For the final database engineering evidence, see the
+[master evaluation](docs/MASTER_TECHNICAL_EVALUATION.md),
+[performance synthesis](docs/FINAL_PERFORMANCE_EVIDENCE.md),
+[academic audit](docs/ACADEMIC_REQUIREMENTS_AUDIT.md) and
+[curated evidence index](evidence/EVIDENCE_INDEX.md). Local MongoDB remains
+the default; Atlas is a verified, explicit alternative, not a public deployment.
+
+Production preparation is documented in the [Phase 7A security and Ubuntu VPS guide](docs/PRODUCTION_DEPLOYMENT_READINESS.md). It is a separate configuration; no public deployment has been performed.
+The [Phase 7B backup and restoration rehearsal](docs/PHASE7B_BACKUP_RESTORATION.md) records the verified archives, isolated restores and remaining production cutover checks.
+
 ## Run it
 
 Install Docker Desktop, open this folder in VS Code, then open its terminal.
@@ -20,6 +30,8 @@ docker compose exec app python -m app.cli analyse-reviews
 
 `init-admin` asks for an email and a hidden password of 12-128 characters. It
 preserves an existing Admin account. Open **http://localhost:8080**.
+Browser sign-in survives refresh and new tabs for up to two hours through an
+HTTP-only session cookie. Logout revokes the account's current sessions.
 Check **http://localhost:8080/api/health** for two connected databases.
 **http://localhost:8080/docs** is the interactive API explorer.
 
@@ -28,7 +40,7 @@ Check **http://localhost:8080/api/health** for two connected databases.
 | Admin | Your setup email | Your setup password |
 | Staff | manager@hawkerflow.local | DemoPass123! |
 | Staff | cashier@hawkerflow.local | DemoPass123! |
-| Customer (Alicia Tan) | customer1@hawkerflow.local | DemoPass123! |
+| Customer (Alicia Tan) | alicia.tan@hawkerflow.local | DemoPass123! |
 
 These are fictional demonstration accounts. Use the same existing login details
 after rebuilding; Git does not contain your live database records.
@@ -83,6 +95,12 @@ days. Review-month labels retain the MongoDB report's UTC month boundaries.
 Account-wide points corrections appear only under All branches.
 
 ## Sample data and analytics
+
+The supplied real-world datasets are verified: 107 NEA reference records and
+1,000 UCI Yelp labelled sentences. Yelp is imported into the separate MongoDB
+`external_examples` collection, with VADER predictions distinct from ground truth.
+See [dataset sources and reproduction](data/README.md) and
+[measured evaluation results](evidence/DATASET_INTEGRATION.md).
 
 The base seed contains five named branches, 50 fictional customers, 20 dishes,
 15 ingredients and 200 historical orders. It is repeatable. To replace recognised
@@ -139,6 +157,11 @@ An optional SQL-only preview is available through `init-db --sql-only` and
 MongoDB or MariaDB locking. Docker is the assessed two-database environment.
 
 ## Project layout
+
+The [database design pack](docs/DATABASE_DESIGN.md) includes the complete 14-table
+ERD, relational/document dictionaries, current query catalogue, consistency rationale
+and [editable SVG/PNG diagrams](docs/diagrams/README.md). It separately records
+the Phase 3 before/after schema audit; documentation generation does not apply migrations.
 
 `app/` holds the API, database models, business services and frontend.
 `database/` holds migrations, the ER diagram, SQL and MongoDB schema examples.

@@ -1,0 +1,7 @@
+{
+  "name": "hawkerflow-documentation-diagrams",
+  "private": true,
+  "type": "module",
+  "scripts": {"render": "node render.mjs"},
+  "dependencies": {"@viz-js/viz": "3.31.0", "@resvg/resvg-js": "2.6.2"}
+}

@@ -61,8 +61,13 @@ button {
   cursor: pointer;
 }
 button:disabled {
-  cursor: wait;
+  cursor: default;
   opacity: 0.58;
+}
+.report-chart .actions button:disabled {
+  background: #dedbd8;
+  color: #65605d;
+  opacity: 1;
 }
 ::selection {
   background: #efb7a5;
@@ -164,11 +169,12 @@ textarea:focus-visible {
 .button {
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 30px;
   border: 0;
   border-radius: 40px;
-  padding: 13px 15px 13px 24px;
+  padding: 13px 24px;
+  text-align: center;
   text-decoration: none;
   font-size: 14px;
   font-weight: 700;
@@ -533,6 +539,15 @@ tbody tr:hover td {
 }
 td .actions {
   gap: 7px;
+}
+.account-actions .inline-form {
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.account-actions .actions {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
 }
 td button {
   font-size: 12px;
@@ -965,7 +980,7 @@ dialog .actions {
   }
   .button {
     min-height: 43px;
-    padding: 9px 11px 9px 17px;
+    padding: 9px 17px;
     font-size: 12px;
     gap: 24px;
   }

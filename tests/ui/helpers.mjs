@@ -84,7 +84,7 @@ export function visibleViews(app) {
 }
 
 export function mockedApp(role = 'admin') {
-  const mock = {role, requests: [], overrides: new Map(), expired: false};
+  const mock = {role, requests: [], overrides: new Map(), expired: false, authenticated: false};
   const defaults = {
     health: {sql: 'connected', sql_dialect: 'test', mongo: 'connected'},
     menu: [{id: 1, name: 'Rice meal', price: '5.00', active: true}],
@@ -118,8 +118,9 @@ export function mockedApp(role = 'admin') {
     const basePath = path.split('?')[0];
     const override = mock.overrides.get(method + ' ' + path) || mock.overrides.get(method + ' ' + basePath);
     if (override) result = await override(request);
-    else if (path === 'auth/login') result = {access_token: 'test-token', role: mock.role, customer_id: mock.role === 'customer' ? 1 : null};
-    else if (path === 'auth/me') result = mock.expired ? {status: 401, data: {detail: 'Expired'}} :
+    else if (path === 'auth/login') { mock.authenticated = true; result = {role: mock.role, customer_id: mock.role === 'customer' ? 1 : null}; }
+    else if (path === 'auth/logout') { mock.authenticated = false; result = {}; }
+    else if (path === 'auth/me') result = (mock.expired || !mock.authenticated) ? {status: 401, data: {detail: 'Expired'}} :
       {id: mock.role === 'customer' ? 2 : 4, role: mock.role, customer_id: mock.role === 'customer' ? 1 : null};
     else if (path === 'auth/signup') result = {id: 88, email: body.email, role: 'customer', customer_id: 88};
     else if (path === 'orders' && method === 'POST') result = {order_id: 99};

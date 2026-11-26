@@ -1,0 +1,24 @@
+﻿{
+    "created_at":  "2026-11-25T12:50:01.2947159Z",
+    "directory":  "backups/phase3-2026-11-25",
+    "files":  [
+                  {
+                      "name":  "mariadb.sql",
+                      "bytes":  123508,
+                      "sha256":  "106b53725561479f81e3f8ce33ca522c08db146bf4221c6e53738728261e9cff"
+                  },
+                  {
+                      "name":  "mongo.archive.gz",
+                      "bytes":  98812,
+                      "sha256":  "691cb106c0b059e576b6055df9e65fbf8307987a5b4457e55fb257635c3aa626"
+                  }
+              ],
+    "sql_table_definitions":  14,
+    "mongo_collection_counts":  {
+                                    "reviews":  40,
+                                    "profiles":  50,
+                                    "external_examples":  1000
+                                },
+    "mongo_archive_dry_run":  "passed",
+    "app_was_stopped":  true
+}

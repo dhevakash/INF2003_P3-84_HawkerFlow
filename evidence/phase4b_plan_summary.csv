@@ -1,0 +1,13 @@
+rows,phase,database,access_method,indexes_used,estimated_rows_by_table,actual_rows_examined_by_table,keys_examined,database_explain_time_ms,database_time_kind,data_metric,data_bytes,allocated_storage_bytes,index_bytes
+1000,baseline,mariadb,"ALL, ref","none, PRIMARY","1000, 1","1000, 832",,1.562789227,"ANALYZE FORMAT=JSON query block, one diagnostic invocation",MariaDB DATA_LENGTH allocated bytes,65536,,0
+1000,baseline,mongodb,COLLSCAN,none,,1000,0,1,"final aggregation stage executionTimeMillisEstimate, one explain invocation",MongoDB size logical bytes,136560,4096,4096
+1000,indexed,mariadb,"range, ref","ix_bench_rating_feedb496f762, PRIMARY","416, 1","416, 832",,1.686834266,"ANALYZE FORMAT=JSON query block, one diagnostic invocation",MariaDB DATA_LENGTH allocated bytes,114688,,65536
+1000,indexed,mongodb,IXSCAN,ix_bench_run_rating_tags,,416,832,1,"final aggregation stage executionTimeMillisEstimate, one explain invocation",MongoDB size logical bytes,136560,4096,36864
+10000,baseline,mariadb,"ALL, ref","none, PRIMARY","10000, 1","10000, 8144",,29.41772458,"ANALYZE FORMAT=JSON query block, one diagnostic invocation",MariaDB DATA_LENGTH allocated bytes,32768,,0
+10000,baseline,mongodb,COLLSCAN,none,,10000,0,21,"final aggregation stage executionTimeMillisEstimate, one explain invocation",MongoDB size logical bytes,1366279,4096,4096
+10000,indexed,mariadb,"range, ref","ix_bench_rating_95d9edabc2db, PRIMARY","8218, 1","4072, 8144",,23.81814876,"ANALYZE FORMAT=JSON query block, one diagnostic invocation",MariaDB DATA_LENGTH allocated bytes,1605632,,491520
+10000,indexed,mongodb,IXSCAN,ix_bench_run_rating_tags,,4072,8144,28,"final aggregation stage executionTimeMillisEstimate, one explain invocation",MongoDB size logical bytes,1366279,4096,188416
+100000,baseline,mariadb,"ALL, ref","none, PRIMARY","99822, 1","100000, 80094",,415.8983046,"ANALYZE FORMAT=JSON query block, one diagnostic invocation",MariaDB DATA_LENGTH allocated bytes,22134784,,0
+100000,baseline,mongodb,COLLSCAN,none,,100000,0,376,"final aggregation stage executionTimeMillisEstimate, one explain invocation",MongoDB size logical bytes,13662632,4096,4096
+100000,indexed,mariadb,"range, ref","ix_bench_rating_90f9bf902ae0, PRIMARY","88134, 1","40047, 80094",,171.9123823,"ANALYZE FORMAT=JSON query block, one diagnostic invocation",MariaDB DATA_LENGTH allocated bytes,22134784,,5783552
+100000,indexed,mongodb,IXSCAN,ix_bench_run_rating_tags,,40047,80094,170,"final aggregation stage executionTimeMillisEstimate, one explain invocation",MongoDB size logical bytes,13662632,4096,1175552

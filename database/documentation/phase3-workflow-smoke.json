@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-11-25T12:54:20.687011+00:00",
+  "method": "Read-only HTTP requests; short-lived token held only in memory",
+  "results": {
+    "forecast": {
+      "status": 200,
+      "items": 75
+    },
+    "feedback": {
+      "status": 200,
+      "reviews": 40
+    },
+    "yelp": {
+      "status": 200,
+      "source_rows": 1000,
+      "evaluated": 1000
+    }
+  }
+}

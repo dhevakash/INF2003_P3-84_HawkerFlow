@@ -1,5 +1,11 @@
 # Architecture and business rules
 
+For the complete Phase 2 design pack, see [DATABASE_DESIGN.md](DATABASE_DESIGN.md),
+the [diagram catalogue](diagrams/README.md), [relational dictionary](RELATIONAL_DATA_DICTIONARY.md),
+[document dictionary](MONGODB_DOCUMENT_DICTIONARY.md) and [query catalogue](ADVANCED_QUERIES.md).
+These describe the declared implementation. The Phase 3 after-audit records that
+the local SQL and MongoDB schemas were synchronised with those declarations.
+
 The browser calls FastAPI over HTTP. The backend checks identity and permissions before calling the transactional SQL services or the MongoDB document operations. Clients never connect directly to either database.
 
 | Data | Owner | Reason |
@@ -67,11 +73,31 @@ Monthly groups retain UTC boundaries; UI date filters represent Singapore days.
 Sentiment is VADER 3.3.2, an offline English lexicon/rules baseline. The module
 `app/services/sentiment.py` runs on review creation/editing and through an explicit
 backfill CLI. It stores the label, compound polarity score, method version,
-text hash and analysis time in the review document. A text-hash predicate prevents
-backfill from overwriting analysis for a concurrently edited review. Star ratings
+text hash and analysis time in the review document. The hash detects stale results;
+the update predicate matches the original text and document ID to avoid overwriting
+analysis for a concurrently edited review. Star ratings
 are not classifier input. Pending/missing analysis remains separate from neutral.
 
 Primary model reference: https://github.com/cjhutto/vaderSentiment
 Package version: https://pypi.org/project/vaderSentiment/3.3.2/
 A small manually labelled check set and its errors are disclosed in the current
 verification record; its score is not a claim of representative real-world accuracy.
+
+## External Yelp evaluation
+
+`app/services/external_sentiment.py` reuses the operational VADER analyser without
+writing to operational reviews. The importer validates the complete 1,000-row,
+balanced source before writes and refuses conflicting stored ground truth. A unique
+`(source, source_row)` index makes imports repeatable; original repeated text remains.
+The existing binary `sentiment` field is ground truth; optional `prediction` is derived.
+
+MongoDB `$match`, `$set`, `$facet`, `$group`, `$expr`, `$sort` and `$project` compute
+truth/prediction distributions, confusion counts, correct/incorrect totals,
+misclassified row references and duplicates. Python independently recomputes the
+confusion matrix and rejects disagreement before producing the evaluation report.
+Metrics retain neutral abstentions as errors against the two ground-truth classes.
+The read-only Staff/Admin Feedback Insights section now exposes these aggregates,
+filtered external review inspection and shared keyword-based theme comparisons.
+`app/services/feedback_insights.py` uses MongoDB aggregation and reuses the existing
+metric arithmetic; it never modifies predictions or creates operational foreign keys.
+See [Feedback Insights](FEEDBACK_INSIGHTS.md) for rules, scope and actual results.

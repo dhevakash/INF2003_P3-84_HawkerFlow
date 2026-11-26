@@ -1,0 +1,23 @@
+{
+  "mode": "Live HTTP smoke test using existing active role identities; tokens held only in memory",
+  "roles": [
+    {
+      "role": "staff",
+      "status": 200
+    },
+    {
+      "role": "admin",
+      "status": 200
+    },
+    {
+      "role": "customer",
+      "status": 403
+    }
+  ],
+  "unauthenticated_status": 401,
+  "full_yelp_rows": 1000,
+  "negative_truth_positive_prediction_rows": 94,
+  "waiting_time_rows": 57,
+  "existing_feedback_rows": 40,
+  "updated_asset_served": true
+}

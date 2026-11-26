@@ -315,8 +315,8 @@ async function buildScene() {
     new T.MeshStandardMaterial({ color, roughness, ...extra });
   const ceramic = material(0x57232e, 0.24, { metalness: 0.08 });
   const cream = material(0xf5e7cd, 0.37),
-    rice = material(0xf8edcf, 0.8),
-    grain = material(0xfff4dc, 0.7);
+    rice = material(0xbda16d, 1),
+    grain = material(0xe6c88e, 0.95);
   const green = material(0x385c35),
     paleGreen = material(0xb2ca75),
     chicken = material(0xcb8645, 0.42);
@@ -391,9 +391,9 @@ async function buildScene() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   };
-  const grainCount = compact ? 180 : 420;
+  const grainCount = compact ? 280 : 620;
   const grains = new T.InstancedMesh(
-      new T.SphereGeometry(1, 6, 4),
+      new T.SphereGeometry(1, 8, 6),
       grain,
       grainCount,
     ),
@@ -403,13 +403,15 @@ async function buildScene() {
       angle = random() * Math.PI * 2;
     dummy.position.set(
       Math.cos(angle) * r - 0.15,
-      1.09 + 0.27 * Math.sqrt(1 - (r * r) / 2.5) + random() * 0.035,
+      1.11 + 0.28 * Math.sqrt(1 - (r * r) / 2.5) + random() * 0.035,
       Math.sin(angle) * r,
     );
-    dummy.scale.set(0.045, 0.016, 0.019);
+    dummy.scale.set(0.062, 0.028, 0.026);
     dummy.rotation.set(0, random() * Math.PI, random() * 0.4);
     dummy.updateMatrix();
     grains.setMatrixAt(index, dummy.matrix);
+    // Warm variation keeps the grains readable against the cream ceramic.
+    grains.setColorAt(index, new T.Color().setHSL(0.11, 0.22, 0.72 + random() * 0.25));
   }
   riceGroup.add(grains);
   const chickenGroup = new T.Group();
