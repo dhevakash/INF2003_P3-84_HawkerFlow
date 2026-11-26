@@ -1,0 +1,85 @@
+# Standalone Ubuntu/VPS stack. Never combine with compose.yaml or compose.atlas.yaml.
+# Nginx runs on the VPS host and is the only public entry point.
+services:
+  mariadb:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/mariadb_root_password
+      MARIADB_DATABASE: hawkerflow
+      MARIADB_USER: hawkerflow
+      MARIADB_PASSWORD_FILE: /run/secrets/mariadb_app_password
+    secrets:
+      - mariadb_root_password
+      - mariadb_app_password
+    volumes:
+      - mariadb_production_data:/var/lib/mysql
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.production
+      args:
+        APP_UID: ${APP_UID:-1000}
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      APP_ENV: production
+      DATABASE_HOST: mariadb
+      DATABASE_USER: hawkerflow
+      DATABASE_NAME: hawkerflow
+      DATABASE_PASSWORD_FILE: /run/secrets/mariadb_app_password
+      MONGO_URI_FILE: /run/secrets/mongo_atlas_uri
+      MONGO_DATABASE: hawkerflow_current
+      JWT_SECRET_FILE: /run/secrets/jwt_secret
+    secrets:
+      - mariadb_app_password
+      - mongo_atlas_uri
+      - jwt_secret
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8000"
+    networks:
+      - data
+      - atlas_egress
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/ready', timeout=8).close()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+networks:
+  data:
+    internal: true
+  atlas_egress: {}
+
+volumes:
+  mariadb_production_data: {}
+
+secrets:
+  mariadb_root_password:
+    file: ${PRODUCTION_SECRET_DIR:-./secrets}/production_mariadb_root_password
+  mariadb_app_password:
+    file: ${PRODUCTION_SECRET_DIR:-./secrets}/production_mariadb_app_password
+  mongo_atlas_uri:
+    file: ${PRODUCTION_SECRET_DIR:-./secrets}/mongo_atlas_uri
+  jwt_secret:
+    file: ${PRODUCTION_SECRET_DIR:-./secrets}/production_jwt_secret

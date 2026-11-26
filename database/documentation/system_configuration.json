@@ -1,0 +1,1312 @@
+{
+  "application": {
+    "backend_workers": {
+      "source": "Uvicorn default; no worker argument or WEB_CONCURRENCY",
+      "value": 1
+    },
+    "packages": {
+      "PyMySQL": "1.2.3",
+      "SQLAlchemy": "2.0.55",
+      "fastapi": "0.162.0",
+      "pymongo": "4.19.0",
+      "uvicorn": "0.54.0",
+      "vaderSentiment": "3.3.2"
+    },
+    "python": "3.12.16",
+    "sqlalchemy_pool": {
+      "class": "QueuePool",
+      "max_overflow": 10,
+      "pool_size": 5,
+      "pre_ping": true,
+      "recycle_seconds": -1,
+      "timeout_seconds": 30.0
+    }
+  },
+  "collected_at_utc": "2026-11-25T13:09:54.211703+00:00",
+  "collection_method": "read-only host, container, and database metadata queries",
+  "containers": {
+    "app": {
+      "cgroup_cpu_max": "max 100000",
+      "cgroup_memory_max": "max",
+      "cpu_period": 0,
+      "cpu_quota": 0,
+      "cpuset_cpus": "",
+      "memory_bytes": 0,
+      "memory_swap_bytes": 0,
+      "nano_cpus": 0
+    },
+    "mariadb": {
+      "cgroup_cpu_max": "max 100000",
+      "cgroup_memory_max": "max",
+      "cpu_period": 0,
+      "cpu_quota": 0,
+      "cpuset_cpus": "",
+      "memory_bytes": 0,
+      "memory_swap_bytes": 0,
+      "nano_cpus": 0
+    },
+    "mongo": {
+      "cgroup_cpu_max": "max 100000",
+      "cgroup_memory_max": "max",
+      "cpu_period": 0,
+      "cpu_quota": 0,
+      "cpuset_cpus": "",
+      "memory_bytes": 0,
+      "memory_swap_bytes": 0,
+      "nano_cpus": 0
+    }
+  },
+  "docker": {
+    "client_version": "29.9.2",
+    "compose_version": "5.6.1",
+    "server_version": "29.9.2"
+  },
+  "host": {
+    "cpu": {
+      "logical_cores": 8,
+      "models": [
+        {
+          "manufacturer": "GenuineIntel",
+          "model": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz"
+        }
+      ],
+      "physical_cores": 4
+    },
+    "memory": {
+      "available_bytes": 1152573440,
+      "total_bytes": 16952647680
+    },
+    "os": {
+      "build": "26300",
+      "name": "Microsoft Windows 11 Home",
+      "version": "10.0.26300"
+    },
+    "storage": {
+      "available_bytes": 63192068096,
+      "bus_type": "NVMe",
+      "drive": "C:",
+      "media_type": {
+        "reason": "physical media type not detectable",
+        "value": null
+      },
+      "total_bytes": 510521241600
+    }
+  },
+  "mariadb": {
+    "default_storage_engine": "InnoDB",
+    "foreign_keys": {
+      "branch_stock": [
+        {
+          "columns": [
+            "branch_id"
+          ],
+          "name": "branch_stock_ibfk_1",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "branches"
+        },
+        {
+          "columns": [
+            "ingredient_id"
+          ],
+          "name": "branch_stock_ibfk_2",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "ingredients"
+        }
+      ],
+      "branches": [],
+      "customers": [],
+      "ingredients": [],
+      "loyalty_adjustments": [
+        {
+          "columns": [
+            "customer_id"
+          ],
+          "name": "loyalty_adjustments_ibfk_1",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "customers"
+        },
+        {
+          "columns": [
+            "actor_user_id"
+          ],
+          "name": "loyalty_adjustments_ibfk_2",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "users"
+        }
+      ],
+      "loyalty_transactions": [
+        {
+          "columns": [
+            "customer_id"
+          ],
+          "name": "loyalty_transactions_ibfk_1",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "customers"
+        },
+        {
+          "columns": [
+            "order_id"
+          ],
+          "name": "loyalty_transactions_ibfk_2",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "orders"
+        }
+      ],
+      "menu_items": [],
+      "order_lines": [
+        {
+          "columns": [
+            "order_id"
+          ],
+          "name": "order_lines_ibfk_1",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "orders"
+        },
+        {
+          "columns": [
+            "menu_item_id"
+          ],
+          "name": "order_lines_ibfk_2",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "menu_items"
+        }
+      ],
+      "orders": [
+        {
+          "columns": [
+            "branch_id"
+          ],
+          "name": "orders_ibfk_1",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "branches"
+        },
+        {
+          "columns": [
+            "customer_id"
+          ],
+          "name": "orders_ibfk_2",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "customers"
+        },
+        {
+          "columns": [
+            "cashier_user_id"
+          ],
+          "name": "orders_ibfk_3",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "users"
+        }
+      ],
+      "recipe_components": [
+        {
+          "columns": [
+            "menu_item_id"
+          ],
+          "name": "recipe_components_ibfk_1",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "menu_items"
+        },
+        {
+          "columns": [
+            "ingredient_id"
+          ],
+          "name": "recipe_components_ibfk_2",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "ingredients"
+        }
+      ],
+      "stock_adjustments": [
+        {
+          "columns": [
+            "branch_id"
+          ],
+          "name": "stock_adjustments_ibfk_1",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "branches"
+        },
+        {
+          "columns": [
+            "ingredient_id"
+          ],
+          "name": "stock_adjustments_ibfk_2",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "ingredients"
+        },
+        {
+          "columns": [
+            "actor_user_id"
+          ],
+          "name": "stock_adjustments_ibfk_3",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "users"
+        }
+      ],
+      "stock_movements": [
+        {
+          "columns": [
+            "adjustment_id"
+          ],
+          "name": "fk_stock_movement_adjustment",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "stock_adjustments"
+        },
+        {
+          "columns": [
+            "branch_id"
+          ],
+          "name": "stock_movements_ibfk_1",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "branches"
+        },
+        {
+          "columns": [
+            "ingredient_id"
+          ],
+          "name": "stock_movements_ibfk_2",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "ingredients"
+        },
+        {
+          "columns": [
+            "order_id"
+          ],
+          "name": "stock_movements_ibfk_3",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "orders"
+        },
+        {
+          "columns": [
+            "receipt_id"
+          ],
+          "name": "stock_movements_ibfk_4",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "stock_receipts"
+        }
+      ],
+      "stock_receipts": [
+        {
+          "columns": [
+            "branch_id"
+          ],
+          "name": "stock_receipts_ibfk_1",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "branches"
+        },
+        {
+          "columns": [
+            "ingredient_id"
+          ],
+          "name": "stock_receipts_ibfk_2",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "ingredients"
+        },
+        {
+          "columns": [
+            "actor_user_id"
+          ],
+          "name": "stock_receipts_ibfk_3",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "users"
+        }
+      ],
+      "users": [
+        {
+          "columns": [
+            "customer_id"
+          ],
+          "name": "users_ibfk_1",
+          "referenced_columns": [
+            "id"
+          ],
+          "referenced_table": "customers"
+        }
+      ]
+    },
+    "indexes": {
+      "branch_stock": {
+        "PRIMARY": {
+          "classification": "primary",
+          "columns": [
+            "branch_id",
+            "ingredient_id"
+          ],
+          "type": "BTREE",
+          "unique": true
+        },
+        "ingredient_id": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "ingredient_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        }
+      },
+      "branches": {
+        "PRIMARY": {
+          "classification": "primary",
+          "columns": [
+            "id"
+          ],
+          "type": "BTREE",
+          "unique": true
+        },
+        "name": {
+          "classification": "unique",
+          "columns": [
+            "name"
+          ],
+          "type": "BTREE",
+          "unique": true
+        }
+      },
+      "customers": {
+        "PRIMARY": {
+          "classification": "primary",
+          "columns": [
+            "id"
+          ],
+          "type": "BTREE",
+          "unique": true
+        },
+        "email": {
+          "classification": "unique",
+          "columns": [
+            "email"
+          ],
+          "type": "BTREE",
+          "unique": true
+        }
+      },
+      "ingredients": {
+        "PRIMARY": {
+          "classification": "primary",
+          "columns": [
+            "id"
+          ],
+          "type": "BTREE",
+          "unique": true
+        },
+        "name": {
+          "classification": "unique",
+          "columns": [
+            "name"
+          ],
+          "type": "BTREE",
+          "unique": true
+        }
+      },
+      "loyalty_adjustments": {
+        "PRIMARY": {
+          "classification": "primary",
+          "columns": [
+            "id"
+          ],
+          "type": "BTREE",
+          "unique": true
+        },
+        "actor_user_id": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "actor_user_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        },
+        "customer_id": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "customer_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        }
+      },
+      "loyalty_transactions": {
+        "PRIMARY": {
+          "classification": "primary",
+          "columns": [
+            "id"
+          ],
+          "type": "BTREE",
+          "unique": true
+        },
+        "customer_id": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "customer_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        },
+        "uq_loyalty_order_kind": {
+          "classification": "unique",
+          "columns": [
+            "order_id",
+            "kind"
+          ],
+          "type": "BTREE",
+          "unique": true
+        }
+      },
+      "menu_items": {
+        "PRIMARY": {
+          "classification": "primary",
+          "columns": [
+            "id"
+          ],
+          "type": "BTREE",
+          "unique": true
+        },
+        "name": {
+          "classification": "unique",
+          "columns": [
+            "name"
+          ],
+          "type": "BTREE",
+          "unique": true
+        }
+      },
+      "order_lines": {
+        "PRIMARY": {
+          "classification": "primary",
+          "columns": [
+            "id"
+          ],
+          "type": "BTREE",
+          "unique": true
+        },
+        "menu_item_id": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "menu_item_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        },
+        "uq_order_menu": {
+          "classification": "unique",
+          "columns": [
+            "order_id",
+            "menu_item_id"
+          ],
+          "type": "BTREE",
+          "unique": true
+        }
+      },
+      "orders": {
+        "PRIMARY": {
+          "classification": "primary",
+          "columns": [
+            "id"
+          ],
+          "type": "BTREE",
+          "unique": true
+        },
+        "cashier_user_id": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "cashier_user_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        },
+        "customer_id": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "customer_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        },
+        "ix_orders_branch_created": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "branch_id",
+            "created_at"
+          ],
+          "type": "BTREE",
+          "unique": false
+        },
+        "request_key": {
+          "classification": "unique",
+          "columns": [
+            "request_key"
+          ],
+          "type": "BTREE",
+          "unique": true
+        }
+      },
+      "recipe_components": {
+        "PRIMARY": {
+          "classification": "primary",
+          "columns": [
+            "menu_item_id",
+            "ingredient_id"
+          ],
+          "type": "BTREE",
+          "unique": true
+        },
+        "ingredient_id": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "ingredient_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        }
+      },
+      "stock_adjustments": {
+        "PRIMARY": {
+          "classification": "primary",
+          "columns": [
+            "id"
+          ],
+          "type": "BTREE",
+          "unique": true
+        },
+        "actor_user_id": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "actor_user_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        },
+        "branch_id": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "branch_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        },
+        "ingredient_id": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "ingredient_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        }
+      },
+      "stock_movements": {
+        "PRIMARY": {
+          "classification": "primary",
+          "columns": [
+            "id"
+          ],
+          "type": "BTREE",
+          "unique": true
+        },
+        "branch_id": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "branch_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        },
+        "fk_stock_movement_adjustment": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "adjustment_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        },
+        "ingredient_id": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "ingredient_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        },
+        "order_id": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "order_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        },
+        "receipt_id": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "receipt_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        }
+      },
+      "stock_receipts": {
+        "PRIMARY": {
+          "classification": "primary",
+          "columns": [
+            "id"
+          ],
+          "type": "BTREE",
+          "unique": true
+        },
+        "actor_user_id": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "actor_user_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        },
+        "branch_id": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "branch_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        },
+        "ingredient_id": {
+          "classification": "foreign-key-supporting",
+          "columns": [
+            "ingredient_id"
+          ],
+          "type": "BTREE",
+          "unique": false
+        },
+        "uq_stock_receipt_request": {
+          "classification": "unique",
+          "columns": [
+            "request_key"
+          ],
+          "type": "BTREE",
+          "unique": true
+        }
+      },
+      "users": {
+        "PRIMARY": {
+          "classification": "primary",
+          "columns": [
+            "id"
+          ],
+          "type": "BTREE",
+          "unique": true
+        },
+        "customer_id": {
+          "classification": "unique",
+          "columns": [
+            "customer_id"
+          ],
+          "type": "BTREE",
+          "unique": true
+        },
+        "email": {
+          "classification": "unique",
+          "columns": [
+            "email"
+          ],
+          "type": "BTREE",
+          "unique": true
+        }
+      }
+    },
+    "innodb_buffer_pool_bytes": 134217728,
+    "max_connections": 151,
+    "per_index_storage_bytes": {
+      "reason": "MariaDB information_schema reports aggregate index length per table",
+      "value": null
+    },
+    "table_count": 14,
+    "tables": {
+      "branch_stock": {
+        "data_free_bytes": 0,
+        "data_length_bytes": 16384,
+        "engine": "InnoDB",
+        "exact_rows": 75,
+        "index_length_bytes": 16384
+      },
+      "branches": {
+        "data_free_bytes": 0,
+        "data_length_bytes": 16384,
+        "engine": "InnoDB",
+        "exact_rows": 5,
+        "index_length_bytes": 16384
+      },
+      "customers": {
+        "data_free_bytes": 0,
+        "data_length_bytes": 16384,
+        "engine": "InnoDB",
+        "exact_rows": 50,
+        "index_length_bytes": 16384
+      },
+      "ingredients": {
+        "data_free_bytes": 0,
+        "data_length_bytes": 16384,
+        "engine": "InnoDB",
+        "exact_rows": 15,
+        "index_length_bytes": 16384
+      },
+      "loyalty_adjustments": {
+        "data_free_bytes": 0,
+        "data_length_bytes": 16384,
+        "engine": "InnoDB",
+        "exact_rows": 1,
+        "index_length_bytes": 32768
+      },
+      "loyalty_transactions": {
+        "data_free_bytes": 0,
+        "data_length_bytes": 16384,
+        "engine": "InnoDB",
+        "exact_rows": 200,
+        "index_length_bytes": 32768
+      },
+      "menu_items": {
+        "data_free_bytes": 0,
+        "data_length_bytes": 16384,
+        "engine": "InnoDB",
+        "exact_rows": 20,
+        "index_length_bytes": 16384
+      },
+      "order_lines": {
+        "data_free_bytes": 0,
+        "data_length_bytes": 16384,
+        "engine": "InnoDB",
+        "exact_rows": 200,
+        "index_length_bytes": 32768
+      },
+      "orders": {
+        "data_free_bytes": 0,
+        "data_length_bytes": 65536,
+        "engine": "InnoDB",
+        "exact_rows": 200,
+        "index_length_bytes": 65536
+      },
+      "recipe_components": {
+        "data_free_bytes": 0,
+        "data_length_bytes": 16384,
+        "engine": "InnoDB",
+        "exact_rows": 60,
+        "index_length_bytes": 16384
+      },
+      "stock_adjustments": {
+        "data_free_bytes": 0,
+        "data_length_bytes": 16384,
+        "engine": "InnoDB",
+        "exact_rows": 0,
+        "index_length_bytes": 49152
+      },
+      "stock_movements": {
+        "data_free_bytes": 0,
+        "data_length_bytes": 65536,
+        "engine": "InnoDB",
+        "exact_rows": 675,
+        "index_length_bytes": 81920
+      },
+      "stock_receipts": {
+        "data_free_bytes": 0,
+        "data_length_bytes": 16384,
+        "engine": "InnoDB",
+        "exact_rows": 75,
+        "index_length_bytes": 65536
+      },
+      "users": {
+        "data_free_bytes": 0,
+        "data_length_bytes": 16384,
+        "engine": "InnoDB",
+        "exact_rows": 54,
+        "index_length_bytes": 32768
+      }
+    },
+    "transaction_isolation": "REPEATABLE-READ",
+    "version": "11.4.13-MariaDB-ubu2404"
+  },
+  "mongodb": {
+    "client_pool": {
+      "max_connecting": 2,
+      "max_pool_size": 100,
+      "min_pool_size": 0,
+      "wait_queue_timeout_seconds": null
+    },
+    "collections": {
+      "external_examples": {
+        "exact_documents": 1000,
+        "indexSizes": {
+          "_id_": 28672,
+          "source_1_source_row_1": 24576
+        },
+        "indexes": [
+          {
+            "key": {
+              "_id": 1
+            },
+            "name": "_id_"
+          },
+          {
+            "key": {
+              "source": 1,
+              "source_row": 1
+            },
+            "name": "source_1_source_row_1",
+            "unique": true
+          }
+        ],
+        "size": 320075,
+        "storageSize": 176128,
+        "totalIndexSize": 53248,
+        "validation_action": "error",
+        "validation_level": "strict",
+        "validator": {
+          "$jsonSchema": {
+            "bsonType": "object",
+            "properties": {
+              "prediction": {
+                "bsonType": "object",
+                "properties": {
+                  "analysed_at": {
+                    "bsonType": "date"
+                  },
+                  "label": {
+                    "enum": [
+                      "positive",
+                      "neutral",
+                      "negative"
+                    ]
+                  },
+                  "method": {
+                    "bsonType": "string"
+                  },
+                  "score": {
+                    "bsonType": [
+                      "double",
+                      "int"
+                    ],
+                    "maximum": 1,
+                    "minimum": -1
+                  },
+                  "text_hash": {
+                    "bsonType": "string"
+                  }
+                },
+                "required": [
+                  "label",
+                  "score",
+                  "method",
+                  "text_hash",
+                  "analysed_at"
+                ]
+              },
+              "sentiment": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "maximum": 1,
+                "minimum": 0
+              },
+              "source": {
+                "enum": [
+                  "UCI_YELP"
+                ]
+              },
+              "source_row": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "minimum": 1
+              },
+              "text": {
+                "bsonType": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "source",
+              "source_row",
+              "text",
+              "sentiment"
+            ]
+          }
+        }
+      },
+      "profiles": {
+        "exact_documents": 50,
+        "indexSizes": {
+          "_id_": 20480,
+          "customer_id_1": 20480
+        },
+        "indexes": [
+          {
+            "key": {
+              "_id": 1
+            },
+            "name": "_id_"
+          },
+          {
+            "key": {
+              "customer_id": 1
+            },
+            "name": "customer_id_1",
+            "unique": true
+          }
+        ],
+        "size": 4900,
+        "storageSize": 20480,
+        "totalIndexSize": 40960,
+        "validation_action": "error",
+        "validation_level": "strict",
+        "validator": {
+          "$jsonSchema": {
+            "bsonType": "object",
+            "properties": {
+              "customer_id": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "minimum": 1
+              },
+              "dietary_preferences": {
+                "bsonType": "array",
+                "items": {
+                  "bsonType": "string",
+                  "maxLength": 40,
+                  "minLength": 1
+                },
+                "maxItems": 10,
+                "uniqueItems": true
+              },
+              "favourite_tags": {
+                "bsonType": "array",
+                "items": {
+                  "bsonType": "string",
+                  "maxLength": 40,
+                  "minLength": 1
+                },
+                "maxItems": 10,
+                "uniqueItems": true
+              },
+              "updated_at": {
+                "bsonType": "date"
+              },
+              "updated_by_user_id": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "minimum": 1
+              }
+            },
+            "required": [
+              "customer_id",
+              "dietary_preferences",
+              "favourite_tags"
+            ]
+          }
+        }
+      },
+      "reviews": {
+        "exact_documents": 40,
+        "indexSizes": {
+          "_id_": 20480,
+          "ix_review_branch_time": 20480,
+          "ix_review_pages": 20480,
+          "ix_review_rating_tags": 20480,
+          "ix_review_sentiment_time": 20480,
+          "uq_review_order": 20480
+        },
+        "indexes": [
+          {
+            "key": {
+              "_id": 1
+            },
+            "name": "_id_"
+          },
+          {
+            "key": {
+              "order_id": 1
+            },
+            "name": "uq_review_order",
+            "unique": true
+          },
+          {
+            "key": {
+              "branch_id": 1,
+              "created_at": 1
+            },
+            "name": "ix_review_branch_time"
+          },
+          {
+            "key": {
+              "rating": 1,
+              "tags": 1
+            },
+            "name": "ix_review_rating_tags"
+          },
+          {
+            "key": {
+              "created_at": 1,
+              "sentiment_analysis.label": 1
+            },
+            "name": "ix_review_sentiment_time"
+          },
+          {
+            "key": {
+              "_id": -1,
+              "created_at": -1
+            },
+            "name": "ix_review_pages"
+          }
+        ],
+        "size": 18264,
+        "storageSize": 36864,
+        "totalIndexSize": 122880,
+        "validation_action": "error",
+        "validation_level": "strict",
+        "validator": {
+          "$jsonSchema": {
+            "bsonType": "object",
+            "properties": {
+              "branch_id": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "minimum": 1
+              },
+              "category_ratings": {
+                "additionalProperties": false,
+                "bsonType": "object",
+                "properties": {
+                  "food": {
+                    "bsonType": [
+                      "int",
+                      "long"
+                    ],
+                    "maximum": 5,
+                    "minimum": 1
+                  },
+                  "service": {
+                    "bsonType": [
+                      "int",
+                      "long"
+                    ],
+                    "maximum": 5,
+                    "minimum": 1
+                  },
+                  "value": {
+                    "bsonType": [
+                      "int",
+                      "long"
+                    ],
+                    "maximum": 5,
+                    "minimum": 1
+                  }
+                }
+              },
+              "created_at": {
+                "bsonType": "date"
+              },
+              "created_by_user_id": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "minimum": 1
+              },
+              "customer_id": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "minimum": 1
+              },
+              "order_id": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "minimum": 1
+              },
+              "rating": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "maximum": 5,
+                "minimum": 1
+              },
+              "replies": {
+                "bsonType": "array",
+                "items": {
+                  "bsonType": "object",
+                  "properties": {
+                    "created_at": {
+                      "bsonType": "date"
+                    },
+                    "manager_user_id": {
+                      "bsonType": [
+                        "int",
+                        "long"
+                      ]
+                    },
+                    "text": {
+                      "bsonType": "string",
+                      "maxLength": 1000,
+                      "minLength": 1
+                    },
+                    "updated_at": {
+                      "bsonType": "date"
+                    },
+                    "updated_by_user_id": {
+                      "bsonType": [
+                        "int",
+                        "long"
+                      ],
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "manager_user_id",
+                    "text",
+                    "created_at"
+                  ]
+                },
+                "maxItems": 20
+              },
+              "sentiment_analysis": {
+                "bsonType": "object",
+                "properties": {
+                  "analysed_at": {
+                    "bsonType": "date"
+                  },
+                  "label": {
+                    "enum": [
+                      "positive",
+                      "neutral",
+                      "negative"
+                    ]
+                  },
+                  "method": {
+                    "bsonType": "string"
+                  },
+                  "score": {
+                    "bsonType": [
+                      "double",
+                      "int"
+                    ],
+                    "maximum": 1,
+                    "minimum": -1
+                  },
+                  "text_hash": {
+                    "bsonType": "string"
+                  }
+                },
+                "required": [
+                  "label",
+                  "score",
+                  "method",
+                  "text_hash",
+                  "analysed_at"
+                ]
+              },
+              "source": {
+                "enum": [
+                  "synthetic_purchase",
+                  "application_purchase"
+                ]
+              },
+              "tags": {
+                "bsonType": "array",
+                "items": {
+                  "bsonType": "string",
+                  "maxLength": 40,
+                  "minLength": 1
+                },
+                "maxItems": 10,
+                "uniqueItems": true
+              },
+              "text": {
+                "bsonType": "string",
+                "maxLength": 2000,
+                "minLength": 3
+              },
+              "updated_at": {
+                "bsonType": "date"
+              },
+              "updated_by_user_id": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "minimum": 1
+              }
+            },
+            "required": [
+              "order_id",
+              "customer_id",
+              "branch_id",
+              "rating",
+              "text",
+              "tags",
+              "created_at",
+              "replies",
+              "source"
+            ]
+          }
+        }
+      }
+    },
+    "storage_engine": "wiredTiger",
+    "version": "8.0.34",
+    "wiredtiger_cache_max_bytes": 3569352704
+  },
+  "runtime_collected_at_utc": "2026-11-25T13:09:53.278575+00:00"
+}

@@ -1,0 +1,26 @@
+{
+  "verified_at_utc": "2026-11-25T13:24:53.809860+00:00",
+  "checks": {
+    "sizes_and_configurations": true,
+    "independent_reference": true,
+    "all_results_equivalent": true,
+    "all_30_samples_and_alternation": true,
+    "statistics_recomputed": true,
+    "plans_and_storage_present": true,
+    "temporary_objects_removed": true,
+    "operational_fingerprints_unchanged": true,
+    "fingerprints_consistent_across_sizes": true,
+    "phase4a_counts_preserved": true,
+    "csv_row_counts": true,
+    "charts_and_report_present": true,
+    "no_secret_or_email_patterns": true
+  },
+  "passed": true,
+  "sizes": [
+    1000,
+    10000,
+    100000
+  ],
+  "measured_samples": 360,
+  "note": "Fingerprints cover all 14 operational SQL tables and all three application MongoDB collections."
+}

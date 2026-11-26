@@ -4,6 +4,74 @@ import {mockedApp,login,view,waitFor} from './helpers.mjs';
 
 async function page(t) {const app=mockedApp('staff');t.after(app.close);await login(app);return app;}
 
+// Deliberately small UI fixture; actual dataset measurements are saved separately.
+const yelpFixture=()=>({total:30,evaluated:30,rules:{food_quality:'\\bfood\\b',value:'\\bvalue\\b'},
+ distribution:[{_id:'positive',count:20},{_id:'neutral',count:10}],ground_truth:[{_id:'positive',count:30}],
+ confusion:[{_id:{expected:'positive',predicted:'positive'},count:20}],outcomes:[{_id:'correct',count:20}],
+ metrics:{accuracy:2/3,neutral_prediction_rate:1/3,macro_average:{precision:.5,recall:1/3,f1:.4},per_class:{positive:{precision:1,recall:2/3,f1:.8,support:30}}},
+ themes:[{_id:'food_quality',count:15}],operational:{total:2,themes:[{_id:'food_quality',count:1}],sources:[{_id:'synthetic_purchase',count:2}]},
+ items:[{source_row:1,text:'<img src=x onerror=alert(1)> food',expected:'positive',predicted:'positive',themes:['food_quality']} ]});
+
+test('Yelp is separate, shows metrics and themes, and matrix drill-down uses both labels',async t=>{
+ const app=await page(t);app.mock.overrides.set('GET analytics/yelp',()=>yelpFixture());
+ await view(app,'analytics/mongo');const section=app.id('results').querySelector('.external-insights');
+ assert.match(section.textContent,/Real-world UCI Yelp/);assert.match(section.textContent,/66.7%/);
+ assert.match(section.textContent,/synthetic_purchase: 2/);assert.match(section.textContent,/50.0%/);
+ assert.equal(section.querySelector('img'),null);
+ section.querySelector('[aria-label="Inspect positive truth, neutral prediction: 0 reviews"]').click();
+ await waitFor(()=>app.requests('analytics/yelp','GET').length===2 && !section.querySelector('.loading'));
+ const url=new URL('http://test/'+app.requests('analytics/yelp','GET').at(-1).path);
+ assert.equal(url.searchParams.get('expected'),'positive');assert.equal(url.searchParams.get('predicted'),'neutral');
+ assert.equal(url.searchParams.get('offset'),'0');
+});
+
+test('Yelp pagination, filters and reset preserve read-only access',async t=>{
+ const app=await page(t);app.mock.overrides.set('GET analytics/yelp',()=>yelpFixture());await view(app,'analytics/mongo');
+ const section=app.id('results').querySelector('.external-insights');
+ const button=text=>[...section.querySelectorAll('button')].find(b=>b.textContent===text);
+ assert.equal(button('Previous Yelp page').disabled,true);button('Next Yelp page').click();
+ await waitFor(()=>app.requests('analytics/yelp','GET').length===2 && !section.querySelector('.loading'));
+ assert.match(app.requests('analytics/yelp','GET').at(-1).path,/offset=25/);
+ const form=section.querySelector('form');form.elements.namedItem('theme').value='value';form.elements.namedItem('text').value='cheap';
+ form.dispatchEvent(new app.window.Event('submit',{bubbles:true,cancelable:true}));
+ await waitFor(()=>app.requests('analytics/yelp','GET').length===3 && !section.querySelector('.loading'));
+ assert.match(app.requests('analytics/yelp','GET').at(-1).path,/theme=value/);assert.match(app.requests('analytics/yelp','GET').at(-1).path,/offset=0/);
+ button('Reset Yelp filters').click();await waitFor(()=>app.requests('analytics/yelp','GET').length===4);
+ assert.ok(!app.requests('analytics/yelp','GET').at(-1).path.includes('theme='));
+ assert.equal(app.requests('analytics/yelp','POST').length,0);
+});
+
+test('Yelp empty and unavailable states keep HawkerFlow usable',async t=>{
+ const app=await page(t);app.mock.overrides.set('GET analytics/yelp',()=>({...yelpFixture(),total:0,evaluated:0,metrics:null,items:[]}));
+ await view(app,'analytics/mongo');assert.match(app.id('results').textContent,/No evaluated reviews/);
+ app.mock.overrides.set('GET analytics/yelp',()=>({status:503,data:{detail:'Unavailable'}}));
+ await view(app,'menu');await view(app,'analytics/mongo');
+ assert.match(app.id('results').textContent,/HawkerFlow feedback remains available/);
+ assert.ok(app.id('results').querySelector('.monthly-ratings'));
+});
+
+test('Late Yelp results cannot restore a departed private view',async t=>{
+ const app=await page(t);let resolve;
+ app.mock.overrides.set('GET analytics/yelp',()=>new Promise(done=>{resolve=done;}));
+ app.document.querySelector('[data-view="analytics/mongo"]').click();await waitFor(()=>!!resolve);
+ await view(app,'menu');resolve(yelpFixture());await new Promise(done=>setImmediate(done));
+ assert.equal(app.id('results').querySelector('.external-insights'),null);
+});
+
+test('Sentiment drill-down stays disabled until a category is selected',async t=>{
+ const app=await page(t);
+ app.mock.overrides.set('GET analytics/mongo',()=>({monthly_ratings:[],sentiments:[{_id:'positive',count:2}]}));
+ await view(app,'analytics/mongo');
+ const chart=app.id('results').querySelector('.sentiment-chart');
+ const drill=chart.querySelector('.actions button');
+ assert.equal(drill.disabled,true);
+ drill.dispatchEvent(new app.window.MouseEvent('mouseover',{bubbles:true}));
+ assert.equal(drill.disabled,true);
+ chart.querySelector('button[data-sentiment="positive"]').click();
+ assert.equal(drill.disabled,false);
+ assert.match(chart.textContent,/Positive: 2 reviews/);
+});
+
 test('Sales chart sorts revenue, preserves shared ranks and shows exact SGD values',async t=>{
  const app=await page(t);
  app.mock.overrides.set('GET analytics/sql',()=>({branches:[

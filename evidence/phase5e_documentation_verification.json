@@ -1,0 +1,13 @@
+{
+  "checked_at_utc": "2026-11-25T17:37:29.480700+00:00",
+  "scope": "Curated documentation/figure files only; no secret files, backups or databases opened",
+  "documentation_files_checked": 6,
+  "local_markdown_links_resolve": true,
+  "missing_links": [],
+  "no_connection_uri_or_secret_assignment_in_curated_docs": true,
+  "sensitive_matches": [],
+  "eight_diagrams_have_source_svg_png": true,
+  "eight_chart_pairs_present": true,
+  "performance_evidence_passed": true,
+  "passed": true
+}

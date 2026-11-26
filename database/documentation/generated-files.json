@@ -1,0 +1,18 @@
+[
+  "database/documentation/schema_inventory.json",
+  "docs/RELATIONAL_DATA_DICTIONARY.md",
+  "database/er_diagram.mmd",
+  "docs/diagrams/relational-erd.dot",
+  "docs/diagrams/relational-stock.dot",
+  "docs/diagrams/relational-sales-points.dot",
+  "docs/diagrams/mongo-reviews.dot",
+  "database/nosql/reviews.schema.json",
+  "docs/diagrams/mongo-profiles.dot",
+  "database/nosql/profiles.schema.json",
+  "docs/diagrams/mongo-external_examples.dot",
+  "database/nosql/external_examples.schema.json",
+  "docs/MONGODB_DOCUMENT_DICTIONARY.md",
+  "database/sql/schema.generated.sql",
+  "database/sql/queries.sql",
+  "database/nosql/aggregation-pipelines.json"
+]

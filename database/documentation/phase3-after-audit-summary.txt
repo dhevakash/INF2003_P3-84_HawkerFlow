@@ -1,0 +1,32 @@
+﻿{
+  "sql_differences": [],
+  "mongo": {
+    "reviews": {
+      "validator_matches": true,
+      "missing_or_different_properties": [],
+      "missing_indexes": [],
+      "validation_options": {
+        "validationLevel": "strict",
+        "validationAction": "error"
+      }
+    },
+    "profiles": {
+      "validator_matches": true,
+      "missing_or_different_properties": [],
+      "missing_indexes": [],
+      "validation_options": {
+        "validationLevel": "strict",
+        "validationAction": "error"
+      }
+    },
+    "external_examples": {
+      "validator_matches": true,
+      "missing_or_different_properties": [],
+      "missing_indexes": [],
+      "validation_options": {
+        "validationLevel": "strict",
+        "validationAction": "error"
+      }
+    }
+  }
+}

@@ -17,10 +17,12 @@
         "bsonType": [
           "int",
           "long"
-        ]
+        ],
+        "minimum": 1
       },
       "text": {
-        "bsonType": "string"
+        "bsonType": "string",
+        "minLength": 1
       },
       "sentiment": {
         "bsonType": [
@@ -29,6 +31,42 @@
         ],
         "minimum": 0,
         "maximum": 1
+      },
+      "prediction": {
+        "bsonType": "object",
+        "required": [
+          "label",
+          "score",
+          "method",
+          "text_hash",
+          "analysed_at"
+        ],
+        "properties": {
+          "label": {
+            "enum": [
+              "positive",
+              "neutral",
+              "negative"
+            ]
+          },
+          "score": {
+            "bsonType": [
+              "double",
+              "int"
+            ],
+            "minimum": -1,
+            "maximum": 1
+          },
+          "method": {
+            "bsonType": "string"
+          },
+          "text_hash": {
+            "bsonType": "string"
+          },
+          "analysed_at": {
+            "bsonType": "date"
+          }
+        }
       }
     }
   }

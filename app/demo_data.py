@@ -1,10 +1,11 @@
-"""Fictional, readable sample data. Existing logins and historical IDs stay stable."""
+"""Fictional, readable sample data. Historical customer IDs stay stable."""
 import random
 from collections import Counter, defaultdict
 from datetime import timezone
 from decimal import Decimal
 
 from sqlalchemy import select
+from app.services.sentiment import analyse_text
 
 from app.models import Branch, Customer, Ingredient, MenuItem, RecipeComponent
 
@@ -22,6 +23,11 @@ CUSTOMER_NAMES = [
     'Fatin Ahmad', 'Samuel Quek', 'Deepa Iyer', 'Olivia Neo', 'Kenneth Seah',
     'Zara Hamid', 'Adrian Tan', 'Sneha Pillai', 'Vanessa Liew', 'Isaac Ang',
 ]
+
+
+def demo_customer_email(name):
+    """Deterministic fictional login identity for a named demo customer."""
+    return name.lower().replace(' ', '.') + '@hawkerflow.local'
 INGREDIENT_NAMES = ['Rice', 'Chicken', 'Noodles', 'Tofu', 'Beaten egg', 'Cabbage',
                     'Carrot', 'Fish', 'Beef', 'Onion', 'Garlic', 'Chilli', 'Oil',
                     'Soy sauce', 'Five-spice powder']
@@ -96,6 +102,7 @@ def monthly_review_plan(orders, existing_reviews, branch_ids, minimum=3):
                     'order_id': order.id, 'customer_id': order.customer_id,
                     'branch_id': branch_id, 'rating': rating,
                     'text': '[Sample review] ' + sample_review(order.id, rating),
+                    'sentiment_analysis': analyse_text('[Sample review] ' + sample_review(order.id, rating)),
                     'tags': ['waiting-time', 'service'] if rating <= 2 else ['food'],
                     'category_ratings': {'food': rating}, 'replies': [],
                     'source': 'synthetic_purchase', 'demo_batch': 'monthly-review-coverage-v1',
@@ -120,7 +127,8 @@ def refresh_demo_reviews(collection, orders):
             'branch_id': order.branch_id, 'source': 'synthetic_purchase',
             'rating': rating, 'updated_at': {'$exists': False},
             'text': {'$in': old_texts},
-        }, {'$set': {'text': sample_review(index, rating)}})
+        }, {'$set': {'text': sample_review(index, rating),
+                    'sentiment_analysis': analyse_text(sample_review(index, rating))}})
         changed += result.modified_count
     return changed
 

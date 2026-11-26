@@ -1,0 +1,13 @@
+# Explicit opt-in only. The default compose.yaml continues to use local MongoDB.
+services:
+  app:
+    environment:
+      MONGO_URI: ""
+      MONGO_URI_FILE: /run/secrets/mongo_atlas_uri
+      MONGO_DATABASE: ${MONGO_ATLAS_DATABASE:-hawkerflow_current}
+    secrets:
+      - mongo_atlas_uri
+
+secrets:
+  mongo_atlas_uri:
+    file: ./secrets/mongo_atlas_uri

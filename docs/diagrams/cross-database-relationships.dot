@@ -1,0 +1,40 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad=0.4, nodesep=0.7, ranksep=1.0, fontname="Arial", fontsize=23, labelloc=t, label="HawkerFlow | Shared identifiers across database boundaries"];
+  node [shape=box, style="rounded,filled", fillcolor="#edf4f8", color="#b7cad8", fontname="Arial", fontsize=14, margin="0.18,0.13"];
+  edge [fontname="Arial", fontsize=11, color="#657e91", arrowsize=0.7];
+  subgraph cluster_sql {
+    label="MariaDB: authoritative identities"; color="#b7cad8"; fontname="Arial";
+    customer [label="customers\nPK id"];
+    branch [label="branches\nPK id"];
+    user [label="users\nPK id\ncustomer_id nullable + UNIQUE\nrole / active / session_version"];
+    order [label="orders\nPK id\ncustomer_id FK\nbranch_id FK\ncashier_user_id FK"];
+    {rank=same; order; user; customer; branch;}
+    user -> customer [label="SQL FK\n0..1 customer per account"];
+    order -> customer [label="SQL FK"];
+    order -> branch [label="SQL FK"];
+    order -> user [label="SQL FK: cashier"];
+  }
+  subgraph cluster_checks {
+    label="FastAPI application validation"; color="#ddc286"; fontname="Arial";
+    purchase [label="REVIEW CREATE / EDIT / DELETE\nowned_order loads SQL purchase\nCustomer must own it; Admin permitted\nCreate derives customer_id + branch_id\nfrom that order, not submitted IDs", fillcolor="#fff2d8"];
+    profile [label="PROFILE WRITE\nSelf: linked SQL account customer_id\nAdmin: existing_customer lookup\nNo points balance stored in profile", fillcolor="#fff2d8"];
+    writer [label="DOCUMENT WRITE GUARD\nRecheck active SQL account + role + version\nHold shared user-row lock during Mongo write\nActor identifiers originate from that account", fillcolor="#fff2d8"];
+    {rank=same; purchase; profile; writer;}
+  }
+  subgraph cluster_mongo {
+    label="MongoDB: copied identifiers, not foreign keys"; color="#83b3a8"; fontname="Arial";
+    reviews [label="reviews\norder_id UNIQUE -> at most 1 review/order\ncustomer_id + branch_id copied from SQL\ncreated_by / updated_by user identifiers\nreplies[].manager_user_id (legacy field name)", fillcolor="#e8f4ef"];
+    profiles [label="profiles\ncustomer_id UNIQUE -> at most 1 profile/customer\nupdated_by_user_id\nPreference arrays", fillcolor="#e8f4ef"];
+    external [label="external_examples\nUNIQUE (source, source_row)\nUCI ground truth + separate prediction\nNO order/customer/branch relationship", fillcolor="#e8f4ef"];
+    {rank=same; reviews; profiles; external;}
+  }
+  order -> purchase [style=dashed, label="lookup + ownership check"];
+  user -> writer [style=dashed, label="fresh authority check"];
+  customer -> profile [style=dashed, label="existence or linked-account identity"];
+  purchase -> reviews [style=dashed, label="application-derived integer IDs"];
+  profile -> profiles [style=dashed, label="validated integer ID"];
+  writer -> reviews [style=dashed, label="actor IDs"];
+  writer -> profiles [style=dashed, label="actor ID"];
+  limit [shape=note, fillcolor="#fff2d8", color="#ddc286", label="Solid arrows: SQL foreign keys. Dashed arrows: application checks/copies.\nNo distributed commit, cross-store cascade or database-enforced FK.\nReply operations target existing MongoDB reviews; no fresh SQL order join.\nDirect database edits can bypass application checks.\nAccount deletion checks SQL references and MongoDB links; failure blocks deletion."];
+  external -> limit [style=invis];
+}

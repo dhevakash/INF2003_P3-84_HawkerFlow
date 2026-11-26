@@ -1,0 +1,95 @@
+﻿{
+  "sql_differences": [
+    {
+      "table": "branch_stock",
+      "missing_columns": [
+        "reorder_level"
+      ],
+      "missing_foreign_keys": [],
+      "missing_unique_constraints": [],
+      "missing_or_different_checks": [
+        "ck_stock_reorder_level"
+      ],
+      "missing_declared_indexes": [],
+      "different_nullability": [],
+      "primary_key_mismatch": false
+    },
+    {
+      "table": "stock_receipts",
+      "missing_columns": [
+        "balance_after",
+        "reference",
+        "request_hash",
+        "request_key"
+      ],
+      "missing_foreign_keys": [],
+      "missing_unique_constraints": [
+        [
+          "request_key"
+        ]
+      ],
+      "missing_or_different_checks": [],
+      "missing_declared_indexes": [],
+      "different_nullability": [],
+      "primary_key_mismatch": false
+    }
+  ],
+  "mongo": {
+    "reviews": {
+      "validator_matches": false,
+      "missing_or_different_properties": [
+        "sentiment_analysis"
+      ],
+      "missing_indexes": [
+        {
+          "keys": [
+            [
+              "sentiment_analysis.label",
+              1
+            ],
+            [
+              "created_at",
+              1
+            ]
+          ],
+          "name": "ix_review_sentiment_time"
+        },
+        {
+          "keys": [
+            [
+              "created_at",
+              -1
+            ],
+            [
+              "_id",
+              -1
+            ]
+          ],
+          "name": "ix_review_pages"
+        }
+      ],
+      "validation_options": {
+        "validationLevel": "strict",
+        "validationAction": "error"
+      }
+    },
+    "profiles": {
+      "validator_matches": true,
+      "missing_or_different_properties": [],
+      "missing_indexes": [],
+      "validation_options": {
+        "validationLevel": "strict",
+        "validationAction": "error"
+      }
+    },
+    "external_examples": {
+      "validator_matches": true,
+      "missing_or_different_properties": [],
+      "missing_indexes": [],
+      "validation_options": {
+        "validationLevel": "strict",
+        "validationAction": "error"
+      }
+    }
+  }
+}

@@ -1,0 +1,1778 @@
+{
+  "tables": {
+    "branches": {
+      "description": "Fictional operational branches, with reference addresses sourced from NEA.",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "name": null,
+          "columns": [
+            "name"
+          ]
+        }
+      ],
+      "checks": [],
+      "indexes": [],
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Surrogate row identifier; MariaDB AUTO_INCREMENT primary key."
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(120)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Human-readable name."
+        },
+        {
+          "name": "address",
+          "type": "VARCHAR(255)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Stored branch address; copied from the reference dataset by seeding."
+        },
+        {
+          "name": "source_label",
+          "type": "VARCHAR(120)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": "'fictional demonstration branch'",
+          "server_default": null,
+          "description": "Provenance label for the fictional branch."
+        }
+      ]
+    },
+    "customers": {
+      "description": "Customer identity and authoritative current points balance; separate from login accounts.",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "name": null,
+          "columns": [
+            "email"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_customer_points",
+          "sql": "points >= 0"
+        }
+      ],
+      "indexes": [],
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Surrogate row identifier; MariaDB AUTO_INCREMENT primary key."
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(120)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Human-readable name."
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR(180)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Identity email; unique within this table."
+        },
+        {
+          "name": "birthday",
+          "type": "DATE",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Optional customer date of birth."
+        },
+        {
+          "name": "points",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": "0",
+          "server_default": null,
+          "description": "Current points balance."
+        },
+        {
+          "name": "active",
+          "type": "BOOL",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": "True",
+          "server_default": null,
+          "description": "Operational customer availability, separate from users.active."
+        }
+      ]
+    },
+    "ingredients": {
+      "description": "Ingredient master records and quantity unit.",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "name": null,
+          "columns": [
+            "name"
+          ]
+        }
+      ],
+      "checks": [],
+      "indexes": [],
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Surrogate row identifier; MariaDB AUTO_INCREMENT primary key."
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(100)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Human-readable name."
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR(12)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": "'g'",
+          "server_default": null,
+          "description": "Quantity unit; seed uses grams."
+        }
+      ]
+    },
+    "menu_items": {
+      "description": "Current menu prices and availability. Historical sale prices remain in order_lines.",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "name": null,
+          "columns": [
+            "name"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_menu_price",
+          "sql": "price > 0"
+        }
+      ],
+      "indexes": [],
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Surrogate row identifier; MariaDB AUTO_INCREMENT primary key."
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(120)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Human-readable name."
+        },
+        {
+          "name": "price",
+          "type": "NUMERIC(10, 2)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Current price in SGD."
+        },
+        {
+          "name": "active",
+          "type": "BOOL",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": "True",
+          "server_default": null,
+          "description": "Availability/activation flag."
+        }
+      ]
+    },
+    "branch_stock": {
+      "description": "Current ingredient balance and reorder threshold for each branch.",
+      "primary_key": [
+        "branch_id",
+        "ingredient_id"
+      ],
+      "unique": [],
+      "checks": [
+        {
+          "name": "ck_stock_quantity",
+          "sql": "quantity >= 0"
+        },
+        {
+          "name": "ck_stock_reorder_level",
+          "sql": "reorder_level >= 0"
+        }
+      ],
+      "indexes": [],
+      "columns": [
+        {
+          "name": "branch_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [
+            {
+              "target": "branches.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to branches.id. Required."
+        },
+        {
+          "name": "ingredient_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [
+            {
+              "target": "ingredients.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to ingredients.id. Required."
+        },
+        {
+          "name": "quantity",
+          "type": "NUMERIC(14, 3)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": "0",
+          "server_default": null,
+          "description": "Current stock balance in ingredient units."
+        },
+        {
+          "name": "reorder_level",
+          "type": "NUMERIC(14, 3)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": "0",
+          "server_default": "0",
+          "description": "Nonnegative reorder warning threshold in ingredient units."
+        }
+      ]
+    },
+    "recipe_components": {
+      "description": "Menu-to-ingredient association with required quantity per sold unit.",
+      "primary_key": [
+        "menu_item_id",
+        "ingredient_id"
+      ],
+      "unique": [],
+      "checks": [
+        {
+          "name": "ck_recipe_quantity",
+          "sql": "quantity > 0"
+        }
+      ],
+      "indexes": [],
+      "columns": [
+        {
+          "name": "menu_item_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [
+            {
+              "target": "menu_items.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to menu_items.id. Required."
+        },
+        {
+          "name": "ingredient_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [
+            {
+              "target": "ingredients.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to ingredients.id. Required."
+        },
+        {
+          "name": "quantity",
+          "type": "NUMERIC(14, 3)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Ingredient quantity required per one menu-item unit."
+        }
+      ]
+    },
+    "users": {
+      "description": "Login identities, roles and revocable sessions; optional unique customer association.",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "name": null,
+          "columns": [
+            "customer_id"
+          ]
+        },
+        {
+          "name": null,
+          "columns": [
+            "email"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_user_active",
+          "sql": "active IN (0,1)"
+        },
+        {
+          "name": "ck_user_role",
+          "sql": "role IN ('admin','staff','customer')"
+        },
+        {
+          "name": "ck_user_session_version",
+          "sql": "session_version >= 0"
+        }
+      ],
+      "indexes": [],
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Surrogate row identifier; MariaDB AUTO_INCREMENT primary key."
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR(180)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Identity email; unique within this table."
+        },
+        {
+          "name": "password_hash",
+          "type": "VARCHAR(255)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Salted PBKDF2 password verifier; never plaintext and never included in report data."
+        },
+        {
+          "name": "role",
+          "type": "VARCHAR(20)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Application role: admin, staff or customer."
+        },
+        {
+          "name": "customer_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "customers.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to customers.id. Optional."
+        },
+        {
+          "name": "active",
+          "type": "BOOL",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": "True",
+          "server_default": "true",
+          "description": "Login enabled flag; disabling revokes access via session_version."
+        },
+        {
+          "name": "session_version",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": "0",
+          "server_default": "0",
+          "description": "Token revocation counter, checked against signed session claims."
+        }
+      ]
+    },
+    "loyalty_adjustments": {
+      "description": "Account-wide Admin points corrections, separate from order-linked points entries.",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [],
+      "checks": [
+        {
+          "name": "ck_loyalty_adjustment_action",
+          "sql": "action IN ('edit','remove') AND (action <> 'remove' OR delta < 0)"
+        },
+        {
+          "name": "ck_loyalty_adjustment_bounds",
+          "sql": "previous_points BETWEEN 0 AND 2147483647 AND points BETWEEN 0 AND 2147483647"
+        },
+        {
+          "name": "ck_loyalty_adjustment_delta",
+          "sql": "delta = points - previous_points AND delta <> 0"
+        },
+        {
+          "name": "ck_loyalty_adjustment_reason",
+          "sql": "length(trim(reason)) > 0"
+        }
+      ],
+      "indexes": [],
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Surrogate row identifier; MariaDB AUTO_INCREMENT primary key."
+        },
+        {
+          "name": "customer_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "customers.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to customers.id. Required."
+        },
+        {
+          "name": "actor_user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "users.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to users.id. Required."
+        },
+        {
+          "name": "action",
+          "type": "VARCHAR(12)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Admin points correction operation: edit or remove."
+        },
+        {
+          "name": "previous_points",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Customer points immediately before the correction."
+        },
+        {
+          "name": "points",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "New absolute customer points balance."
+        },
+        {
+          "name": "delta",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Signed change recorded by this ledger entry."
+        },
+        {
+          "name": "reason",
+          "type": "VARCHAR(255)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Operator explanation retained in the audit record."
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": "utcnow()",
+          "server_default": null,
+          "description": "Event timestamp, stored as naive UTC in SQL; API emits UTC."
+        }
+      ]
+    },
+    "orders": {
+      "description": "Completed cash-sale headers with request identity and historical totals.",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "name": null,
+          "columns": [
+            "request_key"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_order_money",
+          "sql": "subtotal >= 0 AND discount >= 0 AND total >= 0"
+        },
+        {
+          "name": "ck_order_total",
+          "sql": "total = subtotal - discount"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_orders_branch_created",
+          "columns": [
+            "branch_id",
+            "created_at"
+          ],
+          "unique": false
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Surrogate row identifier; MariaDB AUTO_INCREMENT primary key."
+        },
+        {
+          "name": "request_key",
+          "type": "VARCHAR(80)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Unique client retry identity (nullable for legacy receipts)."
+        },
+        {
+          "name": "request_hash",
+          "type": "VARCHAR(64)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Digest of request content, checked to reject mismatched retries."
+        },
+        {
+          "name": "branch_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "branches.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to branches.id. Required."
+        },
+        {
+          "name": "customer_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "customers.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to customers.id. Required."
+        },
+        {
+          "name": "cashier_user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "users.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to users.id. Required."
+        },
+        {
+          "name": "subtotal",
+          "type": "NUMERIC(12, 2)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Historical gross sale amount before points discount, SGD."
+        },
+        {
+          "name": "discount",
+          "type": "NUMERIC(12, 2)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Historical points redemption discount, SGD."
+        },
+        {
+          "name": "total",
+          "type": "NUMERIC(12, 2)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Historical net sale amount, SGD; subtotal minus discount."
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": "utcnow()",
+          "server_default": null,
+          "description": "Event timestamp, stored as naive UTC in SQL; API emits UTC."
+        }
+      ]
+    },
+    "stock_adjustments": {
+      "description": "Admin inventory corrections with previous/new balances, actor and reason.",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [],
+      "checks": [
+        {
+          "name": "ck_adjustment_quantity",
+          "sql": "previous_quantity >= 0 AND quantity >= 0 AND quantity <> previous_quantity"
+        }
+      ],
+      "indexes": [],
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Surrogate row identifier; MariaDB AUTO_INCREMENT primary key."
+        },
+        {
+          "name": "branch_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "branches.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to branches.id. Required."
+        },
+        {
+          "name": "ingredient_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "ingredients.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to ingredients.id. Required."
+        },
+        {
+          "name": "previous_quantity",
+          "type": "NUMERIC(14, 3)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Balance immediately before the correction."
+        },
+        {
+          "name": "quantity",
+          "type": "NUMERIC(14, 3)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "New absolute stock balance after correction."
+        },
+        {
+          "name": "actor_user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "users.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to users.id. Required."
+        },
+        {
+          "name": "reason",
+          "type": "VARCHAR(255)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Operator explanation retained in the audit record."
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": "utcnow()",
+          "server_default": null,
+          "description": "Event timestamp, stored as naive UTC in SQL; API emits UTC."
+        }
+      ]
+    },
+    "stock_receipts": {
+      "description": "Positive deliveries; nullable retry metadata preserves compatibility with legacy receipts.",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "name": "uq_stock_receipt_request",
+          "columns": [
+            "request_key"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_receipt_quantity",
+          "sql": "quantity > 0"
+        }
+      ],
+      "indexes": [],
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Surrogate row identifier; MariaDB AUTO_INCREMENT primary key."
+        },
+        {
+          "name": "branch_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "branches.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to branches.id. Required."
+        },
+        {
+          "name": "ingredient_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "ingredients.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to ingredients.id. Required."
+        },
+        {
+          "name": "quantity",
+          "type": "NUMERIC(14, 3)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Positive quantity delivered in ingredient units."
+        },
+        {
+          "name": "actor_user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "users.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to users.id. Required."
+        },
+        {
+          "name": "note",
+          "type": "VARCHAR(255)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": "''",
+          "server_default": null,
+          "description": "Delivery annotation."
+        },
+        {
+          "name": "reference",
+          "type": "VARCHAR(100)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": "''",
+          "server_default": "''",
+          "description": "Delivery reference supplied by the operator."
+        },
+        {
+          "name": "request_key",
+          "type": "VARCHAR(80)",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Unique client retry identity (nullable for legacy receipts)."
+        },
+        {
+          "name": "request_hash",
+          "type": "VARCHAR(64)",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Digest of request content, checked to reject mismatched retries."
+        },
+        {
+          "name": "balance_after",
+          "type": "NUMERIC(14, 3)",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Saved resulting balance for delivery retry responses; nullable for old receipts."
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": "utcnow()",
+          "server_default": null,
+          "description": "Event timestamp, stored as naive UTC in SQL; API emits UTC."
+        }
+      ]
+    },
+    "loyalty_transactions": {
+      "description": "Order-linked earn/redeem ledger; at most one entry of each kind per order.",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "name": "uq_loyalty_order_kind",
+          "columns": [
+            "order_id",
+            "kind"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_loyalty_kind",
+          "sql": "kind IN ('earn','redeem')"
+        },
+        {
+          "name": "ck_loyalty_sign",
+          "sql": "(kind = 'earn' AND delta > 0) OR (kind = 'redeem' AND delta < 0)"
+        }
+      ],
+      "indexes": [],
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Surrogate row identifier; MariaDB AUTO_INCREMENT primary key."
+        },
+        {
+          "name": "customer_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "customers.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to customers.id. Required."
+        },
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "orders.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to orders.id. Required."
+        },
+        {
+          "name": "kind",
+          "type": "VARCHAR(12)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Order points operation: earn or redeem."
+        },
+        {
+          "name": "delta",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Signed change recorded by this ledger entry."
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": "utcnow()",
+          "server_default": null,
+          "description": "Event timestamp, stored as naive UTC in SQL; API emits UTC."
+        }
+      ]
+    },
+    "order_lines": {
+      "description": "Distinct menu items within an order, quantity and historical unit-price snapshot.",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [
+        {
+          "name": "uq_order_menu",
+          "columns": [
+            "order_id",
+            "menu_item_id"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_line_values",
+          "sql": "quantity > 0 AND unit_price > 0"
+        }
+      ],
+      "indexes": [],
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Surrogate row identifier; MariaDB AUTO_INCREMENT primary key."
+        },
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "orders.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to orders.id. Required."
+        },
+        {
+          "name": "menu_item_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "menu_items.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to menu_items.id. Required."
+        },
+        {
+          "name": "quantity",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Positive integer count of the menu item sold."
+        },
+        {
+          "name": "unit_price",
+          "type": "NUMERIC(10, 2)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Historical paid unit-price snapshot, SGD, unaffected by later menu edits."
+        }
+      ]
+    },
+    "stock_movements": {
+      "description": "Signed inventory ledger linked to exactly one sale, receipt or adjustment.",
+      "primary_key": [
+        "id"
+      ],
+      "unique": [],
+      "checks": [
+        {
+          "name": "ck_movement_nonzero",
+          "sql": "delta <> 0"
+        },
+        {
+          "name": "ck_movement_origin",
+          "sql": "(order_id IS NOT NULL AND receipt_id IS NULL AND adjustment_id IS NULL AND delta < 0) OR (order_id IS NULL AND receipt_id IS NOT NULL AND adjustment_id IS NULL AND delta > 0) OR (order_id IS NULL AND receipt_id IS NULL AND adjustment_id IS NOT NULL)"
+        }
+      ],
+      "indexes": [],
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Surrogate row identifier; MariaDB AUTO_INCREMENT primary key."
+        },
+        {
+          "name": "branch_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "branches.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to branches.id. Required."
+        },
+        {
+          "name": "ingredient_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "ingredients.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to ingredients.id. Required."
+        },
+        {
+          "name": "delta",
+          "type": "NUMERIC(14, 3)",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": null,
+          "server_default": null,
+          "description": "Signed ingredient change: negative sale, positive receipt, either sign correction."
+        },
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "orders.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to orders.id. Optional."
+        },
+        {
+          "name": "receipt_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "stock_receipts.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to stock_receipts.id. Optional."
+        },
+        {
+          "name": "adjustment_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false,
+          "foreign_keys": [
+            {
+              "target": "stock_adjustments.id",
+              "ondelete": null,
+              "onupdate": null
+            }
+          ],
+          "application_default": null,
+          "server_default": null,
+          "description": "Reference to stock_adjustments.id. Optional."
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_keys": [],
+          "application_default": "utcnow()",
+          "server_default": null,
+          "description": "Event timestamp, stored as naive UTC in SQL; API emits UTC."
+        }
+      ]
+    }
+  },
+  "mongo": {
+    "reviews": {
+      "schema": {
+        "bsonType": "object",
+        "required": [
+          "order_id",
+          "customer_id",
+          "branch_id",
+          "rating",
+          "text",
+          "tags",
+          "created_at",
+          "replies",
+          "source"
+        ],
+        "properties": {
+          "order_id": {
+            "bsonType": [
+              "int",
+              "long"
+            ],
+            "minimum": 1
+          },
+          "customer_id": {
+            "bsonType": [
+              "int",
+              "long"
+            ],
+            "minimum": 1
+          },
+          "branch_id": {
+            "bsonType": [
+              "int",
+              "long"
+            ],
+            "minimum": 1
+          },
+          "rating": {
+            "bsonType": [
+              "int",
+              "long"
+            ],
+            "minimum": 1,
+            "maximum": 5
+          },
+          "text": {
+            "bsonType": "string",
+            "minLength": 3,
+            "maxLength": 2000
+          },
+          "tags": {
+            "bsonType": "array",
+            "maxItems": 10,
+            "uniqueItems": true,
+            "items": {
+              "bsonType": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "created_at": {
+            "bsonType": "date"
+          },
+          "updated_at": {
+            "bsonType": "date"
+          },
+          "source": {
+            "enum": [
+              "synthetic_purchase",
+              "application_purchase"
+            ]
+          },
+          "sentiment_analysis": {
+            "bsonType": "object",
+            "required": [
+              "label",
+              "score",
+              "method",
+              "text_hash",
+              "analysed_at"
+            ],
+            "properties": {
+              "label": {
+                "enum": [
+                  "positive",
+                  "neutral",
+                  "negative"
+                ]
+              },
+              "score": {
+                "bsonType": [
+                  "double",
+                  "int"
+                ],
+                "minimum": -1,
+                "maximum": 1
+              },
+              "method": {
+                "bsonType": "string"
+              },
+              "text_hash": {
+                "bsonType": "string"
+              },
+              "analysed_at": {
+                "bsonType": "date"
+              }
+            }
+          },
+          "created_by_user_id": {
+            "bsonType": [
+              "int",
+              "long"
+            ],
+            "minimum": 1
+          },
+          "updated_by_user_id": {
+            "bsonType": [
+              "int",
+              "long"
+            ],
+            "minimum": 1
+          },
+          "category_ratings": {
+            "bsonType": "object",
+            "additionalProperties": false,
+            "properties": {
+              "food": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "minimum": 1,
+                "maximum": 5
+              },
+              "service": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "minimum": 1,
+                "maximum": 5
+              },
+              "value": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ],
+                "minimum": 1,
+                "maximum": 5
+              }
+            }
+          },
+          "replies": {
+            "bsonType": "array",
+            "maxItems": 20,
+            "items": {
+              "bsonType": "object",
+              "required": [
+                "manager_user_id",
+                "text",
+                "created_at"
+              ],
+              "properties": {
+                "manager_user_id": {
+                  "bsonType": [
+                    "int",
+                    "long"
+                  ]
+                },
+                "text": {
+                  "bsonType": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                },
+                "created_at": {
+                  "bsonType": "date"
+                },
+                "updated_at": {
+                  "bsonType": "date"
+                },
+                "updated_by_user_id": {
+                  "bsonType": [
+                    "int",
+                    "long"
+                  ],
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "indexes": [
+        {
+          "keys": [
+            [
+              "order_id",
+              1
+            ]
+          ],
+          "unique": true,
+          "name": "uq_review_order"
+        },
+        {
+          "keys": [
+            [
+              "branch_id",
+              1
+            ],
+            [
+              "created_at",
+              1
+            ]
+          ],
+          "name": "ix_review_branch_time"
+        },
+        {
+          "keys": [
+            [
+              "rating",
+              1
+            ],
+            [
+              "tags",
+              1
+            ]
+          ],
+          "name": "ix_review_rating_tags"
+        },
+        {
+          "keys": [
+            [
+              "sentiment_analysis.label",
+              1
+            ],
+            [
+              "created_at",
+              1
+            ]
+          ],
+          "name": "ix_review_sentiment_time"
+        },
+        {
+          "keys": [
+            [
+              "created_at",
+              -1
+            ],
+            [
+              "_id",
+              -1
+            ]
+          ],
+          "name": "ix_review_pages"
+        }
+      ],
+      "validationLevel": "strict",
+      "validationAction": "error"
+    },
+    "profiles": {
+      "schema": {
+        "bsonType": "object",
+        "required": [
+          "customer_id",
+          "dietary_preferences",
+          "favourite_tags"
+        ],
+        "properties": {
+          "customer_id": {
+            "bsonType": [
+              "int",
+              "long"
+            ],
+            "minimum": 1
+          },
+          "dietary_preferences": {
+            "bsonType": "array",
+            "maxItems": 10,
+            "uniqueItems": true,
+            "items": {
+              "bsonType": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "favourite_tags": {
+            "bsonType": "array",
+            "maxItems": 10,
+            "uniqueItems": true,
+            "items": {
+              "bsonType": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "updated_at": {
+            "bsonType": "date"
+          },
+          "updated_by_user_id": {
+            "bsonType": [
+              "int",
+              "long"
+            ],
+            "minimum": 1
+          }
+        }
+      },
+      "indexes": [
+        {
+          "keys": [
+            [
+              "customer_id",
+              1
+            ]
+          ],
+          "unique": true
+        }
+      ],
+      "validationLevel": "strict",
+      "validationAction": "error"
+    },
+    "external_examples": {
+      "schema": {
+        "bsonType": "object",
+        "required": [
+          "source",
+          "source_row",
+          "text",
+          "sentiment"
+        ],
+        "properties": {
+          "source": {
+            "enum": [
+              "UCI_YELP"
+            ]
+          },
+          "source_row": {
+            "bsonType": [
+              "int",
+              "long"
+            ],
+            "minimum": 1
+          },
+          "text": {
+            "bsonType": "string",
+            "minLength": 1
+          },
+          "sentiment": {
+            "bsonType": [
+              "int",
+              "long"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "prediction": {
+            "bsonType": "object",
+            "required": [
+              "label",
+              "score",
+              "method",
+              "text_hash",
+              "analysed_at"
+            ],
+            "properties": {
+              "label": {
+                "enum": [
+                  "positive",
+                  "neutral",
+                  "negative"
+                ]
+              },
+              "score": {
+                "bsonType": [
+                  "double",
+                  "int"
+                ],
+                "minimum": -1,
+                "maximum": 1
+              },
+              "method": {
+                "bsonType": "string"
+              },
+              "text_hash": {
+                "bsonType": "string"
+              },
+              "analysed_at": {
+                "bsonType": "date"
+              }
+            }
+          }
+        }
+      },
+      "indexes": [
+        {
+          "keys": [
+            [
+              "source",
+              1
+            ],
+            [
+              "source_row",
+              1
+            ]
+          ],
+          "unique": true
+        }
+      ],
+      "validationLevel": "strict",
+      "validationAction": "error"
+    }
+  }
+}

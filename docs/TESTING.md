@@ -45,20 +45,57 @@ Check mixed feedback, negation, sarcasm and local expressions before making clai
 The generated evidence/sentiment_evaluation.json is ignored by Git; the concise
 actual results are recorded in evidence/CURRENT_VERIFICATION.md.
 
+## Real-world dataset evaluation
+
+For dataset evaluation (not a performance benchmark), see
+[dataset verification](../evidence/DATASET_INTEGRATION.md). Run:
+
+```powershell
+docker compose exec -T -e RUN_DATASET_INTEGRATION=1 app python -m pytest tests/test_external_sentiment.py tests/test_reporting.py tests/test_demo_data.py tests/test_forecast_demo.py -q
+docker compose exec -T app python scripts/evaluate_sentiment.py --dataset yelp
+```
+
+The opt-in dataset tests create a UUID-named MongoDB collection and a separate
+UUID-named test database for legacy validator upgrades. Both are cleaned in `finally`.
+They test actual validators/indexes/import/aggregation without operational fixtures.
+Ordinary runs skip this case. The 1,000 source rows include four repeated sentences.
+Neutral predictions are not forced into a binary class or excluded from metrics.
+
 ## Matched performance experiment
 
 ```powershell
-docker compose exec app python scripts/benchmark.py --rows 1000 --repetitions 10
-docker compose exec app python scripts/benchmark.py --rows 10000 --repetitions 10
+Get-Content scripts/benchmark.py -Raw | docker compose exec -T app python - --rows 1000 --repetitions 30
+Get-Content scripts/benchmark.py -Raw | docker compose exec -T app python - --rows 10000 --repetitions 30
+Get-Content scripts/benchmark.py -Raw | docker compose exec -T app python - --rows 100000 --repetitions 30
 ```
 
 The runner verifies SQL and MongoDB answers against a Python reference, warms each
-query three times, alternates execution order, and records all timings. Each size
+query five times, alternates execution order, and records all timings. Use at least
+30 measured repetitions for each size. Each size
 is measured before and after secondary indexes. Reports include SQL EXPLAIN,
 MongoDB executionStats, versions, CPU information and available container limits.
 Only tables/collections with this run's generated names are removed afterwards.
 Raw reports remain in the app container's /code/evidence directory; copy the exact
-reported files out if needed. Never generalise one workload into a universal winner.
+reported files out if needed. Run `python scripts/report_benchmark.py` on the host
+after copying one report for each required size to produce CSV tables and charts.
+See `database/documentation/PERFORMANCE_EVALUATION.md` for the Phase 4B results.
+Never generalise one workload into a universal winner.
+
+## Individual action latency experiment (Phase 4C)
+
+```powershell
+python scripts/run_benchmark_actions.py
+python scripts/report_benchmark_actions.py
+python scripts/verify_benchmark_actions.py
+```
+
+The runner creates dedicated UUID-named MariaDB and MongoDB databases, measures
+SQL and MongoDB CRUD, checkout, replies, analytics, and six real-HTTP API actions,
+then removes the test databases and temporary MariaDB grant. It runs five warm-ups
+and 30 measured repetitions per action. API backend timing is provided only by
+the runner's temporary ASGI wrapper; normal application middleware is unchanged.
+See `database/documentation/APPLICATION_LATENCY_ANALYSIS.md` for the actual
+measurements, scope distinctions, charts, plans and limitations.
 
 ## Manual acceptance and fresh-machine rehearsal
 

@@ -6,6 +6,8 @@ services:
       MARIADB_DATABASE: hawkerflow
       MARIADB_USER: hawkerflow
       MARIADB_PASSWORD: hawkerflow_dev
+    ports:
+      - "127.0.0.1:3308:3306"
     volumes: [ "mariadb_data:/var/lib/mysql" ]
     healthcheck:
       test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]

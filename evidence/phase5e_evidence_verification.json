@@ -1,0 +1,42 @@
+{
+  "checked_at_utc": "2026-11-25T17:36:51.079476+00:00",
+  "method": "Offline source-JSON-to-CSV equality and recomputed nearest-rank P95, sample SD and other statistics; no database operations",
+  "passed": true,
+  "phase_counts": {
+    "phase4b": {
+      "observations": 360,
+      "statistical_rows": 12
+    },
+    "phase4c": {
+      "observations": 780,
+      "statistical_rows": 26
+    },
+    "phase5d": {
+      "observations": 1320,
+      "statistical_rows": 44
+    }
+  },
+  "total_layer_observations": 2460,
+  "independent_requests_warning": "Phase 4C and 5D backend and HTTP rows are paired measurement layers of the same requests; 2,460 is not a count of independent requests.",
+  "prior_verifiers_passed": {
+    "phase4b_verification.json": true,
+    "phase4c_verification.json": true,
+    "phase5d_verification.json": true
+  },
+  "source_sha256": {
+    "benchmark_100000_90f9bf902ae040758eb6628587b835ab.json": "b5374c58e27b27b68c9c5ffd9da1e2bddc75279e9b2783835d83f74ed2e22aac",
+    "benchmark_10000_95d9edabc2db409ea17821a06a229ddc.json": "fbe9c41d1fbcb278d0b073dbdc71fecb3b6d7ca5345925c9984100a2782d6c3b",
+    "benchmark_1000_feedb496f76243dba06db2efedbad381.json": "2fec10a97481803776c6bdcf5f9cc5af6e42a91a7d346c8538ce08eefdd58d1b",
+    "phase4b_raw_measurements.csv": "de7907acb99949e5d58f2ba21efb9f80f335a47d1cf37efe220ea157f7b600e5",
+    "phase4b_statistics.csv": "93823f6cd99cee6d3cff7df269d9933cb396ea9ddaf317586856685dff7f258c",
+    "phase4c_latency_statistics.csv": "f6130828b646de35db6e62d84ba2954832d7e058792f1f995f3016095853bbb3",
+    "phase4c_raw_hf_perf_2e5752c29707.json": "f30a2f7ad1331788f99eb657b5e538cc67fc764d9dfa1b5c783c6f9253fa8308",
+    "phase4c_raw_measurements.csv": "9fd0b55fb0f3f90b2a81b492020fd4876dd3d22d1e2f1238db2af2bafe54fd36",
+    "phase5d_operations.json": "bbb90d3f8d37180a9a0aa532d6227162f8d18de223baa8ec3a85bf135cad44df",
+    "phase5d_raw_measurements.csv": "8b63b6329757daf4bbf041e69686a0aad2572f018b27d9aaef21177305e38a9b",
+    "phase5d_scale_1000.json": "14fc81adea5406a47a285feb8724ff0e9988ae23b92a28f3fff6b4af5d3bc133",
+    "phase5d_scale_10000.json": "c6c763c268e2b380155cf0cd243a725d5bece5c9ec9fb8779628dba3eb4dbba0",
+    "phase5d_scale_100000.json": "9309d8859fb70a71fa91ce712409ea88a0a33741bcd56d9f37137de98b471d02",
+    "phase5d_statistics.csv": "b79d80b655de8792408f52a699c00fd4e8ce1dca720a94b0a7abb6444966a987"
+  }
+}

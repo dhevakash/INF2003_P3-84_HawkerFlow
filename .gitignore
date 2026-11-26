@@ -2,6 +2,17 @@
 __pycache__/
 .pytest_cache/
 .env
+secrets/
+backups/
 *.sqlite
 *.sqlite-*
 evidence/*.json
+!evidence/dataset_sources.json
+!evidence/dataset_integration.json
+!evidence/yelp_evaluation.json
+!evidence/benchmark_*.json
+!evidence/phase4b_verification.json
+!evidence/phase4c_raw_hf_perf_*.json
+!evidence/phase4c_verification.json
+!evidence/phase5e_evidence_verification.json
+!evidence/phase5e_documentation_verification.json

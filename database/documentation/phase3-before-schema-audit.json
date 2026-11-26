@@ -1,0 +1,1702 @@
+{
+  "checked_at": "2026-11-25T12:48:46.769466+00:00",
+  "mode": "read-only metadata inspection",
+  "tables": {
+    "branch_stock": {
+      "columns": [
+        {
+          "name": "branch_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "ingredient_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "quantity",
+          "type": "DECIMAL(14, 3)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "branch_id",
+          "ingredient_id"
+        ],
+        "name": null
+      },
+      "indexes": [
+        {
+          "name": "ingredient_id",
+          "column_names": [
+            "ingredient_id"
+          ],
+          "unique": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_stock_quantity",
+          "sqltext": "`quantity` >= 0"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "branch_stock_ibfk_1",
+          "constrained_columns": [
+            "branch_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "branches",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "branch_stock_ibfk_2",
+          "constrained_columns": [
+            "ingredient_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "ingredients",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": []
+    },
+    "branches": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": true
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(120)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "address",
+          "type": "VARCHAR(255)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "source_label",
+          "type": "VARCHAR(120)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "indexes": [
+        {
+          "name": "name",
+          "column_names": [
+            "name"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        }
+      ],
+      "checks": [],
+      "foreign_keys": [],
+      "unique_constraints": [
+        {
+          "name": "name",
+          "column_names": [
+            "name"
+          ],
+          "duplicates_index": "name"
+        }
+      ]
+    },
+    "customers": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": true
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(120)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR(180)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "points",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "active",
+          "type": "TINYINT",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "birthday",
+          "type": "DATE",
+          "default": null,
+          "comment": null,
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "indexes": [
+        {
+          "name": "email",
+          "column_names": [
+            "email"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_customer_points",
+          "sqltext": "`points` >= 0"
+        }
+      ],
+      "foreign_keys": [],
+      "unique_constraints": [
+        {
+          "name": "email",
+          "column_names": [
+            "email"
+          ],
+          "duplicates_index": "email"
+        }
+      ]
+    },
+    "ingredients": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": true
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(100)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR(12)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "indexes": [
+        {
+          "name": "name",
+          "column_names": [
+            "name"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        }
+      ],
+      "checks": [],
+      "foreign_keys": [],
+      "unique_constraints": [
+        {
+          "name": "name",
+          "column_names": [
+            "name"
+          ],
+          "duplicates_index": "name"
+        }
+      ]
+    },
+    "loyalty_adjustments": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": true
+        },
+        {
+          "name": "customer_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "actor_user_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "action",
+          "type": "VARCHAR(12)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "previous_points",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "points",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "delta",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "reason",
+          "type": "VARCHAR(255)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "indexes": [
+        {
+          "name": "actor_user_id",
+          "column_names": [
+            "actor_user_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "customer_id",
+          "column_names": [
+            "customer_id"
+          ],
+          "unique": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_loyalty_adjustment_action",
+          "sqltext": "`action` in ('edit','remove') and (`action` <> 'remove' or `delta` < 0)"
+        },
+        {
+          "name": "ck_loyalty_adjustment_bounds",
+          "sqltext": "`previous_points` between 0 and 2147483647 and `points` between 0 and 2147483647"
+        },
+        {
+          "name": "ck_loyalty_adjustment_delta",
+          "sqltext": "`delta` = `points` - `previous_points` and `delta` <> 0"
+        },
+        {
+          "name": "ck_loyalty_adjustment_reason",
+          "sqltext": "octet_length(trim(`reason`)) > 0"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "loyalty_adjustments_ibfk_1",
+          "constrained_columns": [
+            "customer_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "customers",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "loyalty_adjustments_ibfk_2",
+          "constrained_columns": [
+            "actor_user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": []
+    },
+    "loyalty_transactions": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": true
+        },
+        {
+          "name": "customer_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "kind",
+          "type": "VARCHAR(12)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "delta",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "indexes": [
+        {
+          "name": "customer_id",
+          "column_names": [
+            "customer_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "uq_loyalty_order_kind",
+          "column_names": [
+            "order_id",
+            "kind"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_loyalty_kind",
+          "sqltext": "`kind` in ('earn','redeem')"
+        },
+        {
+          "name": "ck_loyalty_sign",
+          "sqltext": "`kind` = 'earn' and `delta` > 0 or `kind` = 'redeem' and `delta` < 0"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "loyalty_transactions_ibfk_1",
+          "constrained_columns": [
+            "customer_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "customers",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "loyalty_transactions_ibfk_2",
+          "constrained_columns": [
+            "order_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "orders",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_loyalty_order_kind",
+          "column_names": [
+            "order_id",
+            "kind"
+          ],
+          "duplicates_index": "uq_loyalty_order_kind"
+        }
+      ]
+    },
+    "menu_items": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": true
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(120)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "price",
+          "type": "DECIMAL(10, 2)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "active",
+          "type": "TINYINT",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "indexes": [
+        {
+          "name": "name",
+          "column_names": [
+            "name"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_menu_price",
+          "sqltext": "`price` > 0"
+        }
+      ],
+      "foreign_keys": [],
+      "unique_constraints": [
+        {
+          "name": "name",
+          "column_names": [
+            "name"
+          ],
+          "duplicates_index": "name"
+        }
+      ]
+    },
+    "order_lines": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": true
+        },
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "menu_item_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "quantity",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "unit_price",
+          "type": "DECIMAL(10, 2)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "indexes": [
+        {
+          "name": "menu_item_id",
+          "column_names": [
+            "menu_item_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "uq_order_menu",
+          "column_names": [
+            "order_id",
+            "menu_item_id"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_line_values",
+          "sqltext": "`quantity` > 0 and `unit_price` > 0"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "order_lines_ibfk_1",
+          "constrained_columns": [
+            "order_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "orders",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "order_lines_ibfk_2",
+          "constrained_columns": [
+            "menu_item_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "menu_items",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_order_menu",
+          "column_names": [
+            "order_id",
+            "menu_item_id"
+          ],
+          "duplicates_index": "uq_order_menu"
+        }
+      ]
+    },
+    "orders": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": true
+        },
+        {
+          "name": "request_key",
+          "type": "VARCHAR(80)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "request_hash",
+          "type": "VARCHAR(64)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "branch_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "customer_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "cashier_user_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "subtotal",
+          "type": "DECIMAL(12, 2)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "discount",
+          "type": "DECIMAL(12, 2)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "total",
+          "type": "DECIMAL(12, 2)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "indexes": [
+        {
+          "name": "cashier_user_id",
+          "column_names": [
+            "cashier_user_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "customer_id",
+          "column_names": [
+            "customer_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_orders_branch_created",
+          "column_names": [
+            "branch_id",
+            "created_at"
+          ],
+          "unique": false
+        },
+        {
+          "name": "request_key",
+          "column_names": [
+            "request_key"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_order_money",
+          "sqltext": "`subtotal` >= 0 and `discount` >= 0 and `total` >= 0"
+        },
+        {
+          "name": "ck_order_total",
+          "sqltext": "`total` = `subtotal` - `discount`"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "orders_ibfk_1",
+          "constrained_columns": [
+            "branch_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "branches",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "orders_ibfk_2",
+          "constrained_columns": [
+            "customer_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "customers",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "orders_ibfk_3",
+          "constrained_columns": [
+            "cashier_user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "request_key",
+          "column_names": [
+            "request_key"
+          ],
+          "duplicates_index": "request_key"
+        }
+      ]
+    },
+    "recipe_components": {
+      "columns": [
+        {
+          "name": "menu_item_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "ingredient_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "quantity",
+          "type": "DECIMAL(14, 3)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "menu_item_id",
+          "ingredient_id"
+        ],
+        "name": null
+      },
+      "indexes": [
+        {
+          "name": "ingredient_id",
+          "column_names": [
+            "ingredient_id"
+          ],
+          "unique": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_recipe_quantity",
+          "sqltext": "`quantity` > 0"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "recipe_components_ibfk_1",
+          "constrained_columns": [
+            "menu_item_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "menu_items",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "recipe_components_ibfk_2",
+          "constrained_columns": [
+            "ingredient_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "ingredients",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": []
+    },
+    "stock_adjustments": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": true
+        },
+        {
+          "name": "branch_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "ingredient_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "previous_quantity",
+          "type": "DECIMAL(14, 3)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "quantity",
+          "type": "DECIMAL(14, 3)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "actor_user_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "reason",
+          "type": "VARCHAR(255)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "indexes": [
+        {
+          "name": "actor_user_id",
+          "column_names": [
+            "actor_user_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "branch_id",
+          "column_names": [
+            "branch_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ingredient_id",
+          "column_names": [
+            "ingredient_id"
+          ],
+          "unique": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_adjustment_quantity",
+          "sqltext": "`previous_quantity` >= 0 and `quantity` >= 0 and `quantity` <> `previous_quantity`"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "stock_adjustments_ibfk_1",
+          "constrained_columns": [
+            "branch_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "branches",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "stock_adjustments_ibfk_2",
+          "constrained_columns": [
+            "ingredient_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "ingredients",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "stock_adjustments_ibfk_3",
+          "constrained_columns": [
+            "actor_user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": []
+    },
+    "stock_movements": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": true
+        },
+        {
+          "name": "branch_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "ingredient_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "delta",
+          "type": "DECIMAL(14, 3)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": true,
+          "autoincrement": false
+        },
+        {
+          "name": "receipt_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": true,
+          "autoincrement": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "adjustment_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": true,
+          "autoincrement": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "indexes": [
+        {
+          "name": "branch_id",
+          "column_names": [
+            "branch_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "fk_stock_movement_adjustment",
+          "column_names": [
+            "adjustment_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ingredient_id",
+          "column_names": [
+            "ingredient_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "order_id",
+          "column_names": [
+            "order_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "receipt_id",
+          "column_names": [
+            "receipt_id"
+          ],
+          "unique": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_movement_nonzero",
+          "sqltext": "`delta` <> 0"
+        },
+        {
+          "name": "ck_movement_origin",
+          "sqltext": "`order_id` is not null and `receipt_id` is null and `adjustment_id` is null and `delta` < 0 or `order_id` is null and `receipt_id` is not null and `adjustment_id` is null and `delta` > 0 or `order_id` is null and `receipt_id` is null and `adjustment_id` is not null"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_stock_movement_adjustment",
+          "constrained_columns": [
+            "adjustment_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "stock_adjustments",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "stock_movements_ibfk_1",
+          "constrained_columns": [
+            "branch_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "branches",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "stock_movements_ibfk_2",
+          "constrained_columns": [
+            "ingredient_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "ingredients",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "stock_movements_ibfk_3",
+          "constrained_columns": [
+            "order_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "orders",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "stock_movements_ibfk_4",
+          "constrained_columns": [
+            "receipt_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "stock_receipts",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": []
+    },
+    "stock_receipts": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": true
+        },
+        {
+          "name": "branch_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "ingredient_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "quantity",
+          "type": "DECIMAL(14, 3)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "actor_user_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "note",
+          "type": "VARCHAR(255)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "indexes": [
+        {
+          "name": "actor_user_id",
+          "column_names": [
+            "actor_user_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "branch_id",
+          "column_names": [
+            "branch_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ingredient_id",
+          "column_names": [
+            "ingredient_id"
+          ],
+          "unique": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_receipt_quantity",
+          "sqltext": "`quantity` > 0"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "stock_receipts_ibfk_1",
+          "constrained_columns": [
+            "branch_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "branches",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "stock_receipts_ibfk_2",
+          "constrained_columns": [
+            "ingredient_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "ingredients",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "stock_receipts_ibfk_3",
+          "constrained_columns": [
+            "actor_user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": []
+    },
+    "users": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": false,
+          "autoincrement": true
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR(180)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "password_hash",
+          "type": "VARCHAR(255)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "role",
+          "type": "VARCHAR(20)",
+          "default": null,
+          "comment": null,
+          "nullable": false
+        },
+        {
+          "name": "customer_id",
+          "type": "INTEGER",
+          "default": null,
+          "comment": null,
+          "nullable": true,
+          "autoincrement": false
+        },
+        {
+          "name": "active",
+          "type": "TINYINT",
+          "default": "1",
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        },
+        {
+          "name": "session_version",
+          "type": "INTEGER",
+          "default": "0",
+          "comment": null,
+          "nullable": false,
+          "autoincrement": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "indexes": [
+        {
+          "name": "customer_id",
+          "column_names": [
+            "customer_id"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        },
+        {
+          "name": "email",
+          "column_names": [
+            "email"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        }
+      ],
+      "checks": [
+        {
+          "name": "ck_user_active",
+          "sqltext": "`active` in (0,1)"
+        },
+        {
+          "name": "ck_user_role",
+          "sqltext": "`role` in ('admin','staff','customer')"
+        },
+        {
+          "name": "ck_user_session_version",
+          "sqltext": "`session_version` >= 0"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "users_ibfk_1",
+          "constrained_columns": [
+            "customer_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "customers",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "customer_id",
+          "column_names": [
+            "customer_id"
+          ],
+          "duplicates_index": "customer_id"
+        },
+        {
+          "name": "email",
+          "column_names": [
+            "email"
+          ],
+          "duplicates_index": "email"
+        }
+      ]
+    }
+  },
+  "sql_differences": [
+    {
+      "table": "branch_stock",
+      "missing_columns": [
+        "reorder_level"
+      ],
+      "missing_foreign_keys": [],
+      "missing_unique_constraints": [],
+      "missing_or_different_checks": [
+        "ck_stock_reorder_level"
+      ],
+      "missing_declared_indexes": [],
+      "different_nullability": [],
+      "primary_key_mismatch": false
+    },
+    {
+      "table": "stock_receipts",
+      "missing_columns": [
+        "balance_after",
+        "reference",
+        "request_hash",
+        "request_key"
+      ],
+      "missing_foreign_keys": [],
+      "missing_unique_constraints": [
+        [
+          "request_key"
+        ]
+      ],
+      "missing_or_different_checks": [],
+      "missing_declared_indexes": [],
+      "different_nullability": [],
+      "primary_key_mismatch": false
+    }
+  ],
+  "views": [
+    "v_branch_sales",
+    "v_item_sales"
+  ],
+  "mongo": {
+    "reviews": {
+      "validator_matches": false,
+      "missing_or_different_properties": [
+        "sentiment_analysis"
+      ],
+      "missing_indexes": [
+        {
+          "keys": [
+            [
+              "sentiment_analysis.label",
+              1
+            ],
+            [
+              "created_at",
+              1
+            ]
+          ],
+          "name": "ix_review_sentiment_time"
+        },
+        {
+          "keys": [
+            [
+              "created_at",
+              -1
+            ],
+            [
+              "_id",
+              -1
+            ]
+          ],
+          "name": "ix_review_pages"
+        }
+      ],
+      "observed_indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "order_id": 1
+          },
+          "name": "uq_review_order",
+          "unique": true
+        },
+        {
+          "v": 2,
+          "key": {
+            "branch_id": 1,
+            "created_at": 1
+          },
+          "name": "ix_review_branch_time"
+        },
+        {
+          "v": 2,
+          "key": {
+            "rating": 1,
+            "tags": 1
+          },
+          "name": "ix_review_rating_tags"
+        }
+      ],
+      "validation_options": {
+        "validationLevel": "strict",
+        "validationAction": "error"
+      }
+    },
+    "profiles": {
+      "validator_matches": true,
+      "missing_or_different_properties": [],
+      "missing_indexes": [],
+      "observed_indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "customer_id": 1
+          },
+          "name": "customer_id_1",
+          "unique": true
+        }
+      ],
+      "validation_options": {
+        "validationLevel": "strict",
+        "validationAction": "error"
+      }
+    },
+    "external_examples": {
+      "validator_matches": true,
+      "missing_or_different_properties": [],
+      "missing_indexes": [],
+      "observed_indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "source": 1,
+            "source_row": 1
+          },
+          "name": "source_1_source_row_1",
+          "unique": true
+        }
+      ],
+      "validation_options": {
+        "validationLevel": "strict",
+        "validationAction": "error"
+      }
+    }
+  },
+  "limits": "Compares columns, nullability, PK, FK targets, declared unique/index keys and normalized checks. Actual types/defaults are recorded for inspection, not automatically declared equivalent. Engine-generated FK index names may differ across installations."
+}

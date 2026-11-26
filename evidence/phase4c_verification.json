@@ -1,0 +1,24 @@
+{
+  "checked_at_utc": "2026-11-25T13:40:11.061458+00:00",
+  "checks": {
+    "twenty_operations_30_repetitions": true,
+    "operation_coverage": true,
+    "positive_complete_samples": true,
+    "backend_below_http_each_request": true,
+    "statistics_recomputed": true,
+    "transactional_fixture_integrity": true,
+    "server_plans_present": true,
+    "operational_fingerprints_unchanged": true,
+    "operational_fingerprints_consistent_between_runs": true,
+    "phase4a_counts_match": true,
+    "temporary_cleanup_recorded": true,
+    "temporary_sql_databases_absent_live": true,
+    "temporary_grants_revoked_live": true,
+    "csv_row_counts": true,
+    "report_and_charts_present": true,
+    "no_secret_or_personal_patterns": true
+  },
+  "passed": true,
+  "final_run": "hf_perf_2e5752c29707",
+  "notes": "Live SQL database/grant cleanup checked with root inside MariaDB container; root password not exported."
+}

@@ -1,0 +1,19 @@
+{
+  "verified_at": "2026-11-25T08:56:47.244056+00:00",
+  "yelp": {
+    "url": "https://archive.ics.uci.edu/static/public/331/sentiment+labelled+sentences.zip",
+    "archive_sha256": "afc26626d710899948693e1a61405dce197f57ffa719fa1130d346b4cc095343",
+    "official_member_sha256": "c76468b7b5c6e56a0804d728345c5f84aa2142ddb214420f61cc9cfd4c00d2ea",
+    "local_sha256": "eeb9e1493ffcde9fb838bf8e20ff48ec51bbb349355e5760e02746b707d399d1",
+    "all_lines_match": true,
+    "comparison": "Original line content/order preserved; newline encoding ignored."
+  },
+  "nea": {
+    "url": "https://data.gov.sg/api/action/datastore_search?resource_id=d_68a42f09f350881996d83f9cd73ab02f&limit=1000",
+    "response_sha256": "4830395c35d049a71fbe071edf8ac65969854f06a276bc811da1d8d3b8450d2b",
+    "local_sha256": "63ceb8eff5de2aee9fe42fd6312d8b186e7e3c505ea6eaecb265e2bd3f01a9b7",
+    "official_rows": 107,
+    "local_rows": 107,
+    "all_records_match": true
+  }
+}
