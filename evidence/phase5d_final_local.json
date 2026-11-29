@@ -1,0 +1,28 @@
+{
+  "all_unchanged": true,
+  "baseline_file_name": "phase4c_raw_hf_perf_2e5752c29707.json",
+  "checked_at_utc": "2026-11-25T16:36:45.342394+00:00",
+  "local_mongodb_collections_compared": 3,
+  "local_mongodb_content_equal": {
+    "external_examples": true,
+    "profiles": true,
+    "reviews": true
+  },
+  "mariadb_content_equal": {
+    "branch_stock": true,
+    "branches": true,
+    "customers": true,
+    "ingredients": true,
+    "loyalty_adjustments": true,
+    "loyalty_transactions": true,
+    "menu_items": true,
+    "order_lines": true,
+    "orders": true,
+    "recipe_components": true,
+    "stock_adjustments": true,
+    "stock_movements": true,
+    "stock_receipts": true,
+    "users": true
+  },
+  "mariadb_tables_compared": 14
+}

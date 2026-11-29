@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-11-25T13:10:07.961561+00:00",
+  "configuration_collected_at_utc": "2026-11-25T13:09:54.211703+00:00",
+  "baseline": "database/documentation/phase3-preservation.json",
+  "checks": {
+    "all_artifacts_nonempty": true,
+    "fourteen_sql_tables": true,
+    "three_mongo_collections": true,
+    "sql_counts_match_phase3": true,
+    "mongo_counts_match_phase3": true,
+    "sql_indexes_present_for_every_table": true,
+    "mongo_indexes_and_validators_present": true,
+    "timestamps_present": true,
+    "no_secret_or_email_patterns_in_artifacts": true
+  },
+  "passed": true,
+  "note": "Count equality supports preservation; this phase did not compute fresh record-content hashes."
+}

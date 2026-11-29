@@ -1,0 +1,27 @@
+{
+  "checked_at_utc": "2026-11-29T05:52:51.161937+00:00",
+  "srv_query_exit_code": 0,
+  "discovered_nodes": 3,
+  "node_checks": [
+    {
+      "tcp_ok": true,
+      "verified_tls_ok": false,
+      "error_class": "SSLError",
+      "tls_error_reason": "TLSV1_ALERT_INTERNAL_ERROR"
+    },
+    {
+      "tcp_ok": true,
+      "verified_tls_ok": false,
+      "error_class": "SSLError",
+      "tls_error_reason": "TLSV1_ALERT_INTERNAL_ERROR"
+    },
+    {
+      "tcp_ok": true,
+      "verified_tls_ok": false,
+      "error_class": "SSLError",
+      "tls_error_reason": "TLSV1_ALERT_INTERNAL_ERROR"
+    }
+  ],
+  "all_nodes_tls_ok": false,
+  "read_only": true
+}

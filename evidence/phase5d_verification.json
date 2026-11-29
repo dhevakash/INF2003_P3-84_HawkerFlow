@@ -1,0 +1,22 @@
+{
+  "checked_at_utc": "2026-11-25T16:39:37.806561+00:00",
+  "checks": {
+    "all_runs_passed": true,
+    "five_warmups_thirty_measured": true,
+    "temporary_cleanup": true,
+    "operational_preservation": true,
+    "fixture_equivalence": true,
+    "same_operational_fingerprints_as_phase5c": true,
+    "complete_measurement_rows": true,
+    "plan_evidence_present": true,
+    "server_status_limitation_recorded": true,
+    "atlas_explain_available": true,
+    "final_local_atlas_consistent": true,
+    "final_mariadb_and_local_mongo_unchanged": true,
+    "default_local_app_healthy": true
+  },
+  "passed": true,
+  "raw_rows": 1320,
+  "statistics_rows": 44,
+  "plan_rows": 18
+}

@@ -9,6 +9,11 @@ entry points. All links below point to actual existing files; no screenshot
 is claimed. The [Phase 5E verifier](phase5e_evidence_verification.json)
 checks the saved measurement sources and statistics.
 
+Teammates can use [the setup/presentation guide](../docs/TEAM_SETUP.md) and
+[README](../README.md) to run the local demo safely. AWS deployment is paused;
+the [Phase 7D checkpoint](PHASE7D_DEPLOYMENT_STATUS.md) is a partial server audit,
+not proof of public application deployment.
+
 ## Eight database diagrams
 
 | Figure | Report-ready vector | High-resolution raster | Editable source |
@@ -32,7 +37,7 @@ scope. The full ERD is best used enlarged; focused diagrams fit normal pages.
 |---|---|---|
 | 4B | [Scalability](phase4b_scalability.svg), [index effect](phase4b_index_effect.svg) | [360 raw samples](phase4b_raw_measurements.csv), [12 statistical rows](phase4b_statistics.csv), [plans/storage](phase4b_plan_summary.csv), [verification](phase4b_verification.json), three `benchmark_{1000,10000,100000}_*.json` raw runs |
 | 4C | [CRUD](phase4c_crud.svg), [analytics](phase4c_analytics.svg), [API latency](phase4c_api.svg) | [780 layer observations](phase4c_raw_measurements.csv), [26 statistical rows](phase4c_latency_statistics.csv), [seven server diagnostics](phase4c_server_plans.csv), [final raw JSON](phase4c_raw_hf_perf_2e5752c29707.json), [verification](phase4c_verification.json) |
-| 5D | [Operations](phase5d_operations.svg), [API latency](phase5d_api.svg), [scalability](phase5d_scalability.svg) | [1,320 layer observations](phase5d_raw_measurements.csv), [44 statistical rows](phase5d_statistics.csv), [18 plan rows](phase5d_plan_summary.csv), [operations raw JSON](phase5d_operations.json), `phase5d_scale_{1000,10000,100000}.json`, [verification](phase5d_verification.json) |
+| 5D | [Operations](phase5d_operations.svg), [API latency](phase5d_api.svg), [scalability](phase5d_scalability.svg) | [1,320 layer observations](phase5d_raw_measurements.csv), [44 statistical rows](phase5d_statistics.csv), [18 plan rows](phase5d_plan_summary.csv), [operations raw JSON](phase5d_operations.json), [1k](phase5d_scale_1000.json)/[10k](phase5d_scale_10000.json)/[100k](phase5d_scale_100000.json) raw scalability runs, [verification](phase5d_verification.json) |
 | 5E consolidation | Existing figures reused | [82-row normalized statistics](phase5e_latency_statistics.csv), [2,460-observation cross-check and source hashes](phase5e_evidence_verification.json) |
 
 The three detailed methods/results reports are
@@ -117,6 +122,19 @@ The phase completion/verification reports are
 [Feedback Insights UI](feedback-insights-ui-tests.txt) and
 [Phase 5C backend](phase5c_pytest.txt). Read each report's skipped-test and
 environment limitations; a passed suite is not a production deployment test.
+
+Later preparation and intentional dataset changes:
+[7A production security](PHASE7A_COMPLETION.md),
+[7B backup rehearsal](PHASE7B_COMPLETION.md),
+[7B.1 authentication](PHASE7B1_COMPLETION.md),
+[customer names](CUSTOMER_NAME_RECONCILIATION.md),
+[customer emails](CUSTOMER_EMAIL_RECONCILIATION.md),
+[email preservation summary](customer_emails_preservation.json),
+[field-level email verification](customer_emails_verification.json),
+[ARM64 compatibility](PHASE7C_COMPATIBILITY_AUDIT.md),
+[ARM64 metadata](phase7c_arm64_compatibility.json),
+[ARM64 verification](phase7c_verification.json),
+[AWS deployment checkpoint](PHASE7D_DEPLOYMENT_STATUS.md).
 
 **Package boundary:** Do not include the actual `backups/` archives,
 `secrets/`, `.env`, Docker volumes, credentials, passwords, JWT material,

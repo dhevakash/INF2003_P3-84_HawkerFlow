@@ -1,0 +1,880 @@
+{
+  "collected_at_utc": "2026-11-26T11:16:18.648704+00:00",
+  "target": "Ubuntu 24.04 arm64 host; CPython 3.12 glibc Linux container",
+  "method": "Docker registry manifests and PyPI JSON metadata only; no wheel download/build/runtime test",
+  "requirements_lock_sha256": "75515118fbd8a9d6dc2a9583aab81e620ded47298eaabd5f171fb9cc589e0f26",
+  "images": [
+    {
+      "image": "python:3.12-slim",
+      "command": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "inspect",
+        "--raw",
+        "python:3.12-slim"
+      ],
+      "status": "checked",
+      "platforms": [
+        {
+          "digest": "sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217",
+          "platform": {
+            "architecture": "amd64",
+            "os": "linux"
+          },
+          "version": "3.12.16-slim-trixie"
+        },
+        {
+          "digest": "sha256:3f059b963e35e6fcd80a288d728ccac252f7a0de16cdc0922896920a7af29660",
+          "platform": {
+            "architecture": "arm",
+            "os": "linux",
+            "variant": "v5"
+          },
+          "version": "3.12.16-slim-trixie"
+        },
+        {
+          "digest": "sha256:396d12c5069722c171dceb76302d27883c5bca3c7eafeadf4976bc9816368ffb",
+          "platform": {
+            "architecture": "arm",
+            "os": "linux",
+            "variant": "v7"
+          },
+          "version": "3.12.16-slim-trixie"
+        },
+        {
+          "digest": "sha256:d85015f061f0c189e6cc615135bf107d344b9eedcfaaf9d13c45aca0377c6a35",
+          "platform": {
+            "architecture": "arm64",
+            "os": "linux",
+            "variant": "v8"
+          },
+          "version": "3.12.16-slim-trixie"
+        },
+        {
+          "digest": "sha256:e135dd05bcfc574a593c68183a77e58b24bd3753c81262a644603e52a3134a30",
+          "platform": {
+            "architecture": "386",
+            "os": "linux"
+          },
+          "version": "3.12.16-slim-trixie"
+        },
+        {
+          "digest": "sha256:916d9f5fca009a95d591ee72fb758d75758923ae9fac57df3899b08eec73cfb4",
+          "platform": {
+            "architecture": "ppc64le",
+            "os": "linux"
+          },
+          "version": "3.12.16-slim-trixie"
+        },
+        {
+          "digest": "sha256:78d3d1c609af3da31986279eff97925752f4a5ffc7a20d9f6cd9b437bc368cee",
+          "platform": {
+            "architecture": "riscv64",
+            "os": "linux"
+          },
+          "version": "3.12.16-slim-trixie"
+        },
+        {
+          "digest": "sha256:77346265aa7a0a79d3928ca7caaeeb36a3c94ddb0b4126b68d2583c9b62a90b0",
+          "platform": {
+            "architecture": "s390x",
+            "os": "linux"
+          },
+          "version": "3.12.16-slim-trixie"
+        }
+      ],
+      "arm64_available": true,
+      "manifest_sha256": "191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b",
+      "source": "https://hub.docker.com/_/python"
+    },
+    {
+      "image": "mariadb:11.4",
+      "command": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "inspect",
+        "--raw",
+        "mariadb:11.4"
+      ],
+      "status": "checked",
+      "platforms": [
+        {
+          "digest": "sha256:9c8b5172fa219e01913060f26c5498029999657fb9b7e7bbd0ca9e87f51020e2",
+          "platform": {
+            "architecture": "amd64",
+            "os": "linux"
+          },
+          "version": "11.4.13-noble"
+        },
+        {
+          "digest": "sha256:22f804c5522814840a1a6659267e4f61359834f96ef387e9f703f638fe1b708f",
+          "platform": {
+            "architecture": "arm64",
+            "os": "linux",
+            "variant": "v8"
+          },
+          "version": "11.4.13-noble"
+        },
+        {
+          "digest": "sha256:edb38604615437f9d9c23f58e9d66959396ab8ae7d0fa99f8d0f3ae40a3c4d4a",
+          "platform": {
+            "architecture": "ppc64le",
+            "os": "linux"
+          },
+          "version": "11.4.13-noble"
+        },
+        {
+          "digest": "sha256:cd5a953799431da6c78149893f2c67f0fb1fb1f830b06967849e4858d03ddcc8",
+          "platform": {
+            "architecture": "s390x",
+            "os": "linux"
+          },
+          "version": "11.4.13-noble"
+        }
+      ],
+      "arm64_available": true,
+      "manifest_sha256": "a8992b5e5404d11e03c54a31d0c1bdea3fd116d283aa6d1a627551f29045309b",
+      "source": "https://hub.docker.com/_/mariadb"
+    }
+  ],
+  "packages": [
+    {
+      "name": "annotated-doc",
+      "version": "0.0.5",
+      "source": "https://pypi.org/pypi/annotated-doc/0.0.5/json",
+      "requires_python": ">=3.9",
+      "requires_dist": null,
+      "universal_wheels": [
+        "annotated_doc-0.0.5-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "source": "https://pypi.org/pypi/annotated-types/0.8.0/json",
+      "requires_python": ">=3.10",
+      "requires_dist": null,
+      "universal_wheels": [
+        "annotated_types-0.8.0-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "anyio",
+      "version": "4.15.1",
+      "source": "https://pypi.org/pypi/anyio/4.15.1/json",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "exceptiongroup>=1.0.2; python_version < \"3.11\"",
+        "idna>=2.8",
+        "typing_extensions>=4.16.0; python_version < \"3.15\"",
+        "trio>=0.32.0; extra == \"trio\""
+      ],
+      "universal_wheels": [
+        "anyio-4.15.1-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "certifi",
+      "version": "2026.10.23",
+      "source": "https://pypi.org/pypi/certifi/2026.10.23/json",
+      "requires_python": ">=3.7",
+      "requires_dist": null,
+      "universal_wheels": [
+        "certifi-2026.10.23-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "source": "https://pypi.org/pypi/charset-normalizer/3.5.3/json",
+      "requires_python": ">=3.7",
+      "requires_dist": null,
+      "universal_wheels": [
+        "charset_normalizer-3.5.3-py3-none-any.whl"
+      ],
+      "arm64_wheels": [
+        "charset_normalizer-3.5.3-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+        "charset_normalizer-3.5.3-cp37-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl"
+      ],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "click",
+      "version": "8.5.0",
+      "source": "https://pypi.org/pypi/click/8.5.0/json",
+      "requires_python": ">=3.10",
+      "requires_dist": null,
+      "universal_wheels": [
+        "click-8.5.0-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "dnspython",
+      "version": "2.9.1",
+      "source": "https://pypi.org/pypi/dnspython/2.9.1/json",
+      "requires_python": ">=3.11",
+      "requires_dist": [
+        "black>=26.5; extra == \"dev\"",
+        "coverage>=7.15; extra == \"dev\"",
+        "hypercorn>=0.18.0; extra == \"dev\"",
+        "pyright>=1.1.411; extra == \"dev\"",
+        "pytest>=9.1; extra == \"dev\"",
+        "pytest-cov>=7.1; extra == \"dev\"",
+        "quart-trio>=0.12.0; extra == \"dev\"",
+        "ruff>=0.16.0; extra == \"dev\"",
+        "sphinx>=9.1.0; python_full_version >= \"3.12\" and extra == \"dev\"",
+        "sphinx-rtd-theme>=3.1.0; python_full_version >= \"3.12\" and extra == \"dev\"",
+        "trustme>=1.2.1; extra == \"dev\"",
+        "ty>=0.0.85; extra == \"dev\"",
+        "cryptography>=50; extra == \"dnssec\"",
+        "httpcore2>=2.13; extra == \"doh\"",
+        "httpx2>=2.13; extra == \"doh\"",
+        "h2>=4.4; extra == \"doh\"",
+        "aioquic>=1.3.0; extra == \"doq\"",
+        "idna>=3.20; extra == \"idna\"",
+        "trio>=0.34; extra == \"trio\"",
+        "wmi>=1.5.1; sys_platform == \"win32\" and extra == \"wmi\""
+      ],
+      "universal_wheels": [
+        "dnspython-2.9.1-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "fastapi",
+      "version": "0.162.0",
+      "source": "https://pypi.org/pypi/fastapi/0.162.0/json",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "starlette>=0.46.0",
+        "pydantic>=2.9.0",
+        "typing-extensions>=4.8.0",
+        "typing-inspection>=0.4.2",
+        "annotated-doc>=0.0.2",
+        "opentelemetry-api>=1.44.0",
+        "opentelemetry-sdk>=1.44.0; extra == \"opentelemetry\"",
+        "opentelemetry-exporter-otlp-proto-http>=1.44.0; extra == \"opentelemetry\"",
+        "opentelemetry-sdk>=1.44.0; extra == \"standard\"",
+        "opentelemetry-exporter-otlp-proto-http>=1.44.0; extra == \"standard\"",
+        "fastapi-cli[standard]>=0.0.32; extra == \"standard\"",
+        "fastar>=0.9.0; extra == \"standard\"",
+        "httpx<1.0.0,>=0.23.0; extra == \"standard\"",
+        "httpx2>=2.0.0; extra == \"standard\"",
+        "jinja2>=3.1.5; extra == \"standard\"",
+        "python-multipart>=0.0.18; extra == \"standard\"",
+        "email-validator>=2.0.0; extra == \"standard\"",
+        "uvicorn[standard]>=0.12.0; extra == \"standard\"",
+        "pydantic-settings>=2.0.0; extra == \"standard\"",
+        "pydantic-extra-types>=2.0.0; extra == \"standard\"",
+        "opentelemetry-sdk>=1.44.0; extra == \"standard-no-fastapi-cloud-cli\"",
+        "opentelemetry-exporter-otlp-proto-http>=1.44.0; extra == \"standard-no-fastapi-cloud-cli\"",
+        "fastapi-cli[standard-no-fastapi-cloud-cli]>=0.0.32; extra == \"standard-no-fastapi-cloud-cli\"",
+        "httpx<1.0.0,>=0.23.0; extra == \"standard-no-fastapi-cloud-cli\"",
+        "httpx2>=2.0.0; extra == \"standard-no-fastapi-cloud-cli\"",
+        "jinja2>=3.1.5; extra == \"standard-no-fastapi-cloud-cli\"",
+        "python-multipart>=0.0.18; extra == \"standard-no-fastapi-cloud-cli\"",
+        "email-validator>=2.0.0; extra == \"standard-no-fastapi-cloud-cli\"",
+        "uvicorn[standard]>=0.12.0; extra == \"standard-no-fastapi-cloud-cli\"",
+        "pydantic-settings>=2.0.0; extra == \"standard-no-fastapi-cloud-cli\"",
+        "pydantic-extra-types>=2.0.0; extra == \"standard-no-fastapi-cloud-cli\"",
+        "opentelemetry-sdk>=1.44.0; extra == \"all\"",
+        "opentelemetry-exporter-otlp-proto-http>=1.44.0; extra == \"all\"",
+        "fastapi-cli[standard]>=0.0.32; extra == \"all\"",
+        "httpx<1.0.0,>=0.23.0; extra == \"all\"",
+        "httpx2>=2.0.0; extra == \"all\"",
+        "jinja2>=3.1.5; extra == \"all\"",
+        "python-multipart>=0.0.18; extra == \"all\"",
+        "itsdangerous>=1.1.0; extra == \"all\"",
+        "pyyaml>=5.3.1; extra == \"all\"",
+        "email-validator>=2.0.0; extra == \"all\"",
+        "uvicorn[standard]>=0.12.0; extra == \"all\"",
+        "pydantic-settings>=2.0.0; extra == \"all\"",
+        "pydantic-extra-types>=2.0.0; extra == \"all\""
+      ],
+      "universal_wheels": [
+        "fastapi-0.162.0-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "greenlet",
+      "version": "3.5.6",
+      "source": "https://pypi.org/pypi/greenlet/3.5.6/json",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "Sphinx; extra == \"docs\"",
+        "furo; extra == \"docs\"",
+        "objgraph; extra == \"test\"",
+        "psutil; extra == \"test\"",
+        "setuptools; extra == \"test\""
+      ],
+      "universal_wheels": [],
+      "arm64_wheels": [
+        "greenlet-3.5.6-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl"
+      ],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "source": "https://pypi.org/pypi/h11/0.16.0/json",
+      "requires_python": ">=3.8",
+      "requires_dist": null,
+      "universal_wheels": [
+        "h11-0.16.0-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "httpcore",
+      "version": "1.0.9",
+      "source": "https://pypi.org/pypi/httpcore/1.0.9/json",
+      "requires_python": ">=3.8",
+      "requires_dist": [
+        "certifi",
+        "h11>=0.16",
+        "anyio<5.0,>=4.0; extra == \"asyncio\"",
+        "h2<5,>=3; extra == \"http2\"",
+        "socksio==1.*; extra == \"socks\"",
+        "trio<1.0,>=0.22.0; extra == \"trio\""
+      ],
+      "universal_wheels": [
+        "httpcore-1.0.9-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "httpx",
+      "version": "0.28.1",
+      "source": "https://pypi.org/pypi/httpx/0.28.1/json",
+      "requires_python": ">=3.8",
+      "requires_dist": [
+        "anyio",
+        "certifi",
+        "httpcore==1.*",
+        "idna",
+        "brotli; platform_python_implementation == \"CPython\" and extra == \"brotli\"",
+        "brotlicffi; platform_python_implementation != \"CPython\" and extra == \"brotli\"",
+        "click==8.*; extra == \"cli\"",
+        "pygments==2.*; extra == \"cli\"",
+        "rich<14,>=10; extra == \"cli\"",
+        "h2<5,>=3; extra == \"http2\"",
+        "socksio==1.*; extra == \"socks\"",
+        "zstandard>=0.18.0; extra == \"zstd\""
+      ],
+      "universal_wheels": [
+        "httpx-0.28.1-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "idna",
+      "version": "3.20",
+      "source": "https://pypi.org/pypi/idna/3.20/json",
+      "requires_python": ">=3.9",
+      "requires_dist": [
+        "ruff>=0.16.0; extra == \"all\"",
+        "mypy>=1.11.2; extra == \"all\"",
+        "ty>=0.0.37; extra == \"all\"",
+        "pytest>=8.3.2; extra == \"all\"",
+        "hypothesis>=6.141.1; extra == \"all\"",
+        "coverage>=7.10.0; extra == \"all\""
+      ],
+      "universal_wheels": [
+        "idna-3.20-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "source": "https://pypi.org/pypi/iniconfig/2.3.1/json",
+      "requires_python": ">=3.10",
+      "requires_dist": null,
+      "universal_wheels": [
+        "iniconfig-2.3.1-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.45.2",
+      "source": "https://pypi.org/pypi/opentelemetry-api/1.45.2/json",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "typing-extensions>=4.5.0"
+      ],
+      "universal_wheels": [
+        "opentelemetry_api-1.45.2-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "packaging",
+      "version": "26.3",
+      "source": "https://pypi.org/pypi/packaging/26.3/json",
+      "requires_python": ">=3.9",
+      "requires_dist": null,
+      "universal_wheels": [
+        "packaging-26.3-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "pluggy",
+      "version": "1.7.0",
+      "source": "https://pypi.org/pypi/pluggy/1.7.0/json",
+      "requires_python": ">=3.10",
+      "requires_dist": null,
+      "universal_wheels": [
+        "pluggy-1.7.0-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.2",
+      "source": "https://pypi.org/pypi/pydantic/2.14.2/json",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "annotated-types>=0.6.0",
+        "pydantic-core==2.50.2",
+        "typing-extensions>=4.16.0",
+        "typing-inspection>=0.4.4",
+        "email-validator>=2.0.0; extra == \"email\"",
+        "tzdata; platform_system == \"Windows\" and extra == \"timezone\""
+      ],
+      "universal_wheels": [
+        "pydantic-2.14.2-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "pydantic_core",
+      "version": "2.50.2",
+      "source": "https://pypi.org/pypi/pydantic_core/2.50.2/json",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "typing-extensions>=4.16.0"
+      ],
+      "universal_wheels": [],
+      "arm64_wheels": [
+        "pydantic_core-2.50.2-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl"
+      ],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "Pygments",
+      "version": "2.21.0",
+      "source": "https://pypi.org/pypi/Pygments/2.21.0/json",
+      "requires_python": ">=3.9",
+      "requires_dist": [
+        "colorama>=0.4.6; extra == \"windows-terminal\""
+      ],
+      "universal_wheels": [
+        "pygments-2.21.0-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "PyJWT",
+      "version": "2.15.1",
+      "source": "https://pypi.org/pypi/PyJWT/2.15.1/json",
+      "requires_python": ">=3.9",
+      "requires_dist": [
+        "typing_extensions>=4.0; python_version < \"3.11\"",
+        "cryptography>=3.4.0; extra == \"crypto\""
+      ],
+      "universal_wheels": [
+        "pyjwt-2.15.1-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "pymongo",
+      "version": "4.19.0",
+      "source": "https://pypi.org/pypi/pymongo/4.19.0/json",
+      "requires_python": ">=3.11",
+      "requires_dist": [
+        "dnspython<3.0.0,>=2.7.0",
+        "pymongo-auth-aws<2.0.0,>=1.3.0; extra == \"aws\"",
+        "furo==2025.12.19; extra == \"docs\"",
+        "readthedocs-sphinx-search~=0.3; extra == \"docs\"",
+        "sphinx-autobuild>=2024.10.3; extra == \"docs\"",
+        "sphinx-rtd-theme<4,>=3.1.0; extra == \"docs\"",
+        "sphinx<9,>=5.3; extra == \"docs\"",
+        "sphinxcontrib-shellcheck<2,>=1.1.2; extra == \"docs\"",
+        "certifi>=2023.7.22; (os_name == \"nt\" or sys_platform == \"darwin\") and extra == \"encryption\"",
+        "pymongo-auth-aws<2.0.0,>=1.3.0; extra == \"encryption\"",
+        "pymongocrypt<2.0.0,>=1.18.1; extra == \"encryption\"",
+        "pykerberos>=1.2.4; os_name != \"nt\" and extra == \"gssapi\"",
+        "winkerberos>=0.12.2; os_name == \"nt\" and extra == \"gssapi\"",
+        "certifi>=2023.7.22; (os_name == \"nt\" or sys_platform == \"darwin\") and extra == \"ocsp\"",
+        "cryptography>=47.0.0; extra == \"ocsp\"",
+        "pyopenssl>=26.2.0; extra == \"ocsp\"",
+        "requests<3.0,>=2.23.0; extra == \"ocsp\"",
+        "service-identity>=24.2.0; extra == \"ocsp\"",
+        "python-snappy>=0.7.3; extra == \"snappy\"",
+        "importlib-metadata>=7.0; python_version < \"3.13\" and extra == \"test\"",
+        "pytest-asyncio>=0.24.0; extra == \"test\"",
+        "pytest>=8.2; extra == \"test\"",
+        "backports-zstd>=1.0.0; python_version < \"3.14\" and extra == \"zstd\""
+      ],
+      "universal_wheels": [],
+      "arm64_wheels": [
+        "pymongo-4.19.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl"
+      ],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "PyMySQL",
+      "version": "1.2.3",
+      "source": "https://pypi.org/pypi/PyMySQL/1.2.3/json",
+      "requires_python": ">=3.9",
+      "requires_dist": [
+        "cryptography>=46.0.7; extra == \"rsa\"",
+        "PyNaCl>=1.6.2; extra == \"ed25519\""
+      ],
+      "universal_wheels": [
+        "pymysql-1.2.3-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "pytest",
+      "version": "9.2.0",
+      "source": "https://pypi.org/pypi/pytest/9.2.0/json",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "colorama>=0.4; sys_platform == \"win32\"",
+        "exceptiongroup>=1; python_version < \"3.11\"",
+        "iniconfig>=2",
+        "packaging>=24",
+        "pluggy<2,>=1.6",
+        "pygments>=2.15",
+        "tomli>=2; python_version < \"3.11\"",
+        "argcomplete; extra == \"dev\"",
+        "asynctest; python_version < \"3.11\" and extra == \"dev\"",
+        "attrs>=23.1; extra == \"dev\"",
+        "coverage>=7.5; extra == \"dev\"",
+        "hypothesis>=6.75; extra == \"dev\"",
+        "mock; extra == \"dev\"",
+        "numpy>=1.26; extra == \"dev\"",
+        "pexpect>=4.9; extra == \"dev\"",
+        "pytest-xdist>=3.5; extra == \"dev\"",
+        "pyyaml; extra == \"dev\"",
+        "requests; extra == \"dev\"",
+        "setuptools; extra == \"dev\"",
+        "xmlschema; extra == \"dev\""
+      ],
+      "universal_wheels": [
+        "pytest-9.2.0-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "python-dotenv",
+      "version": "1.2.4",
+      "source": "https://pypi.org/pypi/python-dotenv/1.2.4/json",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "click>=5.0; extra == \"cli\""
+      ],
+      "universal_wheels": [
+        "python_dotenv-1.2.4-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "source": "https://pypi.org/pypi/requests/2.34.2/json",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "charset_normalizer<4,>=2",
+        "idna<4,>=2.5",
+        "urllib3<3,>=1.26",
+        "certifi>=2023.5.7",
+        "PySocks!=1.5.7,>=1.5.6; extra == \"socks\"",
+        "chardet<8,>=3.0.2; extra == \"use-chardet-on-py3\""
+      ],
+      "universal_wheels": [
+        "requests-2.34.2-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "SQLAlchemy",
+      "version": "2.0.55",
+      "source": "https://pypi.org/pypi/SQLAlchemy/2.0.55/json",
+      "requires_python": ">=3.7",
+      "requires_dist": [
+        "importlib-metadata; python_version < \"3.8\"",
+        "greenlet>=1; platform_machine == \"aarch64\" or (platform_machine == \"ppc64le\" or (platform_machine == \"x86_64\" or (platform_machine == \"amd64\" or (platform_machine == \"AMD64\" or (platform_machine == \"win32\" or platform_machine == \"WIN32\")))))",
+        "typing-extensions>=4.6.0",
+        "greenlet>=1; extra == \"asyncio\"",
+        "mypy>=0.910; extra == \"mypy\"",
+        "pyodbc; extra == \"mssql\"",
+        "pymssql; extra == \"mssql-pymssql\"",
+        "pyodbc; extra == \"mssql-pyodbc\"",
+        "mysqlclient>=1.4.0; extra == \"mysql\"",
+        "mysql-connector-python; extra == \"mysql-connector\"",
+        "mariadb!=1.1.10,!=1.1.2,!=1.1.5,>=1.0.1; extra == \"mariadb-connector\"",
+        "cx_oracle>=8; extra == \"oracle\"",
+        "oracledb>=1.0.1; extra == \"oracle-oracledb\"",
+        "psycopg2>=2.7; extra == \"postgresql\"",
+        "pg8000>=1.29.1; extra == \"postgresql-pg8000\"",
+        "greenlet>=1; extra == \"postgresql-asyncpg\"",
+        "asyncpg; extra == \"postgresql-asyncpg\"",
+        "psycopg2-binary; extra == \"postgresql-psycopg2binary\"",
+        "psycopg2cffi; extra == \"postgresql-psycopg2cffi\"",
+        "psycopg>=3.0.7; extra == \"postgresql-psycopg\"",
+        "psycopg[binary]>=3.0.7; extra == \"postgresql-psycopgbinary\"",
+        "pymysql; extra == \"pymysql\"",
+        "greenlet>=1; extra == \"aiomysql\"",
+        "aiomysql>=0.2.0; extra == \"aiomysql\"",
+        "greenlet>=1; extra == \"aioodbc\"",
+        "aioodbc; extra == \"aioodbc\"",
+        "greenlet>=1; extra == \"asyncmy\"",
+        "asyncmy>=0.2.12; extra == \"asyncmy\"",
+        "greenlet>=1; extra == \"aiosqlite\"",
+        "aiosqlite; extra == \"aiosqlite\"",
+        "typing_extensions!=3.10.0.1; extra == \"aiosqlite\"",
+        "sqlcipher3_binary; extra == \"sqlcipher\""
+      ],
+      "universal_wheels": [
+        "sqlalchemy-2.0.55-py3-none-any.whl"
+      ],
+      "arm64_wheels": [
+        "sqlalchemy-2.0.55-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl"
+      ],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "starlette",
+      "version": "1.10.0",
+      "source": "https://pypi.org/pypi/starlette/1.10.0/json",
+      "requires_python": ">=3.11",
+      "requires_dist": [
+        "anyio<5,>=4.0.0",
+        "typing-extensions>=4.10.0; python_version < \"3.13\"",
+        "httpx2>=2.0.0; extra == \"full\"",
+        "httpx<0.29.0,>=0.27.0; extra == \"full\"",
+        "itsdangerous; extra == \"full\"",
+        "jinja2; extra == \"full\"",
+        "opentelemetry-api; extra == \"full\"",
+        "python-multipart>=0.0.18; extra == \"full\"",
+        "pyyaml; extra == \"full\""
+      ],
+      "universal_wheels": [
+        "starlette-1.10.0-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.4",
+      "source": "https://pypi.org/pypi/typing-inspection/0.4.4/json",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "typing-extensions>=4.15.0"
+      ],
+      "universal_wheels": [
+        "typing_inspection-0.4.4-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "source": "https://pypi.org/pypi/typing_extensions/4.16.0/json",
+      "requires_python": ">=3.9",
+      "requires_dist": null,
+      "universal_wheels": [
+        "typing_extensions-4.16.0-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0",
+      "source": "https://pypi.org/pypi/urllib3/2.8.0/json",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "brotli>=1.2.0; platform_python_implementation == \"CPython\" and extra == \"brotli\"",
+        "brotlicffi>=1.2.0.0; platform_python_implementation != \"CPython\" and extra == \"brotli\"",
+        "h2<5,>=4; extra == \"h2\"",
+        "pysocks!=1.5.7,<2.0,>=1.5.6; extra == \"socks\"",
+        "backports-zstd>=1.0.0; python_version < \"3.14\" and extra == \"zstd\""
+      ],
+      "universal_wheels": [
+        "urllib3-2.8.0-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.54.0",
+      "source": "https://pypi.org/pypi/uvicorn/0.54.0/json",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "click>=7.0",
+        "h11>=0.8",
+        "typing-extensions>=4.0; python_version < \"3.11\"",
+        "httptools>=0.8.0; extra == \"standard\"",
+        "python-dotenv>=0.13; extra == \"standard\"",
+        "pyyaml>=5.1; extra == \"standard\"",
+        "uvloop>=0.15.1; (sys_platform != \"win32\" and (sys_platform != \"cygwin\" and platform_python_implementation != \"PyPy\")) and extra == \"standard\"",
+        "watchfiles>=0.20; extra == \"standard\"",
+        "websockets>=13.0; extra == \"standard\""
+      ],
+      "universal_wheels": [
+        "uvicorn-0.54.0-py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    },
+    {
+      "name": "vaderSentiment",
+      "version": "3.3.2",
+      "source": "https://pypi.org/pypi/vaderSentiment/3.3.2/json",
+      "requires_python": "",
+      "requires_dist": null,
+      "universal_wheels": [
+        "vaderSentiment-3.3.2-py2.py3-none-any.whl"
+      ],
+      "arm64_wheels": [],
+      "status": "wheel_available",
+      "has_source_distribution": true
+    }
+  ],
+  "app_native_binary_files": [],
+  "local_checks": {
+    "source_sha256": {
+      "Dockerfile.production": "f54c6df05862aaedea8b24a0caf3a11eae795467b30ba5b6d52d0a268f17d471",
+      "compose.production.yaml": "6a38d8c699ece62ea8ea011d0f202ea4686534ef2f5e3860988cc8199f635211",
+      "app/routes.py": "64c85c80b1b159a8e597136dd520a3b26b71688b96a84fea4efece5d38460697",
+      "app/main.py": "8f98321c837b5814e31ac20e0aec755159053d16f4b5f5f511d20c9dd0f6d7f1",
+      "app/auth.py": "be1ce725a81ba466d80e6405dd984ab8a20779c94f3acf695eda698e62a9f161",
+      "app/static/app.js": "0658cab811a798504c9ab0d32b76ceafa10d72d96a5a3602d6b797caf648cf51",
+      "deployment/nginx/hawkerflow.conf.template": "ad25844397d0cd8721f1ba9bce753990a57a98740c23427534acb334e4f90413"
+    },
+    "static_checks": {
+      "production_environment_selected": true,
+      "production_cookie_secure": true,
+      "production_cookie_httponly": true,
+      "production_cookie_samesite_strict": true,
+      "cookie_api_path": true,
+      "frontend_restores_session": true,
+      "nginx_overwrites_forwarded_scheme": true,
+      "backend_loopback_publish": true,
+      "no_forced_amd64_platform": true
+    },
+    "post_email_backup": {
+      "status": "verified_existing_archive_files",
+      "reference": "backups\\phase7b_manifest_20261126T025814Z.json",
+      "finished_at_utc": "2026-11-26T02:58:15.783018+00:00",
+      "archives": {
+        "mariadb": {
+          "bytes": 125699,
+          "sha256": "9a0f11ac84c8c807893fb12ad6574ae2744491cc64521ef7d0e458a43075b679",
+          "checksum_matches": true
+        },
+        "mongodb": {
+          "bytes": 98921,
+          "sha256": "2a4817762f9b3c1622dec3125c8f8a6ab7406536c3b3eeca330728784b5a5c21",
+          "checksum_matches": true
+        }
+      }
+    },
+    "existing_email_preservation_evidence": {
+      "changed_sql_tables": [
+        "customers",
+        "users"
+      ],
+      "customer_count_after": 50,
+      "customer_count_before": 50,
+      "mongo_document_counts": {
+        "external_examples": 1000,
+        "profiles": 50,
+        "reviews": 40
+      },
+      "mongo_unchanged": true,
+      "passed": true,
+      "sql_schema_unchanged": true,
+      "sql_table_count": 14,
+      "user_count_after": 54,
+      "user_count_before": 54
+    }
+  },
+  "summary": {
+    "pinned_packages": 33,
+    "wheel_available": 33,
+    "unresolved": []
+  }
+}

@@ -21,7 +21,7 @@ The supplied filename differs from the archive's `yelp_labelled.txt`; all origin
 
 Contains information from [List of Government Markets Hawker Centres, NEA](https://data.gov.sg/datasets/d_68a42f09f350881996d83f9cd73ab02f/view), accessed and verified on 25 November 2026, made available under the [Singapore Open Data Licence version 1.0](https://data.gov.sg/open-data-licence). The catalogue describes January-September 2016 data, last updated 6 June 2024. This is not a current census of centres.
 
-All 107 supplied records, including source identifiers and addresses, match the official API response. All 107 source IDs and names are distinct. The CSV is reference data, not 107 fictional business branches. The five existing SQL addresses match Adam Road, Amoy Street, Bedok, Beo Crescent and Berseh exactly. Actual local branch names remain `HawkerFlow Demo 1` through `HawkerFlow Demo 5`; no names or records were changed. See [branch mappings](../evidence/dataset_integration.json).
+All 107 supplied records, including source identifiers and addresses, matched the official API response at verification. All 107 source IDs and names are distinct. The CSV is reference data, not 107 fictional business branches. The five SQL addresses match Adam Road, Amoy Street, Bedok, Beo Crescent and Berseh exactly. The Phase 1 snapshot retained the then-existing numbered branch names; current seed definitions use fictional named kitchens. Treat the historical snapshot as dated evidence rather than a statement of every installation's current display names. See [branch mappings](../evidence/dataset_integration.json).
 
 ## Synthetic operational records
 

@@ -1,0 +1,551 @@
+{
+  "started_at_utc": "2026-11-25T16:17:02.435836+00:00",
+  "target": "isolated_atlas_app",
+  "before": {
+    "reviews": {
+      "count": 40,
+      "fingerprint_sha256": "f7043f261af06ed02125de1b82eaed5a343b9dffc19cbea1d1fcb69662acfca1"
+    },
+    "profiles": {
+      "count": 50,
+      "fingerprint_sha256": "7bfd0315001b6844fe23428272b86d3c5dc843db5ab4d8ab5cb982862c92cbcd"
+    },
+    "external_examples": {
+      "count": 1000,
+      "fingerprint_sha256": "11b287e2bcb0cf1eb395dc09c0555191738cf182dc0c505351f6d3a3d28a7992"
+    }
+  },
+  "checks": [
+    {
+      "check": "atlas_health_http",
+      "observed": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "check": "atlas_sql_connected",
+      "observed": "connected",
+      "expected": "connected",
+      "passed": true
+    },
+    {
+      "check": "atlas_mongo_connected",
+      "observed": "connected",
+      "expected": "connected",
+      "passed": true
+    },
+    {
+      "check": "anonymous_reviews_denied",
+      "observed": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "check": "customer_feedback_status",
+      "observed": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "check": "customer_feedback_nonempty",
+      "observed": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "check": "customer_feedback_ownership",
+      "observed": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "check": "shared_reviews_status",
+      "observed": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "check": "shared_reviews_count",
+      "observed": 40,
+      "expected": 40,
+      "passed": true
+    },
+    {
+      "check": "shared_reviews_private_fields_absent",
+      "observed": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "check": "customer_preferences_status",
+      "observed": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "check": "customer_preferences_owner",
+      "observed": 25,
+      "expected": 25,
+      "passed": true
+    },
+    {
+      "check": "staff_preferences_denied",
+      "observed": 403,
+      "expected": 403,
+      "passed": true
+    },
+    {
+      "check": "admin_profiles_status",
+      "observed": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "check": "staff_operational_analytics_status",
+      "observed": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "check": "staff_operational_review_count",
+      "observed": 40,
+      "expected": 40,
+      "passed": true
+    },
+    {
+      "check": "staff_operational_sentiment_total",
+      "observed": 40,
+      "expected": 40,
+      "passed": true
+    },
+    {
+      "check": "staff_yelp_status",
+      "observed": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "check": "staff_yelp_total",
+      "observed": 1000,
+      "expected": 1000,
+      "passed": true
+    },
+    {
+      "check": "staff_yelp_evaluated",
+      "observed": 1000,
+      "expected": 1000,
+      "passed": true
+    },
+    {
+      "check": "staff_confusion_total",
+      "observed": 1000,
+      "expected": 1000,
+      "passed": true
+    },
+    {
+      "check": "staff_theme_comparison_total",
+      "observed": 40,
+      "expected": 40,
+      "passed": true
+    },
+    {
+      "check": "staff_metrics_present",
+      "observed": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "check": "admin_operational_analytics_status",
+      "observed": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "check": "admin_operational_review_count",
+      "observed": 40,
+      "expected": 40,
+      "passed": true
+    },
+    {
+      "check": "admin_operational_sentiment_total",
+      "observed": 40,
+      "expected": 40,
+      "passed": true
+    },
+    {
+      "check": "admin_yelp_status",
+      "observed": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "check": "admin_yelp_total",
+      "observed": 1000,
+      "expected": 1000,
+      "passed": true
+    },
+    {
+      "check": "admin_yelp_evaluated",
+      "observed": 1000,
+      "expected": 1000,
+      "passed": true
+    },
+    {
+      "check": "admin_confusion_total",
+      "observed": 1000,
+      "expected": 1000,
+      "passed": true
+    },
+    {
+      "check": "admin_theme_comparison_total",
+      "observed": 40,
+      "expected": 40,
+      "passed": true
+    },
+    {
+      "check": "admin_metrics_present",
+      "observed": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "check": "customer_operational_analytics_denied",
+      "observed": 403,
+      "expected": 403,
+      "passed": true
+    },
+    {
+      "check": "customer_yelp_denied",
+      "observed": 403,
+      "expected": 403,
+      "passed": true
+    },
+    {
+      "check": "filtered_yelp_status",
+      "observed": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "check": "filtered_yelp_count",
+      "observed": 94,
+      "expected": 94,
+      "passed": true
+    },
+    {
+      "check": "filtered_yelp_items",
+      "observed": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "check": "theme_filter_status",
+      "observed": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "check": "theme_filter_count",
+      "observed": 57,
+      "expected": 57,
+      "passed": true
+    },
+    {
+      "check": "theme_filter_items",
+      "observed": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "check": "invalid_yelp_filter_rejected",
+      "observed": 422,
+      "expected": 422,
+      "passed": true
+    },
+    {
+      "check": "other_customer_purchase_creation_denied",
+      "observed": 404,
+      "expected": 404,
+      "passed": true
+    },
+    {
+      "check": "other_customer_purchase_delete_denied",
+      "observed": 404,
+      "expected": 404,
+      "passed": true
+    },
+    {
+      "check": "staff_review_creation_denied",
+      "observed": 403,
+      "expected": 403,
+      "passed": true
+    },
+    {
+      "check": "customer_review_create",
+      "observed": 201,
+      "expected": 201,
+      "passed": true
+    },
+    {
+      "check": "created_review_owner",
+      "observed": 25,
+      "expected": 25,
+      "passed": true
+    },
+    {
+      "check": "created_review_sentiment",
+      "observed": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "check": "customer_review_update",
+      "observed": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "check": "staff_business_reply",
+      "observed": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "check": "customer_reply_denied",
+      "observed": 403,
+      "expected": 403,
+      "passed": true
+    },
+    {
+      "check": "admin_reply_removal",
+      "observed": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "check": "fixture_crud_create",
+      "observed": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "check": "fixture_crud_read",
+      "observed": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "check": "fixture_crud_update",
+      "observed": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "check": "fixture_crud_updated_read",
+      "observed": 2,
+      "expected": 2,
+      "passed": true
+    },
+    {
+      "check": "fixture_crud_delete",
+      "observed": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "check": "temporary_api_review_cleanup",
+      "observed": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "check": "temporary_collection_cleanup",
+      "observed": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "check": "atlas_application_data_preserved",
+      "observed": {
+        "reviews": {
+          "count": 40,
+          "fingerprint_sha256": "f7043f261af06ed02125de1b82eaed5a343b9dffc19cbea1d1fcb69662acfca1"
+        },
+        "profiles": {
+          "count": 50,
+          "fingerprint_sha256": "7bfd0315001b6844fe23428272b86d3c5dc843db5ab4d8ab5cb982862c92cbcd"
+        },
+        "external_examples": {
+          "count": 1000,
+          "fingerprint_sha256": "11b287e2bcb0cf1eb395dc09c0555191738cf182dc0c505351f6d3a3d28a7992"
+        }
+      },
+      "expected": {
+        "reviews": {
+          "count": 40,
+          "fingerprint_sha256": "f7043f261af06ed02125de1b82eaed5a343b9dffc19cbea1d1fcb69662acfca1"
+        },
+        "profiles": {
+          "count": 50,
+          "fingerprint_sha256": "7bfd0315001b6844fe23428272b86d3c5dc843db5ab4d8ab5cb982862c92cbcd"
+        },
+        "external_examples": {
+          "count": 1000,
+          "fingerprint_sha256": "11b287e2bcb0cf1eb395dc09c0555191738cf182dc0c505351f6d3a3d28a7992"
+        }
+      },
+      "passed": true
+    }
+  ],
+  "analytics": {
+    "distribution": [
+      {
+        "_id": "neutral",
+        "count": 245
+      },
+      {
+        "_id": "positive",
+        "count": 505
+      },
+      {
+        "_id": "negative",
+        "count": 250
+      }
+    ],
+    "confusion": [
+      {
+        "_id": {
+          "expected": "positive",
+          "predicted": "positive"
+        },
+        "count": 411
+      },
+      {
+        "_id": {
+          "expected": "negative",
+          "predicted": "neutral"
+        },
+        "count": 171
+      },
+      {
+        "_id": {
+          "expected": "positive",
+          "predicted": "negative"
+        },
+        "count": 15
+      },
+      {
+        "_id": {
+          "expected": "negative",
+          "predicted": "positive"
+        },
+        "count": 94
+      },
+      {
+        "_id": {
+          "expected": "positive",
+          "predicted": "neutral"
+        },
+        "count": 74
+      },
+      {
+        "_id": {
+          "expected": "negative",
+          "predicted": "negative"
+        },
+        "count": 235
+      }
+    ],
+    "metrics": {
+      "accuracy": 0.646,
+      "neutral_prediction_rate": 0.245,
+      "per_class": {
+        "negative": {
+          "precision": 0.94,
+          "recall": 0.47,
+          "f1": 0.6266666666666667,
+          "support": 500
+        },
+        "positive": {
+          "precision": 0.8138613861386138,
+          "recall": 0.822,
+          "f1": 0.8179104477611939,
+          "support": 500
+        }
+      },
+      "macro_average": {
+        "precision": 0.8769306930693068,
+        "recall": 0.6459999999999999,
+        "f1": 0.7222885572139304
+      },
+      "confusion_matrix": {
+        "negative": {
+          "negative": 235,
+          "neutral": 171,
+          "positive": 94
+        },
+        "positive": {
+          "negative": 15,
+          "neutral": 74,
+          "positive": 411
+        }
+      }
+    },
+    "themes": [
+      {
+        "_id": "cleanliness",
+        "count": 13
+      },
+      {
+        "_id": "customer_service",
+        "count": 137
+      },
+      {
+        "_id": "food_quality",
+        "count": 196
+      },
+      {
+        "_id": "portion_size",
+        "count": 18
+      },
+      {
+        "_id": "value",
+        "count": 42
+      },
+      {
+        "_id": "waiting_time",
+        "count": 57
+      }
+    ],
+    "operational_themes": [
+      {
+        "_id": "customer_service",
+        "count": 24
+      },
+      {
+        "_id": "food_quality",
+        "count": 24
+      },
+      {
+        "_id": "waiting_time",
+        "count": 16
+      }
+    ]
+  },
+  "after": {
+    "reviews": {
+      "count": 40,
+      "fingerprint_sha256": "f7043f261af06ed02125de1b82eaed5a343b9dffc19cbea1d1fcb69662acfca1"
+    },
+    "profiles": {
+      "count": 50,
+      "fingerprint_sha256": "7bfd0315001b6844fe23428272b86d3c5dc843db5ab4d8ab5cb982862c92cbcd"
+    },
+    "external_examples": {
+      "count": 1000,
+      "fingerprint_sha256": "11b287e2bcb0cf1eb395dc09c0555191738cf182dc0c505351f6d3a3d28a7992"
+    }
+  },
+  "finished_at_utc": "2026-11-25T16:17:04.127247+00:00",
+  "passed": true
+}
