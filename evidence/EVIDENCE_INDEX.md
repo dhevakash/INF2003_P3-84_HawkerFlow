@@ -2,7 +2,9 @@
 
 The [final Phase 8 integration report](PHASE8_INTEGRATION_COMPLETION.md) records
 combined Phase 8A–8C fixes including HF8B-06, Phase 8D infrastructure, merge checks
-and the proposed app-only rollout. Production deployment still needs owner approval.
+and the proposed app-only rollout. The subsequent [Phase 8F final release](PHASE8F_FINAL_PRODUCTION_RELEASE.md)
+records its approved execution, fresh encrypted-backup verification, production API/
+browser results, preservation checks and retained rollback assets.
 
 Current website: **https://hawkerflow.app/** (Cloudflare), with **https://3.27.224.75/**
 as direct fallback. [Phase 8D completion](PHASE8D_COMPLETION.md),
