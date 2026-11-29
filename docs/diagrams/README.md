@@ -12,7 +12,7 @@ record the synchronised local installation.
 | Reviews | [SVG](mongo-reviews.svg), [PNG](mongo-reviews.png) | [DOT](mongo-reviews.dot) | Review fields, replies, categories and sentiment |
 | Profiles | [SVG](mongo-profiles.svg), [PNG](mongo-profiles.png) | [DOT](mongo-profiles.dot) | Customer preferences and update audit fields |
 | External examples | [SVG](mongo-external_examples.svg), [PNG](mongo-external_examples.png) | [DOT](mongo-external_examples.dot) | Yelp ground truth and separate prediction object |
-| Logical system architecture | [SVG](system-architecture.svg), [PNG](system-architecture.png) | [DOT](system-architecture.dot) | Frontend, FastAPI, MariaDB, MongoDB and evaluation. See [operating scope](../ARCHITECTURE.md#operating-scope) for deployed topology. |
+| System architecture (Phase 8D) | [SVG](system-architecture.svg), [PNG](system-architecture.png) | [DOT](system-architecture.dot) | Current Cloudflare/domain and direct IP routes, EC2 Nginx/FastAPI/MariaDB, Atlas, and separate local development scope. See [configuration](../PHASE8D_DOMAIN_CONFIGURATION.md). |
 | Cross-database references | [SVG](cross-database-relationships.svg), [PNG](cross-database-relationships.png) | [DOT](cross-database-relationships.dot) | Application validation and consistency boundaries |
 
 SVG is resolution-independent. PNG exports are 3,600 pixels wide, or 6,400 for
@@ -35,6 +35,10 @@ npm.cmd ci --prefix docs/diagram-tools --ignore-scripts --no-audit --no-fund
 npm.cmd run render --prefix docs/diagram-tools
 python scripts/verify_database_docs.py
 ```
+
+For an architecture-only update with those dependencies already installed, use
+`node docs/diagram-tools/render.mjs system-architecture.dot`; the other seven exports
+and their manifest entries are preserved.
 
 Generation uses SQLAlchemy metadata and in-memory recording adapters for MongoDB
 initializers and SQL query builders. It makes no database connections. The two

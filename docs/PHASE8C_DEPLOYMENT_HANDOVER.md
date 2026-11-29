@@ -1,6 +1,12 @@
 # Phase 8C infrastructure-owner handover
 
-Phase 8C is on `main`. The initial tested application commit was `ab086e03100ab59652c7d586d9d332beddb3b2d5`. The refresh follow-up has [separate regression evidence](../evidence/PHASE8C_REGRESSION_RESULTS.md#hf8b-06-refresh-follow-up). Review the latest local and remote revisions before release.
+Phase 8C is on `main`. The initial tested application commit was `ab086e03100ab59652c7d586d9d332beddb3b2d5`. The HF8B-06 refresh follow-up is included at `476f2dfbaab2cff9d382bcd10cc6fdc856c09a77`, with [separate regression evidence](../evidence/PHASE8C_REGRESSION_RESULTS.md#hf8b-06-refresh-follow-up). Review the final integrated revision before release.
+
+**Phase 8D infrastructure notice:** primary https://hawkerflow.app/, direct
+fallback https://3.27.224.75/. Preserve both Nginx sites, the Cloudflare real-IP include
+and both certificates during any separately approved app update. See [current
+configuration](PHASE8D_DOMAIN_CONFIGURATION.md). The final integration retains both
+workstreams; merging/pushing the candidate does not deploy it.
 
 ## Scope and files
 

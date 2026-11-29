@@ -1,5 +1,12 @@
 # HawkerFlow final database evidence index
 
+Current website: **https://hawkerflow.app/** (Cloudflare), with **https://3.27.224.75/**
+as direct fallback. [Phase 8D completion](PHASE8D_COMPLETION.md),
+[sanitised read-only evidence](phase8d_inspection.json),
+[configuration/renewal/rollback guide](../docs/PHASE8D_DOMAIN_CONFIGURATION.md) and
+[editable/current architecture](../docs/diagrams/system-architecture.dot) record the
+owner's manual infrastructure changes. Earlier phases remain historical evidence.
+
 This is a **curated, non-sensitive index**, not a ZIP of the entire workspace.
 Use [the master technical evaluation](../docs/MASTER_TECHNICAL_EVALUATION.md),
 [final performance analysis](../docs/FINAL_PERFORMANCE_EVIDENCE.md),

@@ -21,6 +21,7 @@ backups/
 *.sqlite-*
 *.sqlite3
 evidence/*.json
+!evidence/phase8d_inspection.json
 !evidence/dataset_sources.json
 !evidence/dataset_integration.json
 !evidence/yelp_evaluation.json

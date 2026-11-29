@@ -3,8 +3,12 @@
 HawkerFlow uses 14 MariaDB application tables and three MongoDB application
 collections: reviews, profiles and external_examples. The local Compose
 MongoDB service is the local development default; the released AWS application
-uses Atlas. The public demonstration is https://3.27.224.75/; deployment, certificate
-renewal and test evidence are in [Phase 7E](../evidence/PHASE7E_COMPLETION.md).
+uses Atlas. The primary demonstration is https://hawkerflow.app/ through Cloudflare;
+https://3.27.224.75/ remains the direct fallback. See the [Phase 8D configuration](PHASE8D_DOMAIN_CONFIGURATION.md)
+and [read-only verification](../evidence/PHASE8D_COMPLETION.md). Phase 7E evidence remains historical.
+Phase 8D synchronises documentation/configuration only, without deploying the Phase 8C candidate.
+HF8B-06 fixes the refresh authentication rendering flicker in the integrated candidate.
+Production rollout remains separate and requires owner approval.
 The active roles are Admin, Staff and Customer. The current permission matrix is
 ROLE_PERMISSIONS.md; historical implementation notes are in evidence/HISTORY.md.
 
