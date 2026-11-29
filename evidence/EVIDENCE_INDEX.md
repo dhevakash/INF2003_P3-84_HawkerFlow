@@ -1,5 +1,9 @@
 # HawkerFlow final database evidence index
 
+The [final Phase 8 integration report](PHASE8_INTEGRATION_COMPLETION.md) records
+combined Phase 8A–8C fixes including HF8B-06, Phase 8D infrastructure, merge checks
+and the proposed app-only rollout. Production deployment still needs owner approval.
+
 Current website: **https://hawkerflow.app/** (Cloudflare), with **https://3.27.224.75/**
 as direct fallback. [Phase 8D completion](PHASE8D_COMPLETION.md),
 [sanitised read-only evidence](phase8d_inspection.json),

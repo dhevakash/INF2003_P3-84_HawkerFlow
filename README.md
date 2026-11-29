@@ -1,5 +1,9 @@
 ﻿# HawkerFlow
 
+The [final Phase 8 integration](evidence/PHASE8_INTEGRATION_COMPLETION.md) combines
+HF8B-06 with the domain/Cloudflare configuration. Production rollout remains a
+separate owner-approved task.
+
 INF2003 Team 84. A local food-business application using **MariaDB** for accounts,
 orders, recipes, ingredient balances and points, and **MongoDB** for purchase
 reviews, replies, preferences and text-sentiment results.
