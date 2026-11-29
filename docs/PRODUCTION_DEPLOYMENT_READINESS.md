@@ -2,6 +2,8 @@
 
 Status: **prepared and locally verified; no VPS deployment or database cutover has been performed**. The existing `compose.yaml` remains the local development default. `compose.production.yaml` is a separate, standalone stack for an Ubuntu VPS: FastAPI and a persistent MariaDB volume, with MongoDB Atlas as the only MongoDB target. Host Nginx is the public entry point. Never combine the production file with either development Compose file.
 
+The [Phase 7C ARM64 compatibility audit and command sequence](PHASE7C_ARM64_DEPLOYMENT.md) was prepared for Oracle Ampere A1. The selected deployment target is now **AWS EC2 t4g.small, Ubuntu 24.04 ARM64, Sydney**; Oracle was abandoned for lack of capacity. Native ARM64 image/dependency findings still apply, but Oracle network instructions do not. The [Phase 7D checkpoint](../evidence/PHASE7D_DEPLOYMENT_STATUS.md) records actual SSH/host checks and the Atlas network prerequisite. Deployment is currently paused by the user; no application/data was transferred, and there is no public HTTPS application yet. Resume only after explicit approval.
+
 ## Security and configuration audit
 
 | Area | Current finding and production handling |

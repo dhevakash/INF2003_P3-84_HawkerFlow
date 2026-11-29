@@ -1,0 +1,40 @@
+{
+  "checked_at_utc": "2026-11-29T06:07:35.745590+00:00",
+  "scope": "Complete Git index; offline; no database/SSH/benchmark operations",
+  "indexed_files_scanned": 358,
+  "runtime_secret_values_compared": 3,
+  "findings": [],
+  "missing_curated_links_in_git_index": [],
+  "eight_diagrams_source_svg_png": true,
+  "eight_chart_pairs": true,
+  "measurement_layers": 2460,
+  "yelp_source_rows": 1000,
+  "yelp_label_counts": {
+    "1": 500,
+    "0": 500
+  },
+  "yelp_distinct_texts": 996,
+  "fictional_customer_names": 50,
+  "unique_name_based_seed_emails": 50,
+  "all_raw_sources_match_verified_hashes": true,
+  "public_development_or_test_uri_files_reviewed": [
+    ".env.example",
+    "app/config.py",
+    "compose.yaml",
+    "docs/ATLAS_APPLICATION_INTEGRATION.md",
+    "docs/ATLAS_PERFORMANCE_EVALUATION.md",
+    "docs/CUSTOMER_SIGNUP.md",
+    "docs/MONGODB_COMPASS_GUIDE.md",
+    "docs/POINTS_CORRECTIONS.md",
+    "docs/STOCK_MANAGEMENT.md",
+    "scripts/benchmark_local_atlas.py",
+    "scripts/verify_phase5c_fallback.py",
+    "tests/test_account_activation.py",
+    "tests/test_atlas_connection.py",
+    "tests/test_birthday_migration.py",
+    "tests/test_production_security.py",
+    "tests/test_role_migration.py"
+  ],
+  "known_example_note": "Existing public local-demo defaults and test placeholders are not production secrets; production requires mounted unique secret files.",
+  "passed": true
+}

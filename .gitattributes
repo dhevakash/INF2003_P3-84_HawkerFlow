@@ -1,0 +1,3 @@
+# Keep shared evidence bytes stable on Windows and Linux for SHA-256 verification.
+evidence/*.csv text eol=lf
+evidence/*.json text eol=lf

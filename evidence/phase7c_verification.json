@@ -1,0 +1,53 @@
+{
+  "checked_at_utc": "2026-11-26T11:18:09.722872+00:00",
+  "metadata_summary": {
+    "pinned_packages": 33,
+    "wheel_available": 33,
+    "unresolved": []
+  },
+  "arm64_images": 2,
+  "static_auth_config_checks_passed": 9,
+  "backup_checksums_matched": 2,
+  "runbook_shell_syntax_checks": [
+    {
+      "block": 1,
+      "syntax_passed": true
+    },
+    {
+      "block": 2,
+      "syntax_passed": true
+    },
+    {
+      "block": 3,
+      "syntax_passed": true
+    },
+    {
+      "block": 4,
+      "syntax_passed": true
+    },
+    {
+      "block": 5,
+      "syntax_passed": true
+    },
+    {
+      "block": 6,
+      "syntax_passed": true
+    },
+    {
+      "block": 7,
+      "syntax_passed": true
+    },
+    {
+      "block": 8,
+      "syntax_passed": true
+    }
+  ],
+  "embedded_python_syntax_blocks_passed": 2,
+  "audit_script_syntax_passed": true,
+  "new_files_whitespace_check_passed": true,
+  "frontend_auth_regression": "1 passed; node --test tests/ui/auth-persistence.test.mjs",
+  "compose_production_config": "passed; config --quiet",
+  "backend_test_rerun": "unavailable; Docker Desktop Linux engine pipe absent",
+  "prior_backend_result": "448 passed, 9 skipped before commit 23f34c3; not rerun here",
+  "no_image_build_or_database_access": true
+}

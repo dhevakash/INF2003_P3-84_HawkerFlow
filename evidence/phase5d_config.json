@@ -1,0 +1,152 @@
+{
+  "method": "matched same-process local-vs-Atlas; five warm-ups, 30 measured repetitions",
+  "p95_method": "nearest rank at ceil(0.95*n), one-based",
+  "stddev_method": "sample standard deviation, n-1",
+  "result": "passed",
+  "mode": "config",
+  "configuration": {
+    "timestamp_utc": "2026-11-25T16:34:13.212636+00:00",
+    "client": {
+      "python": "3.12.16",
+      "pymongo": "4.19.0",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+      "container": {
+        "logical_cpus": 8,
+        "processor": "",
+        "cpu.max": "max 100000",
+        "memory.max": "max"
+      },
+      "same_process_for_both_targets": true
+    },
+    "atlas_tier_region": {
+      "tier": "Free/M0",
+      "provider": "AWS",
+      "region": "ap-southeast-1",
+      "source": "user-supplied Phase 5A cluster configuration",
+      "storage_allowance_bytes": 536870912
+    },
+    "targets": {
+      "local": {
+        "version": "8.0.34",
+        "version_unavailable_reason": null,
+        "storage_engine": "wiredTiger",
+        "storage_engine_unavailable_reason": null,
+        "replica_set_reported": false,
+        "hello_unavailable_reason": null,
+        "database_storage": {
+          "available": true,
+          "dataSize": 343239.0,
+          "storageSize": 233472.0,
+          "indexSize": 217088.0,
+          "totalSize": 450560.0,
+          "collections": 3,
+          "objects": 1090,
+          "storage_plus_index_bytes": 450560.0
+        },
+        "application_collections": {
+          "reviews": {
+            "available": true,
+            "count": 40,
+            "size": 18264,
+            "storageSize": 36864,
+            "totalIndexSize": 122880,
+            "indexSizes": {
+              "_id_": 20480,
+              "uq_review_order": 20480,
+              "ix_review_branch_time": 20480,
+              "ix_review_rating_tags": 20480,
+              "ix_review_sentiment_time": 20480,
+              "ix_review_pages": 20480
+            }
+          },
+          "profiles": {
+            "available": true,
+            "count": 50,
+            "size": 4900,
+            "storageSize": 20480,
+            "totalIndexSize": 40960,
+            "indexSizes": {
+              "_id_": 20480,
+              "customer_id_1": 20480
+            }
+          },
+          "external_examples": {
+            "available": true,
+            "count": 1000,
+            "size": 320075,
+            "storageSize": 176128,
+            "totalIndexSize": 53248,
+            "indexSizes": {
+              "_id_": 28672,
+              "source_1_source_row_1": 24576
+            }
+          }
+        },
+        "server_status_available": true,
+        "explain_execution_stats_available": true,
+        "explain_unavailable_reason": null
+      },
+      "atlas": {
+        "version": "8.0.39-patch-a3d00565977",
+        "version_unavailable_reason": null,
+        "storage_engine": null,
+        "storage_engine_unavailable_reason": "OperationFailure",
+        "replica_set_reported": true,
+        "hello_unavailable_reason": null,
+        "database_storage": {
+          "available": true,
+          "dataSize": 343239,
+          "storageSize": 417792,
+          "indexSize": 466944,
+          "totalSize": null,
+          "collections": 3,
+          "objects": 1090,
+          "storage_plus_index_bytes": 884736
+        },
+        "application_collections": {
+          "reviews": {
+            "available": true,
+            "count": 40,
+            "size": 18264,
+            "storageSize": 36864,
+            "totalIndexSize": 221184,
+            "indexSizes": {
+              "_id_": 36864,
+              "uq_review_order": 36864,
+              "ix_review_branch_time": 36864,
+              "ix_review_rating_tags": 36864,
+              "ix_review_sentiment_time": 36864,
+              "ix_review_pages": 36864
+            }
+          },
+          "profiles": {
+            "available": true,
+            "count": 50,
+            "size": 4900,
+            "storageSize": 36864,
+            "totalIndexSize": 73728,
+            "indexSizes": {
+              "_id_": 36864,
+              "customer_id_1": 36864
+            }
+          },
+          "external_examples": {
+            "available": true,
+            "count": 1000,
+            "size": 320075,
+            "storageSize": 344064,
+            "totalIndexSize": 172032,
+            "indexSizes": {
+              "_id_": 73728,
+              "source_1_source_row_1": 98304
+            }
+          }
+        },
+        "server_status_available": false,
+        "explain_execution_stats_available": true,
+        "explain_unavailable_reason": null
+      }
+    }
+  },
+  "completed_at_utc": "2026-11-25T16:34:14.050585+00:00"
+}

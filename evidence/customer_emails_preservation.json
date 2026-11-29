@@ -1,0 +1,19 @@
+{
+  "changed_sql_tables": [
+    "customers",
+    "users"
+  ],
+  "customer_count_after": 50,
+  "customer_count_before": 50,
+  "mongo_document_counts": {
+    "external_examples": 1000,
+    "profiles": 50,
+    "reviews": 40
+  },
+  "mongo_unchanged": true,
+  "passed": true,
+  "sql_schema_unchanged": true,
+  "sql_table_count": 14,
+  "user_count_after": 54,
+  "user_count_before": 54
+}

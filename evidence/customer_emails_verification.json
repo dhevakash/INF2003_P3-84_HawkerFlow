@@ -1,0 +1,10 @@
+{
+  "all_expected_name_email_pairs": true,
+  "customer_count": 50,
+  "intended_email_pair_changes": 50,
+  "mongo_unchanged": true,
+  "non_email_fields_and_session_versions_valid": true,
+  "other_users_unchanged": true,
+  "passed": true,
+  "remaining_legacy_email_pairs": 0
+}

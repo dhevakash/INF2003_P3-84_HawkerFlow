@@ -1,0 +1,432 @@
+{
+  "backup": null,
+  "comparison": {
+    "external_examples": {
+      "count_equal": true,
+      "destination_authoritative_validator": true,
+      "destination_required_indexes": true,
+      "fingerprint_equal": true,
+      "indexes_equal": true,
+      "validator_equal": true
+    },
+    "profiles": {
+      "count_equal": true,
+      "destination_authoritative_validator": true,
+      "destination_required_indexes": true,
+      "fingerprint_equal": true,
+      "indexes_equal": true,
+      "validator_equal": true
+    },
+    "reviews": {
+      "count_equal": true,
+      "destination_authoritative_validator": true,
+      "destination_required_indexes": true,
+      "fingerprint_equal": true,
+      "indexes_equal": true,
+      "validator_equal": true
+    }
+  },
+  "destination_before": {
+    "collection_names": [
+      "external_examples",
+      "profiles",
+      "reviews"
+    ],
+    "collections": {
+      "external_examples": {
+        "count": 1000,
+        "dataset_summary": {
+          "ground_truth_counts": {
+            "0": 500,
+            "1": 500
+          },
+          "prediction_counts": {
+            "negative": 250,
+            "neutral": 245,
+            "positive": 505
+          },
+          "source_counts": {
+            "UCI_YELP": 1000
+          },
+          "unique_source_rows": 1000
+        },
+        "exists": true,
+        "fingerprint_sha256": "11b287e2bcb0cf1eb395dc09c0555191738cf182dc0c505351f6d3a3d28a7992",
+        "indexes": [
+          {
+            "key": [
+              [
+                "_id",
+                1
+              ]
+            ],
+            "name": "_id_"
+          },
+          {
+            "key": [
+              [
+                "source",
+                1
+              ],
+              [
+                "source_row",
+                1
+              ]
+            ],
+            "name": "source_1_source_row_1",
+            "unique": true
+          }
+        ],
+        "required_index_names_present": true,
+        "storage": {
+          "size": 320075,
+          "storageSize": 344064,
+          "totalIndexSize": 172032
+        },
+        "storage_unavailable_reason": null,
+        "validation_action": "error",
+        "validation_level": "strict",
+        "validator_matches_authoritative": true,
+        "validator_sha256": "d3efa345f1fdce54836eafa825ee4cdba77a93d5f7442573feb921724128fe62"
+      },
+      "profiles": {
+        "count": 50,
+        "exists": true,
+        "fingerprint_sha256": "7bfd0315001b6844fe23428272b86d3c5dc843db5ab4d8ab5cb982862c92cbcd",
+        "indexes": [
+          {
+            "key": [
+              [
+                "_id",
+                1
+              ]
+            ],
+            "name": "_id_"
+          },
+          {
+            "key": [
+              [
+                "customer_id",
+                1
+              ]
+            ],
+            "name": "customer_id_1",
+            "unique": true
+          }
+        ],
+        "required_index_names_present": true,
+        "storage": {
+          "size": 4900,
+          "storageSize": 36864,
+          "totalIndexSize": 73728
+        },
+        "storage_unavailable_reason": null,
+        "validation_action": "error",
+        "validation_level": "strict",
+        "validator_matches_authoritative": true,
+        "validator_sha256": "aa0e58e750a8d7ac38864dced74e6126e95fa63468790f82aca0051f5b34b481"
+      },
+      "reviews": {
+        "count": 40,
+        "exists": true,
+        "fingerprint_sha256": "f7043f261af06ed02125de1b82eaed5a343b9dffc19cbea1d1fcb69662acfca1",
+        "indexes": [
+          {
+            "key": [
+              [
+                "_id",
+                1
+              ]
+            ],
+            "name": "_id_"
+          },
+          {
+            "key": [
+              [
+                "branch_id",
+                1
+              ],
+              [
+                "created_at",
+                1
+              ]
+            ],
+            "name": "ix_review_branch_time"
+          },
+          {
+            "key": [
+              [
+                "created_at",
+                -1
+              ],
+              [
+                "_id",
+                -1
+              ]
+            ],
+            "name": "ix_review_pages"
+          },
+          {
+            "key": [
+              [
+                "rating",
+                1
+              ],
+              [
+                "tags",
+                1
+              ]
+            ],
+            "name": "ix_review_rating_tags"
+          },
+          {
+            "key": [
+              [
+                "sentiment_analysis.label",
+                1
+              ],
+              [
+                "created_at",
+                1
+              ]
+            ],
+            "name": "ix_review_sentiment_time"
+          },
+          {
+            "key": [
+              [
+                "order_id",
+                1
+              ]
+            ],
+            "name": "uq_review_order",
+            "unique": true
+          }
+        ],
+        "required_index_names_present": true,
+        "storage": {
+          "size": 18264,
+          "storageSize": 36864,
+          "totalIndexSize": 221184
+        },
+        "storage_unavailable_reason": null,
+        "validation_action": "error",
+        "validation_level": "strict",
+        "validator_matches_authoritative": true,
+        "validator_sha256": "feba0515608dc01c4cec27aea256c92f8516e173f4609e1df57df3e0ba78b5d8"
+      }
+    },
+    "database": "hawkerflow_current"
+  },
+  "destination_database": "hawkerflow_current",
+  "destination_matches_source": true,
+  "destination_server": {
+    "max_wire_version": 25,
+    "replica_set": true,
+    "tls_certificate_validation": true,
+    "version": "8.0.39-patch-a3d00565977"
+  },
+  "fingerprint_method": "SHA-256 of length-prefixed, sorted canonical Extended JSON documents including _id",
+  "finished_at_utc": "2026-11-25T16:17:16.188237+00:00",
+  "mode": "verify",
+  "source_before": {
+    "collection_names": [
+      "external_examples",
+      "profiles",
+      "reviews"
+    ],
+    "collections": {
+      "external_examples": {
+        "count": 1000,
+        "dataset_summary": {
+          "ground_truth_counts": {
+            "0": 500,
+            "1": 500
+          },
+          "prediction_counts": {
+            "negative": 250,
+            "neutral": 245,
+            "positive": 505
+          },
+          "source_counts": {
+            "UCI_YELP": 1000
+          },
+          "unique_source_rows": 1000
+        },
+        "exists": true,
+        "fingerprint_sha256": "11b287e2bcb0cf1eb395dc09c0555191738cf182dc0c505351f6d3a3d28a7992",
+        "indexes": [
+          {
+            "key": [
+              [
+                "_id",
+                1
+              ]
+            ],
+            "name": "_id_"
+          },
+          {
+            "key": [
+              [
+                "source",
+                1
+              ],
+              [
+                "source_row",
+                1
+              ]
+            ],
+            "name": "source_1_source_row_1",
+            "unique": true
+          }
+        ],
+        "required_index_names_present": true,
+        "storage": {
+          "size": 320075,
+          "storageSize": 176128,
+          "totalIndexSize": 53248
+        },
+        "storage_unavailable_reason": null,
+        "validation_action": "error",
+        "validation_level": "strict",
+        "validator_matches_authoritative": true,
+        "validator_sha256": "d3efa345f1fdce54836eafa825ee4cdba77a93d5f7442573feb921724128fe62"
+      },
+      "profiles": {
+        "count": 50,
+        "exists": true,
+        "fingerprint_sha256": "7bfd0315001b6844fe23428272b86d3c5dc843db5ab4d8ab5cb982862c92cbcd",
+        "indexes": [
+          {
+            "key": [
+              [
+                "_id",
+                1
+              ]
+            ],
+            "name": "_id_"
+          },
+          {
+            "key": [
+              [
+                "customer_id",
+                1
+              ]
+            ],
+            "name": "customer_id_1",
+            "unique": true
+          }
+        ],
+        "required_index_names_present": true,
+        "storage": {
+          "size": 4900,
+          "storageSize": 20480,
+          "totalIndexSize": 40960
+        },
+        "storage_unavailable_reason": null,
+        "validation_action": "error",
+        "validation_level": "strict",
+        "validator_matches_authoritative": true,
+        "validator_sha256": "aa0e58e750a8d7ac38864dced74e6126e95fa63468790f82aca0051f5b34b481"
+      },
+      "reviews": {
+        "count": 40,
+        "exists": true,
+        "fingerprint_sha256": "f7043f261af06ed02125de1b82eaed5a343b9dffc19cbea1d1fcb69662acfca1",
+        "indexes": [
+          {
+            "key": [
+              [
+                "_id",
+                1
+              ]
+            ],
+            "name": "_id_"
+          },
+          {
+            "key": [
+              [
+                "branch_id",
+                1
+              ],
+              [
+                "created_at",
+                1
+              ]
+            ],
+            "name": "ix_review_branch_time"
+          },
+          {
+            "key": [
+              [
+                "created_at",
+                -1
+              ],
+              [
+                "_id",
+                -1
+              ]
+            ],
+            "name": "ix_review_pages"
+          },
+          {
+            "key": [
+              [
+                "rating",
+                1
+              ],
+              [
+                "tags",
+                1
+              ]
+            ],
+            "name": "ix_review_rating_tags"
+          },
+          {
+            "key": [
+              [
+                "sentiment_analysis.label",
+                1
+              ],
+              [
+                "created_at",
+                1
+              ]
+            ],
+            "name": "ix_review_sentiment_time"
+          },
+          {
+            "key": [
+              [
+                "order_id",
+                1
+              ]
+            ],
+            "name": "uq_review_order",
+            "unique": true
+          }
+        ],
+        "required_index_names_present": true,
+        "storage": {
+          "size": 18264,
+          "storageSize": 36864,
+          "totalIndexSize": 122880
+        },
+        "storage_unavailable_reason": null,
+        "validation_action": "error",
+        "validation_level": "strict",
+        "validator_matches_authoritative": true,
+        "validator_sha256": "feba0515608dc01c4cec27aea256c92f8516e173f4609e1df57df3e0ba78b5d8"
+      }
+    },
+    "database": "hawkerflow_current"
+  },
+  "source_database": "hawkerflow_current",
+  "source_server": {
+    "max_wire_version": 25,
+    "replica_set": false,
+    "version": "8.0.34"
+  },
+  "started_at_utc": "2026-11-25T16:17:15.073728+00:00",
+  "status": "passed"
+}

@@ -11,7 +11,7 @@ For the final database engineering evidence, see the
 [curated evidence index](evidence/EVIDENCE_INDEX.md). Local MongoDB remains
 the default; Atlas is a verified, explicit alternative, not a public deployment.
 
-Production preparation is documented in the [Phase 7A security and Ubuntu VPS guide](docs/PRODUCTION_DEPLOYMENT_READINESS.md). It is a separate configuration; no public deployment has been performed.
+Production preparation is documented in the [Phase 7A security and Ubuntu VPS guide](docs/PRODUCTION_DEPLOYMENT_READINESS.md). AWS EC2 ARM64 is now the deployment target. SSH and host inspection succeeded, but application deployment is **in progress and paused** pending Atlas network access and approval to resume. The application is not publicly deployed. See the [Phase 7D checkpoint](evidence/PHASE7D_DEPLOYMENT_STATUS.md).
 The [Phase 7B backup and restoration rehearsal](docs/PHASE7B_BACKUP_RESTORATION.md) records the verified archives, isolated restores and remaining production cutover checks.
 
 ## Run it
@@ -26,6 +26,8 @@ docker compose exec app python -m app.cli init-admin
 docker compose exec app python -m app.cli seed
 docker compose exec app python -m app.cli seed-forecast-demo
 docker compose exec app python -m app.cli analyse-reviews
+docker compose exec app python -m app.cli import-uci --file data/raw/uci_yelp_labelled.txt
+docker compose exec app python scripts/evaluate_sentiment.py --dataset yelp
 ```
 
 `init-admin` asks for an email and a hidden password of 12-128 characters. It
@@ -42,26 +44,89 @@ Check **http://localhost:8080/api/health** for two connected databases.
 | Staff | cashier@hawkerflow.local | DemoPass123! |
 | Customer (Alicia Tan) | alicia.tan@hawkerflow.local | DemoPass123! |
 
-These are fictional demonstration accounts. Use the same existing login details
-after rebuilding; Git does not contain your live database records.
+These are fictional, local-only demonstration accounts. Production must use unique
+credentials. All 50 freshly seeded customer emails follow their fictional names
+(for example, `priya.menon@hawkerflow.local`). Git contains code and seed definitions;
+it does not synchronise independently stored database records or loyalty balances.
+The setup above is for an empty installation; follow the upgrade path below if
+you already have accounts/orders.
 
-For this already-initialised installation, update code with:
+## Teammates: obtain and update the application
+
+In an existing clone, preserve your working changes first. These commands stop
+if the branch cannot be fast-forwarded; resolve local work with your team instead
+of using a reset or force-pull:
 
 ```powershell
-docker compose up -d --build
-docker compose exec app python -c "from app.nosql import initialize_mongo; initialize_mongo()"
-docker compose exec app python -m app.cli seed-forecast-demo
-docker compose exec app python -m app.cli analyse-reviews
+git switch main
+git pull --ff-only origin main
+docker compose build app
 ```
 
-Older installations need their outstanding SQL migrations first. Follow
-[the coordinated upgrade guide](docs/ACCOUNT_ACTIVATION_AND_ROLLOUT.md) and
-[stock setup](docs/STOCK_MANAGEMENT.md), not a database reset. `init-db` creates
-missing tables but does not alter existing SQL columns. Keep Docker volumes.
+For a new clone, use `git clone https://github.com/dhevakash/INF2003_P3-84_HawkerFlow.git`,
+enter that folder, and follow **Run it** above with Docker Desktop running.
 
-`compose.override.yaml` is local machine configuration. Your machine uses a
-MongoDB host-port override and the database containing your corrected records;
-teammates do not need the same host port. Containers connect using their service
+For an existing database, keep its volumes, stop application writes and back up
+before migrations or dataset enhancement:
+
+```powershell
+docker compose up -d mariadb mongo
+docker compose stop app
+python scripts/phase7b_backup.py
+```
+
+Use `py` instead of `python` if that is your Windows Python launcher. The backup
+script uses the existing local services and stores restricted, ignored archives;
+it does not reset records. On a non-default database name/credential setup, review
+the backup target first. Older installations need outstanding migrations in order:
+[account rollout](docs/ACCOUNT_ACTIVATION_AND_ROLLOUT.md),
+[stock setup](docs/STOCK_MANAGEMENT.md) and
+[schema synchronisation/006](docs/SCHEMA_SYNCHRONISATION.md). `init-db` creates
+missing tables but does not alter existing columns. If the schema differs, complete
+the applicable upgrade before starting the current app; do not run the seed process
+as a migration. See the [full safe update procedure](docs/TEAM_SETUP.md).
+
+Once the schema is current, initialise the current MongoDB validators/indexes and
+preview the guarded customer enhancements:
+
+```powershell
+docker compose run --rm --no-deps app python -c "from app.nosql import initialize_mongo; initialize_mongo()"
+docker compose run --rm --no-deps app python -m scripts.reconcile_demo_customer_names
+```
+
+If the preview identifies the recognised generic fictional customers you intend
+to update, apply their names, then preview their linked login emails:
+
+```powershell
+docker compose run --rm --no-deps app python -m scripts.reconcile_demo_customer_names --apply
+docker compose run --rm --no-deps app python -m scripts.reconcile_demo_customer_emails
+```
+
+Review that email preview before applying it. The email script rejects conflicts
+or customised seed identities and updates each linked customer/user together:
+
+```powershell
+docker compose run --rm --no-deps app python -m scripts.reconcile_demo_customer_emails --apply
+docker compose run --rm --no-deps app python -m scripts.reconcile_demo_customer_emails
+docker compose run --rm --no-deps app python -m app.cli import-uci --file data/raw/uci_yelp_labelled.txt
+docker compose run --rm --no-deps app python scripts/evaluate_sentiment.py --dataset yelp
+docker compose up -d --no-deps app
+```
+
+Rerunning the guarded name/email enhancements adds no further changes. Customer
+IDs, password hashes, points, orders and ledgers are preserved; changed login emails
+revoke those customers' old sessions. Customised teammate datasets may not match
+the eligible seed: stop and inspect skipped/conflicting rows instead of replacing
+their records. Balances need not equal another teammate's independent database.
+Yelp import retains the 1,000 source rows under unique source-row identities; VADER
+predictions stay separate from ground truth. Source text includes four repeated
+text/label rows, so 1,000 source rows means 996 distinct exact texts.
+
+For an already-current installation that only needs to run, use
+`docker compose up -d --build` and open **http://localhost:8080**.
+
+`compose.override.yaml` is local machine configuration. Teammates may have
+different MongoDB host-port mappings or database selections. Containers connect using their service
 names and internal ports. If a port is occupied, change its **host-side** mapping
 locally. Rebuilding the app does not automatically update teammates' databases.
 
