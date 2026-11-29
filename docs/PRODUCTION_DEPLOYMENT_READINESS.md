@@ -1,5 +1,11 @@
 # Phase 7A: production deployment readiness
 
+**Phase 8D supersedes the public URL and Nginx topology:** primary https://hawkerflow.app/,
+direct fallback https://3.27.224.75/. Preserve both enabled sites, separate Certbot
+certificates and Cloudflare trusted-IP include during any future approved deployment.
+See [current configuration](PHASE8D_DOMAIN_CONFIGURATION.md). Earlier preparation
+commands/status statements below are historical, not instructions to replay on production.
+
 **Current deployment:** Phase 7E has completed the secure public release at https://3.27.224.75/. See the [release report](../evidence/PHASE7E_COMPLETION.md) and [current operations runbook](PHASE7E_SECURE_PUBLIC_RELEASE.md). The preparation status and Phase 7D boundary below are historical; they are not claims that deployment is still pending.
 
 Status: **prepared and locally verified; no VPS deployment or database cutover has been performed**. The existing `compose.yaml` remains the local development default. `compose.production.yaml` is a separate, standalone stack for an Ubuntu VPS: FastAPI and a persistent MariaDB volume, with MongoDB Atlas as the only MongoDB target. Host Nginx is the public entry point. Never combine the production file with either development Compose file.

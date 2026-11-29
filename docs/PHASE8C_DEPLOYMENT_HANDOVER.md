@@ -1,5 +1,11 @@
 # Phase 8C infrastructure-owner handover
 
+**Later Phase 8D infrastructure notice:** primary https://hawkerflow.app/, direct
+fallback https://3.27.224.75/. Preserve both Nginx sites, the Cloudflare real-IP include
+and both certificates during any separately approved app update. See [current
+configuration](PHASE8D_DOMAIN_CONFIGURATION.md). The Phase 8D branch starts from
+remote main containing this candidate; this does not establish that it is deployed.
+
 Phase 8C is on local `main`. Tested application commit `ab086e03100ab59652c7d586d9d332beddb3b2d5`. The subsequent commits update documentation only. Review `git log origin/main..main` and `git diff origin/main...main` before approving a push.
 
 ## Scope and files

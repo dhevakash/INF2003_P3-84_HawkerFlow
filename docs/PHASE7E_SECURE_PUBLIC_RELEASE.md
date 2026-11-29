@@ -1,5 +1,11 @@
 # Phase 7E: secure public release and operations
 
+**Current operations (Phase 8D):** use **https://hawkerflow.app/** through Cloudflare;
+**https://3.27.224.75/** remains the direct fallback. Both Nginx sites and separate
+certificates must be preserved. See the [current configuration and rollback](PHASE8D_DOMAIN_CONFIGURATION.md).
+The Phase 7E issuance/results below are historical. The later domain purchase was
+performed by the owner, outside Phase 7E. Do not replay initial provisioning scripts.
+
 Public team demonstration: **https://3.27.224.75/**. Released 2026-11-29 using the existing AWS EC2 ARM64 server, local-to-EC2 persistent MariaDB and MongoDB Atlas. The maintainer's laptop app remains stopped; its SQL/Mongo volumes and original backups are intact. See [completion/evidence](../evidence/PHASE7E_COMPLETION.md).
 
 ## Team access and credentials
@@ -92,10 +98,12 @@ This streams a consistent SQL dump directly through SSH into local authenticated
 Nothing was stopped, deleted or terminated on AWS as part of this instruction section.
 
 1. Tell teammates to stop writing; collect a fresh encrypted production SQL backup and a BSON-preserving Atlas export if new documents were added. Retain the encryption key, credentials and evidence separately and securely. Do not delete local volumes or original backups.
-2. On EC2, restore the existing HTTP holding site before stopping the app:
+2. On EC2, disable **both** enabled proxy sites before stopping the app; the original
+   Phase 7E single-site procedure would leave the domain proxy active:
 
    ```bash
    sudo unlink /etc/nginx/sites-enabled/hawkerflow
+   sudo unlink /etc/nginx/sites-enabled/hawkerflow-domain
    sudo ln -s /etc/nginx/sites-available/hawkerflow-holding /etc/nginx/sites-enabled/hawkerflow-holding
    sudo nginx -t && sudo systemctl reload nginx
    cd "$HOME/hawkerflow"
@@ -103,7 +111,11 @@ Nothing was stopped, deleted or terminated on AWS as part of this instruction se
    dc stop app mariadb
    ```
 
-   This preserves the production volume, Atlas collections and backups. HTTP serves maintenance; HTTPS is no longer proxied. The challenge location remains available while the host runs.
+   Validate before reloading and stop if validation fails. This preserves the production volume,
+   Atlas collections and backups. Check both hostnames: HTTP serves maintenance and HTTPS
+   is no longer proxied. The challenge location remains available while the host runs.
+   On resumption restore both saved site symlinks, validate both certificates and private
+   readiness, then validate/reload Nginx. Leave the trusted-IP include in place.
 3. To pause compute, use **AWS EC2 console → Instances → select hawkerflow-production → Instance state → Stop instance**, using the ordinary graceful stop. EBS data persists, but storage and other retained resources can still incur charges. Stopping containers alone does not stop EC2 billing. Do not claim the whole deployment is free just because HTTPS is free. [AWS stop/start guidance](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html).
 4. A normally allocated public IPv4 can change after stop/start unless an existing static association applies. No paid address was allocated here. Confirm the new public address before resuming: update the restricted Atlas entry, IP-specific Nginx/certificate settings and team URL, reissue the appropriate certificate and recheck both databases. Do not open Atlas to unrestricted access to avoid this step. [AWS addressing](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-instance-addressing.html).
 5. Permanent termination is irreversible and can delete the root EBS volume, including Docker data, depending on DeleteOnTermination. Before **any** removal, approve a separate retirement plan, verify off-host restores and preserve the EBS volume/required exports. Inspect retained volumes, snapshots and addresses for ongoing costs in the AWS console. Do not delete Atlas records or backups as part of an EC2 teardown. No termination/delete command is automated here. [AWS termination guidance](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/terminating-instances.html).
