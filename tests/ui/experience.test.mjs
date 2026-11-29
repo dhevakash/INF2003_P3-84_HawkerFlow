@@ -8,7 +8,7 @@ import {waitFor, mockedApp, login} from './helpers.mjs';
 const html = await readFile(new URL('../../app/static/index.html', import.meta.url), 'utf8');
 const script = await readFile(new URL('../../app/static/experience.js', import.meta.url), 'utf8');
 
-function experience(t, {reduced = false, short = false, saveData = false, webgl = false, mobile = false} = {}) {
+function experience(t, {reduced = false, short = false, saveData = false, webgl = false, mobile = false, cores = 8} = {}) {
   const virtualConsole = new VirtualConsole(), errors = [];
   virtualConsole.on('jsdomError', error => errors.push(error));
   const dom = new JSDOM(html, {url: 'http://localhost/', runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole});
@@ -29,6 +29,8 @@ function experience(t, {reduced = false, short = false, saveData = false, webgl 
   Object.defineProperty(window, 'scrollY', {get: () => scroll});
   Object.defineProperty(window.document, 'hidden', {get: () => hidden});
   Object.defineProperty(window.navigator, 'connection', {value: {saveData}});
+  // Device capability is a fixture input, independent of the CI runner's CPU count.
+  Object.defineProperty(window.navigator, 'hardwareConcurrency', {value: cores});
   Object.defineProperty(root, 'offsetHeight', {value: 2400});
   const visual = root.querySelector('.scene-visual');
   Object.defineProperty(visual, 'clientWidth', {value: mobile ? 340 : 600});
@@ -132,6 +134,13 @@ test('3D settles to zero queued frames; rotation, pause and lifecycle work', asy
 
 test('Mobile 3D uses a lower pixel budget and no antialiasing', async t => {
   const app = experience(t, {webgl: true, mobile: true}); await app.load();
+  assert.equal(app.settings.pixelRatio, 1);
+  assert.equal(app.settings.options.antialias, false);
+});
+
+test('Low-core desktop 3D uses the compact pixel budget and no antialiasing', async t => {
+  const app = experience(t, {webgl: true, cores: 2}); await app.load();
+  assert.equal(app.root.dataset.sceneState, 'ready');
   assert.equal(app.settings.pixelRatio, 1);
   assert.equal(app.settings.options.antialias, false);
 });
