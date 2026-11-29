@@ -11,7 +11,7 @@ For the final database engineering evidence, see the
 [curated evidence index](evidence/EVIDENCE_INDEX.md). Local MongoDB remains
 the default; Atlas is a verified, explicit alternative, not a public deployment.
 
-Production preparation is documented in the [Phase 7A security and Ubuntu VPS guide](docs/PRODUCTION_DEPLOYMENT_READINESS.md). AWS EC2 ARM64 is now the deployment target. SSH and host inspection succeeded, but application deployment is **in progress and paused** pending Atlas network access and approval to resume. The application is not publicly deployed. See the [Phase 7D checkpoint](evidence/PHASE7D_DEPLOYMENT_STATUS.md).
+Production preparation is documented in the [Phase 7A security and Ubuntu VPS guide](docs/PRODUCTION_DEPLOYMENT_READINESS.md). Phase 7D has restored and verified the application on AWS EC2 ARM64 with MariaDB and Atlas. It remains **restricted**, behind a public 503 holding response; public HTTPS and demonstration-password rotation are pending Phase 7E. See the [deployment completion report](evidence/PHASE7D_COMPLETION.md) and [AWS runbook](docs/PHASE7D_AWS_DEPLOYMENT.md). Local development still defaults to local MongoDB.
 The [Phase 7B backup and restoration rehearsal](docs/PHASE7B_BACKUP_RESTORATION.md) records the verified archives, isolated restores and remaining production cutover checks.
 
 ## Run it

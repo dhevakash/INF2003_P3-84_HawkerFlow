@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-11-29T06:04:42.169634+00:00",
+  "checked_at_utc": "2026-11-29T06:47:18.748698+00:00",
   "method": "Offline source-JSON-to-CSV equality and recomputed nearest-rank P95, sample SD and other statistics; no database operations",
   "passed": true,
   "phase_counts": {

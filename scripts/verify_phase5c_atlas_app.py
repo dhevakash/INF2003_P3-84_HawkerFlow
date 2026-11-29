@@ -19,7 +19,7 @@ from app.nosql import mongo_db
 from scripts.migrate_mongo_atlas import fingerprint
 
 
-def main(output):
+def main(output, base_url='http://127.0.0.1:8000'):
     db = mongo_db()
     names = ('reviews', 'profiles', 'external_examples')
     before = {name: {'count': db[name].count_documents({}),
@@ -52,7 +52,7 @@ def main(output):
     summary = {'started_at_utc': datetime.now(timezone.utc).isoformat(),
                'target': 'isolated_atlas_app', 'before': before, 'checks': checks}
     try:
-        with httpx.Client(base_url='http://127.0.0.1:8000', timeout=35) as api:
+        with httpx.Client(base_url=base_url, timeout=35) as api:
             def get(path, role=None):
                 return api.get(path, headers=tokens[role] if role else None)
             def mutation(method, path, role, body=None):
@@ -137,7 +137,7 @@ def main(output):
             check('fixture_crud_delete', probe.delete_one({'_id': inserted.inserted_id}).deleted_count, 1)
     finally:
         if fixture_created:
-            with httpx.Client(base_url='http://127.0.0.1:8000', timeout=35) as api:
+            with httpx.Client(base_url=base_url, timeout=35) as api:
                 response = api.delete(f'/api/reviews/{own_id}', headers=tokens['customer'])
                 check('temporary_api_review_cleanup', response.status_code, 200)
         probe.drop()
@@ -158,5 +158,6 @@ def main(output):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--base-url', default='http://127.0.0.1:8000')
     args = parser.parse_args()
-    raise SystemExit(main(args.output))
+    raise SystemExit(main(args.output, args.base_url))

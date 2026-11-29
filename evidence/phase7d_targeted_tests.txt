@@ -1,0 +1,12 @@
+Command executed on the local development image, 2026-11-29:
+docker compose run --rm --no-deps app python -m pytest tests/test_auth_persistence.py tests/test_production_security.py tests/test_readiness.py -q
+
+Exit code: 0
+17 passed, 1 warning in 4.75s
+
+Warning: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+
+Scope: existing tests use temporary SQLite fixtures and mocked database failures;
+production cookies require Secure, HttpOnly and SameSite=strict. No production
+records or settings were changed by these tests. This records actual console
+results, not a new production HTTPS/browser verification.
