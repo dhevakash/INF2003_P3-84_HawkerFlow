@@ -9,8 +9,10 @@ an in-memory recorder; exporting documentation does not initialise any database.
 Generated from app/nosql.py for inspection. The Python module is authoritative. Initialize real validators and indexes using python -m app.cli init-db. API/Pydantic validation alone is not server validation.
 
 For the opt-in Atlas copy and verification procedure, see
-[Phase 5B migration](../../docs/ATLAS_DATA_MIGRATION.md). The running application
-continues to use local MongoDB until a separate switch is approved.
+[Phase 5B migration](../../docs/ATLAS_DATA_MIGRATION.md). Local Compose defaults
+to local MongoDB. The separate [Phase 7E deployment](../../evidence/PHASE7E_COMPLETION.md)
+uses Atlas. Phase 8C verified the initializer and legacy validator upgrade on a
+disposable local MongoDB; the deployed validator was outside that check.
 
 ## External examples upgrade and analytics
 

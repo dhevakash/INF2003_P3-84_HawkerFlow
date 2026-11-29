@@ -52,9 +52,8 @@ instructions before submission; this audit does not claim submission.
    backups. Do not perform a production switch as a substitute for a classroom
    reproducibility check.
 
-Production deployment is a **separate approval-gated task**: provision a
-runtime and network controls, replace development credentials and fallback
-secrets, set secure storage/rotation, decide local-vs-Atlas data ownership,
-reconcile writes at cutover, test backup restoration, observe health and
-failure behavior, and run a staged end-to-end test. No production deployment
-was executed in Phase 5E.
+This audit originated in Phase 5E. The subsequent [Phase 7E public release](../evidence/PHASE7E_COMPLETION.md)
+records the production topology and dated verification. For current assessment
+scope and outstanding deliverables see the [Phase 8A compliance matrix](../evidence/PHASE8A_COMPLIANCE_MATRIX.md)
+and [report correction list](FINAL_REPORT_CORRECTIONS.md). Candidate deployment
+requires separate infrastructure-owner approval.

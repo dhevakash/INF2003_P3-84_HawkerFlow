@@ -46,15 +46,22 @@ The benchmark uses uniquely named `bench_*` tables and collections for each run,
 
 ## Operating scope
 
-The app is a local classroom demonstration with fictional accounts and data.
-Authentication reloads current account permissions, disabled-account sessions are
-revoked, and shared review projections hide private order/customer/actor identifiers.
-Production deployment, external payments and refunds remain outside the scope.
+Local Compose uses its own MariaDB and MongoDB volumes and fictional demo records.
+Phase 7E published a shared academic demo. The recorded topology is browser HTTPS
+to Nginx on Sydney EC2, then FastAPI and persistent MariaDB on the same host.
+FastAPI uses TLS to reach MongoDB Atlas, reported in Singapore. The architecture
+graphic depicts logical query ownership. The [release evidence](../evidence/PHASE7E_COMPLETION.md)
+documents the network boundary. The two environments maintain independent data.
+
+Authentication reloads current permissions, disables sessions through account
+status/session version checks, and shared review projections hide private
+order/customer/actor identifiers. External payments and refunds are outside the app scope.
 
 ## Current reporting and sentiment
 
 Orders, stock movements, points and review lists accept bounded offset/limit
-pagination and Singapore calendar-date filters. The website requests paged
+pagination and Singapore calendar-date filters covering years 1001 through 9998
+in the Phase 8C candidate. The website requests paged
 responses; legacy API list responses remain available unless `paged=true` is set.
 Ownership predicates are applied before counts, filters and pagination, so the
 metadata cannot reveal another customer's private history. Review paging sorts

@@ -12,7 +12,10 @@ const password = 'UiCustomerTestPass123!';
 before(async () => {
   if (integration === test.skip) return;
   const url = new URL(base);
-  assert.equal(url.origin, 'http://127.0.0.1:8097');
+  assert.equal(url.protocol, 'http:');
+  assert.equal(url.hostname, '127.0.0.1');
+  assert.ok(url.port);
+  assert.equal(url.href, url.origin + '/');
   const marker = await (await fetch(new URL('/__test_fixture__', base))).json();
   assert.equal(marker.purpose, 'disposable-step7-ui-test');
   assert.match(marker.database, /^hawkerflow_ui_[0-9a-f]{32}_test$/);
@@ -21,7 +24,21 @@ before(async () => {
 });
 
 function appFor(t) {
-  const app = createApp((path, options) => fetch(new URL(path, base), options), base);
+  let sessionCookie;
+  const app = createApp(async (path, options) => {
+    const url = new URL(path, base);
+    assert.equal(url.origin, new URL(base).origin);
+    const headers = new Headers(options?.headers);
+    if (sessionCookie) headers.set('Cookie', sessionCookie);
+    if (!['GET', 'HEAD'].includes(options?.method ?? 'GET')) headers.set('Origin', url.origin);
+    const response = await fetch(url, {...options, headers, redirect: 'error'});
+    for (const value of response.headers.getSetCookie()) {
+      if (!value.startsWith('hawkerflow_session=')) continue;
+      sessionCookie = value.startsWith('hawkerflow_session=;') || /;\s*Max-Age=0(?:;|$)/i.test(value)
+        ? undefined : value.split(';', 1)[0];
+    }
+    return response;
+  }, base);
   t.after(app.close);
   return app;
 }
@@ -143,7 +160,8 @@ integration('Admin point corrections and removals update the balance while prese
   assert.ok(ownHistory.every(entry => entry.customer_id === buyer.me.customer_id && !('reason' in entry) && !('actor_user_id' in entry)));
   await view(buyer.app, 'loyalty');
   assert.equal(visible(buyer.app.id('points-editor')), false);
-  assert.equal(buyer.app.id('results').querySelector('button'), null);
+  assert.ok(![...buyer.app.id('results').querySelectorAll('button')]
+    .some(control => /^(Edit|Remove) points$/.test(control.textContent.trim())));
   assert.equal((await balances()).points, 1);
 });
 
@@ -232,7 +250,8 @@ integration('Admin stock corrections are audited, restricted and preserve placed
     const other = await authorized(email, 'DemoPass123!');
     assert.equal((await other(path, 'PUT', {...body, expected_quantity: corrected})).status, 403);
   }
-  for (const method of ['PUT', 'PATCH', 'DELETE']) assert.equal((await request('orders/' + orders[0].order_id, method, {total: '0.00'})).status, 404);
+  assert.equal((await request(path, 'DELETE')).status, 405);
+  for (const method of ['PUT', 'PATCH', 'DELETE']) assert.equal((await request('orders/' + orders[0].order_id, method, {total: '0.00'})).status, 405);
   assert.deepEqual(await (await request('orders')).json(), orders);
   assert.equal((await request(path, 'PUT', {...body, expected_quantity: corrected, reason: 'Restore disposable fixture balance'})).status, 200);
 });
@@ -256,6 +275,27 @@ async function createCustomer(t) {
   return {app, email, request, me};
 }
 
+integration('Staff contact edits explain and preserve the customer login address', async t => {
+  const buyer = await createCustomer(t);
+  const app = appFor(t);
+  await login(app, 'manager@hawkerflow.local', 'DemoPass123!');
+  await view(app, 'customers');
+  const form = app.id('customer-editor');
+  assert.match(form.elements.email.labels[0].textContent, /Contact email/);
+  assert.match(form.parentElement.textContent, /Admin Accounts to change\s+the sign-in email/);
+  const staff = await authorized('manager@hawkerflow.local', 'DemoPass123!');
+  const contactEmail = uniqueEmail();
+  const result = await staff('customers/' + buyer.me.customer_id, 'PUT', {name: 'UI customer', email: contactEmail});
+  assert.equal(result.status, 200);
+  assert.equal((await result.json()).email, contactEmail);
+  await authorized(buyer.email, password);
+  const contactLogin = await fetch(new URL('/api/auth/login', base), {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({email: contactEmail, password}),
+  });
+  assert.equal(contactLogin.status, 401);
+});
+
 integration('last Admin cannot demote itself through the website', async t => {
   const request = await authorized();
   const others = (await (await request('accounts')).json()).filter(account => account.role === 'admin' && account.email !== 'ui-admin@example.test');
@@ -278,8 +318,8 @@ integration('public website signup creates Customer, signs in, and cannot call p
   assert.equal(app.id('customer-points').textContent, 'Points balance: 0');
   assert.deepEqual(await (await request('orders')).json(), []);
   assert.deepEqual(await (await request('loyalty')).json(), []);
-  await view(app, 'orders'); assert.equal(app.id('results').textContent, 'You have no purchases yet.');
-  assert.deepEqual(visibleViews(app), ['menu','orders','loyalty','reviews','profiles/me']);
+  await view(app, 'orders'); assert.equal(app.id('results').querySelector('.empty-state').textContent, 'No purchases yet.');
+  assert.deepEqual(visibleViews(app), ['menu','orders','loyalty','reviews','reviews/shared','profiles/me']);
   assert.equal((await request('accounts')).status, 403);
   assert.equal((await request('accounts', 'POST', {email: uniqueEmail(), password, role: 'admin'})).status, 403);
   assert.equal((await request('profiles')).status, 403);
@@ -316,7 +356,8 @@ integration('birthday signup persists a valid date, rejects invalid details and 
   assert.equal((await post({...body, confirm_password: 'DifferentPassword123!'})).status, 422);
   assert.equal((await post({...body, email: email.toUpperCase()})).status, 409);
   assert.deepEqual(await (await admin('accounts')).json(), existing);
-  app.id('customer-view-orders').click(); await waitFor(() => app.id('results').textContent === 'You have no purchases yet.');
+  app.id('customer-view-orders').click();
+  await waitFor(() => app.id('results').querySelector('.empty-state')?.textContent === 'No purchases yet.');
 });
 
 integration('Staff can reply to feedback while backend rejects review administration and profiles', async t => {

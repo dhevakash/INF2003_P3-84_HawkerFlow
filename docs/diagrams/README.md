@@ -12,7 +12,7 @@ record the synchronised local installation.
 | Reviews | [SVG](mongo-reviews.svg), [PNG](mongo-reviews.png) | [DOT](mongo-reviews.dot) | Review fields, replies, categories and sentiment |
 | Profiles | [SVG](mongo-profiles.svg), [PNG](mongo-profiles.png) | [DOT](mongo-profiles.dot) | Customer preferences and update audit fields |
 | External examples | [SVG](mongo-external_examples.svg), [PNG](mongo-external_examples.png) | [DOT](mongo-external_examples.dot) | Yelp ground truth and separate prediction object |
-| System architecture | [SVG](system-architecture.svg), [PNG](system-architecture.png) | [DOT](system-architecture.dot) | Frontend, FastAPI, MariaDB, MongoDB and evaluation |
+| Logical system architecture | [SVG](system-architecture.svg), [PNG](system-architecture.png) | [DOT](system-architecture.dot) | Frontend, FastAPI, MariaDB, MongoDB and evaluation. See [operating scope](../ARCHITECTURE.md#operating-scope) for deployed topology. |
 | Cross-database references | [SVG](cross-database-relationships.svg), [PNG](cross-database-relationships.png) | [DOT](cross-database-relationships.dot) | Application validation and consistency boundaries |
 
 SVG is resolution-independent. PNG exports are 3,600 pixels wide, or 6,400 for

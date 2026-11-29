@@ -19,6 +19,20 @@ def test_date_filters_use_inclusive_singapore_calendar_days():
     with pytest.raises(HTTPException):date_bounds(date(2026,11,2),date(2026,11,1))
 
 
+@pytest.mark.parametrize('day', [date(1000, 12, 31), date(9999, 1, 1), date.max])
+def test_date_filters_reject_unsupported_years_at_either_bound(day):
+    for bounds in ((day, None), (None, day)):
+        with pytest.raises(HTTPException, match='1001 through 9998') as error:
+            date_bounds(*bounds)
+        assert error.value.status_code == 422
+
+
+def test_date_filters_accept_documented_endpoints():
+    assert date_bounds(date(1001, 1, 1), date(9998, 12, 31)) == (
+        datetime(1000, 12, 31, 16), datetime(9998, 12, 31, 16)
+    )
+
+
 def test_order_pagination_reaches_older_records_without_cross_customer_leaks(client,database):
     with database.begin() as s:
         s.add_all([Order(request_key=f'page-order-{i}',request_hash='a'*64,branch_id=1,

@@ -84,6 +84,10 @@ and 35.5%, respectively. From 1,000 to 100,000 baseline rows, medians grew
 [scalability chart](../evidence/phase4b_scalability.svg) and
 [index chart](../evidence/phase4b_index_effect.svg).
 
+At 100,000 rows the MongoDB p95 increased from 198.406 to 216.824 ms while
+its median fell. The saved index and analytics figures use a logarithmic
+axis where labelled. Compare the labelled values and measurement layers.
+
 The baseline SQL plan scanned the review table (`ALL`); the indexed plan used
 `range` on the workload index. MongoDB changed from `COLLSCAN` to `IXSCAN`.
 At 100,000 rows, the indexed MongoDB explain examined 40,047 documents and

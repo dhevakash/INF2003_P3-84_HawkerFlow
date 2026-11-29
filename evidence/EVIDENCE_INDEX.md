@@ -10,9 +10,11 @@ is claimed. The [Phase 5E verifier](phase5e_evidence_verification.json)
 checks the saved measurement sources and statistics.
 
 Teammates can use [the setup/presentation guide](../docs/TEAM_SETUP.md) and
-[README](../README.md) to run the local demo safely. AWS deployment is paused;
-the [Phase 7D checkpoint](PHASE7D_DEPLOYMENT_STATUS.md) is a partial server audit,
-not proof of public application deployment.
+[README](../README.md) to run the local demo. The [Phase 7D checkpoint](PHASE7D_DEPLOYMENT_STATUS.md)
+records deployment preparation. The later [Phase 7E report](PHASE7E_COMPLETION.md)
+records public HTTPS release. See [Phase 8A audit](PHASE8A_FACT_CHECK.md),
+[Phase 8B bugs](PHASE8B_BUG_REGISTER.md), [Phase 8C regression](PHASE8C_REGRESSION_RESULTS.md)
+and the [verified factsheet](../docs/FINAL_PROJECT_FACTSHEET.md) for subsequent checks.
 
 ## Eight database diagrams
 
