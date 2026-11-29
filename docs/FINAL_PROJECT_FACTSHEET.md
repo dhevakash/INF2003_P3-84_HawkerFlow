@@ -1,5 +1,12 @@
 # HawkerFlow verified project facts
 
+## Current website update (Phase 8D)
+
+Primary team URL: **https://hawkerflow.app/** through Cloudflare; direct fallback:
+**https://3.27.224.75/**. The owner manually added the domain and proxy; this branch
+synchronises infrastructure configuration/documentation, without deploying the
+Phase 8C application candidate. See [verification](../evidence/PHASE8D_COMPLETION.md).
+
 Phase 8C is on local `main`, based on `5c082139ae970c75bc32c75ef137454b1819f8ed`. This sheet distinguishes the Phase 8C isolated regression, the prior independent Phase 8A audit, and dated production release records.
 
 ## Database design and queries

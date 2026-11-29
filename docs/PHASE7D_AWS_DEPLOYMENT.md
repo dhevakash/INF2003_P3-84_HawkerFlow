@@ -1,5 +1,12 @@
 # Phase 7D AWS deployment and recovery runbook
 
+## Current endpoint preservation notice (Phase 8D)
+
+Primary: https://hawkerflow.app/ via Cloudflare. Direct fallback: https://3.27.224.75/.
+This is a historical deployment procedure. Future approved app-only updates must preserve
+both Nginx sites, the Cloudflare real-IP include and both certificate lineages; do not
+replay initial Nginx/HTTPS provisioning. See [Phase 8D](PHASE8D_DOMAIN_CONFIGURATION.md).
+
 Historical checkpoint. For the later public release see [Phase 7E](PHASE7E_SECURE_PUBLIC_RELEASE.md).
 For an approved update to the existing deployment see the [Phase 8C handover](PHASE8C_DEPLOYMENT_HANDOVER.md).
 

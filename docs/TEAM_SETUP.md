@@ -1,6 +1,6 @@
 # Teammate setup and presentation preparation
 
-Current shared branch: `main` in `dhevakash/INF2003_P3-84_HawkerFlow`. The shared demonstration is **https://3.27.224.75/**. Ask the project owner privately for a designated Customer, Staff or Admin account. Production passwords differ from the public local-demo defaults; never put them in slides, Git, screenshots or group documents. See [release verification](../evidence/PHASE7E_COMPLETION.md). Teammates can also run independent local Docker installations as documented below.
+Current shared branch: `main` in `dhevakash/INF2003_P3-84_HawkerFlow`. The shared demonstration is **https://hawkerflow.app/**; direct fallback: **https://3.27.224.75/**. Ask the project owner privately for a designated Customer, Staff or Admin account. Production passwords differ from the public local-demo defaults; never put them in slides, Git, screenshots or group documents. See [current domain configuration](PHASE8D_DOMAIN_CONFIGURATION.md). The documentation/configuration branch `phase8d-domain-infrastructure` awaits review and is not merged into main. Teammates can also run independent local Docker installations as documented below.
 
 ## Get and run the code
 
