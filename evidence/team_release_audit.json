@@ -1,8 +1,8 @@
 {
-  "checked_at_utc": "2026-11-29T06:47:36.602040+00:00",
+  "checked_at_utc": "2026-11-29T07:22:22.717975+00:00",
   "scope": "Complete Git index; offline; no database/SSH/benchmark operations",
-  "indexed_files_scanned": 379,
-  "runtime_secret_values_compared": 3,
+  "indexed_files_scanned": 411,
+  "runtime_secret_values_compared": 4,
   "findings": [],
   "missing_curated_links_in_git_index": [],
   "eight_diagrams_source_svg_png": true,

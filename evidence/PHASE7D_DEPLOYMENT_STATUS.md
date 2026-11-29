@@ -1,5 +1,7 @@
 # Phase 7D AWS EC2 deployment checkpoint
 
+**Later update:** Phase 7E has completed trusted IP HTTPS and production credential rotation. The current public release is https://3.27.224.75/; see [Phase 7E](PHASE7E_COMPLETION.md). Both checkpoint descriptions below are retained as historical phase boundaries.
+
 **Superseded checkpoint, updated 2026-11-29:** The user confirmed the Atlas entry is Active and explicitly resumed deployment. Phase 7D is now complete for restricted operation: the application and restored MariaDB are healthy on EC2 with verified Atlas access. Public Nginx still returns 503; HTTPS and password rotation remain Phase 7E gates. See the [completion report](PHASE7D_COMPLETION.md) and [AWS runbook](../docs/PHASE7D_AWS_DEPLOYMENT.md). The text below is retained as historical evidence of the initial pause, not current status.
 
 Original checkpoint recorded 2026-11-29 (Asia/Singapore). The deployment target is AWS EC2, not Oracle Cloud. No application or database had been deployed at that initial checkpoint.

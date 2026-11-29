@@ -1,0 +1,353 @@
+{
+  "checked_at_utc": "2026-11-29T07:04:22.080913+00:00",
+  "passed": true,
+  "checks": [
+    {
+      "check": "trusted_ip_san",
+      "passed": true
+    },
+    {
+      "check": "certificate_not_expired",
+      "passed": true
+    },
+    {
+      "check": "http_redirects_to_https",
+      "passed": true
+    },
+    {
+      "check": "public_home_200",
+      "passed": true
+    },
+    {
+      "check": "private_or_disabled__api_ready",
+      "passed": true
+    },
+    {
+      "check": "private_or_disabled__api_health",
+      "passed": true
+    },
+    {
+      "check": "private_or_disabled__docs",
+      "passed": true
+    },
+    {
+      "check": "private_or_disabled__redoc",
+      "passed": true
+    },
+    {
+      "check": "private_or_disabled__openapi.json",
+      "passed": true
+    },
+    {
+      "check": "customer_actual_password_login",
+      "passed": true
+    },
+    {
+      "check": "customer_secure_httponly_strict_cookie",
+      "passed": true
+    },
+    {
+      "check": "customer_token_absent_from_browser_response",
+      "passed": true
+    },
+    {
+      "check": "customer_cookie_identity_after_page_request",
+      "passed": true
+    },
+    {
+      "check": "customer_menu",
+      "passed": true
+    },
+    {
+      "check": "customer_orders",
+      "passed": true
+    },
+    {
+      "check": "customer_loyalty",
+      "passed": true
+    },
+    {
+      "check": "customer__api_stock",
+      "passed": true
+    },
+    {
+      "check": "customer__api_analytics_stock-forecast",
+      "passed": true
+    },
+    {
+      "check": "customer__api_analytics_sql",
+      "passed": true
+    },
+    {
+      "check": "customer__api_analytics_mongo",
+      "passed": true
+    },
+    {
+      "check": "customer__api_analytics_yelp",
+      "passed": true
+    },
+    {
+      "check": "customer_account_permissions",
+      "passed": true
+    },
+    {
+      "check": "customer_foreign_origin_logout_denied",
+      "passed": true
+    },
+    {
+      "check": "customer_session_survives_csrf_rejection",
+      "passed": true
+    },
+    {
+      "check": "customer_logout",
+      "passed": true
+    },
+    {
+      "check": "customer_logout_cookie_cleared",
+      "passed": true
+    },
+    {
+      "check": "customer_obsolete_session_rejected",
+      "passed": true
+    },
+    {
+      "check": "staff_actual_password_login",
+      "passed": true
+    },
+    {
+      "check": "staff_secure_httponly_strict_cookie",
+      "passed": true
+    },
+    {
+      "check": "staff_token_absent_from_browser_response",
+      "passed": true
+    },
+    {
+      "check": "staff_cookie_identity_after_page_request",
+      "passed": true
+    },
+    {
+      "check": "staff_menu",
+      "passed": true
+    },
+    {
+      "check": "staff_orders",
+      "passed": true
+    },
+    {
+      "check": "staff_loyalty",
+      "passed": true
+    },
+    {
+      "check": "staff__api_stock",
+      "passed": true
+    },
+    {
+      "check": "staff__api_analytics_stock-forecast",
+      "passed": true
+    },
+    {
+      "check": "staff__api_analytics_sql",
+      "passed": true
+    },
+    {
+      "check": "staff__api_analytics_mongo",
+      "passed": true
+    },
+    {
+      "check": "staff__api_analytics_yelp",
+      "passed": true
+    },
+    {
+      "check": "staff_yelp_confusion_1000",
+      "passed": true
+    },
+    {
+      "check": "staff_account_permissions",
+      "passed": true
+    },
+    {
+      "check": "staff_all_reconciled_customer_emails",
+      "passed": true
+    },
+    {
+      "check": "staff_realistic_customer_names",
+      "passed": true
+    },
+    {
+      "check": "staff_foreign_origin_logout_denied",
+      "passed": true
+    },
+    {
+      "check": "staff_session_survives_csrf_rejection",
+      "passed": true
+    },
+    {
+      "check": "staff_logout",
+      "passed": true
+    },
+    {
+      "check": "staff_logout_cookie_cleared",
+      "passed": true
+    },
+    {
+      "check": "staff_obsolete_session_rejected",
+      "passed": true
+    },
+    {
+      "check": "admin_actual_password_login",
+      "passed": true
+    },
+    {
+      "check": "admin_secure_httponly_strict_cookie",
+      "passed": true
+    },
+    {
+      "check": "admin_token_absent_from_browser_response",
+      "passed": true
+    },
+    {
+      "check": "admin_cookie_identity_after_page_request",
+      "passed": true
+    },
+    {
+      "check": "admin_menu",
+      "passed": true
+    },
+    {
+      "check": "admin_orders",
+      "passed": true
+    },
+    {
+      "check": "admin_loyalty",
+      "passed": true
+    },
+    {
+      "check": "admin__api_stock",
+      "passed": true
+    },
+    {
+      "check": "admin__api_analytics_stock-forecast",
+      "passed": true
+    },
+    {
+      "check": "admin__api_analytics_sql",
+      "passed": true
+    },
+    {
+      "check": "admin__api_analytics_mongo",
+      "passed": true
+    },
+    {
+      "check": "admin__api_analytics_yelp",
+      "passed": true
+    },
+    {
+      "check": "admin_yelp_confusion_1000",
+      "passed": true
+    },
+    {
+      "check": "admin_account_permissions",
+      "passed": true
+    },
+    {
+      "check": "admin_all_reconciled_customer_emails",
+      "passed": true
+    },
+    {
+      "check": "admin_realistic_customer_names",
+      "passed": true
+    },
+    {
+      "check": "admin_foreign_origin_logout_denied",
+      "passed": true
+    },
+    {
+      "check": "admin_session_survives_csrf_rejection",
+      "passed": true
+    },
+    {
+      "check": "admin_logout",
+      "passed": true
+    },
+    {
+      "check": "admin_logout_cookie_cleared",
+      "passed": true
+    },
+    {
+      "check": "admin_obsolete_session_rejected",
+      "passed": true
+    },
+    {
+      "check": "nginx_login_rate_limiting_429",
+      "passed": true
+    },
+    {
+      "check": "ssh_reachable_from_authorised_client",
+      "passed": true
+    },
+    {
+      "check": "no_direct_application_or_database_ports",
+      "passed": true
+    }
+  ],
+  "tls_protocol": "TLSv1.3",
+  "certificate": {
+    "subject": [],
+    "issuer": [
+      [
+        [
+          "countryName",
+          "US"
+        ]
+      ],
+      [
+        [
+          "organizationName",
+          "Let's Encrypt"
+        ]
+      ],
+      [
+        [
+          "commonName",
+          "YE2"
+        ]
+      ]
+    ],
+    "version": 3,
+    "serialNumber": "06A62559C2A34558F214E04A830618BD716A",
+    "notBefore": "Nov 29 05:51:31 2026 GMT",
+    "notAfter": "Dec  5 21:51:30 2026 GMT",
+    "subjectAltName": [
+      [
+        "IP Address",
+        "3.27.224.75"
+      ]
+    ],
+    "caIssuers": [
+      "http://ye2.i.lencr.org/"
+    ],
+    "crlDistributionPoints": [
+      "http://ye2.c.lencr.org/107.crl"
+    ]
+  },
+  "trust_store": "Certifi public CA bundle; certificate validation enabled",
+  "port_reachability": {
+    "22": true,
+    "8080": false,
+    "3306": false,
+    "27017": false
+  },
+  "login_rate_statuses": [
+    401,
+    401,
+    401,
+    401,
+    429,
+    429,
+    429,
+    429
+  ],
+  "no_operational_crud_performed": true,
+  "intentional_mutations": "Logout increments selected accounts session_version only."
+}

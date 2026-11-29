@@ -1,0 +1,75 @@
+{
+  "checked_at_utc": "2026-11-29T06:58:05.607Z",
+  "browser": "Existing Google Chrome, real UI over trusted HTTPS",
+  "checks": [
+    {
+      "check": "trusted_https_no_interstitial",
+      "passed": true
+    },
+    {
+      "check": "customer_login",
+      "passed": true
+    },
+    {
+      "check": "customer_refresh_persistence",
+      "passed": true
+    },
+    {
+      "check": "customer_new_tab_session",
+      "passed": true
+    },
+    {
+      "check": "customer_explicit_logout",
+      "passed": true
+    },
+    {
+      "check": "logout_broadcast_to_other_tab",
+      "passed": true
+    },
+    {
+      "check": "staff_browser_login",
+      "passed": true
+    },
+    {
+      "check": "staff_refresh_persistence",
+      "passed": true
+    },
+    {
+      "check": "staff_customer_management_reconciled_names_emails",
+      "passed": true
+    },
+    {
+      "check": "staff_browser_logout",
+      "passed": true
+    },
+    {
+      "check": "admin_browser_login",
+      "passed": true
+    },
+    {
+      "check": "admin_refresh_persistence",
+      "passed": true
+    },
+    {
+      "check": "admin_feedback_dashboard_render",
+      "passed": true
+    },
+    {
+      "check": "admin_browser_logout",
+      "passed": true
+    },
+    {
+      "check": "chrome_connection_is_secure",
+      "passed": true
+    },
+    {
+      "check": "private_diagnostic_badge_corrected",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "credentials_printed": false,
+  "password_manager_save_declined": true,
+  "known_issue": null,
+  "final_checked_at_utc": "2026-11-29T07:10:59.037Z"
+}

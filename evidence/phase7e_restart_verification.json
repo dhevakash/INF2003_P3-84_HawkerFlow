@@ -1,0 +1,7 @@
+{
+  "checked_at_utc": "2026-11-29T07:05:33.526642+00:00",
+  "passed": true,
+  "all_sql_records_metadata_and_views_preserved": true,
+  "all_mongo_documents_validators_indexes_preserved": true,
+  "private_readiness_after_restart": 200
+}

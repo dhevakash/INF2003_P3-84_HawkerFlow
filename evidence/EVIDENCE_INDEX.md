@@ -138,6 +138,15 @@ Later preparation and intentional dataset changes:
 [AWS deployment completion and verification](PHASE7D_COMPLETION.md),
 [AWS reproduction and recovery runbook](../docs/PHASE7D_AWS_DEPLOYMENT.md).
 
+Secure public release: [Phase 7E completion](PHASE7E_COMPLETION.md),
+[certificate and operations runbook](../docs/PHASE7E_SECURE_PUBLIC_RELEASE.md),
+[public HTTPS/API checks](phase7e_public_api.json),
+[real-browser checks](phase7e_browser_checks.json),
+[isolated SQL write checks](phase7e_sql_fixture.json),
+[preservation](phase7e_preservation.json),
+[restart preservation](phase7e_restart_verification.json),
+[sanitized release evidence](phase7e_release_evidence.json).
+
 **Package boundary:** Do not include the actual `backups/` archives,
 `secrets/`, `.env`, Docker volumes, credentials, passwords, JWT material,
 complete connection strings, private account details or unredacted Compass

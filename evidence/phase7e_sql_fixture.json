@@ -1,0 +1,109 @@
+{
+  "checked_at_utc": "2026-11-29T07:03:02.870008+00:00",
+  "passed": true,
+  "checks": [
+    {
+      "check": "staff_fixture_login",
+      "passed": true
+    },
+    {
+      "check": "customer_fixture_login",
+      "passed": true
+    },
+    {
+      "check": "admin_fixture_login",
+      "passed": true
+    },
+    {
+      "check": "menu_browse",
+      "passed": true
+    },
+    {
+      "check": "customer_cannot_create_cash_sale",
+      "passed": true
+    },
+    {
+      "check": "transactional_checkout",
+      "passed": true
+    },
+    {
+      "check": "checkout_idempotency",
+      "passed": true
+    },
+    {
+      "check": "checkout_stock_deduction",
+      "passed": true
+    },
+    {
+      "check": "checkout_points_earned",
+      "passed": true
+    },
+    {
+      "check": "only_one_order_after_retry",
+      "passed": true
+    },
+    {
+      "check": "customer_purchase_receipt",
+      "passed": true
+    },
+    {
+      "check": "inventory_delivery",
+      "passed": true
+    },
+    {
+      "check": "delivery_idempotency",
+      "passed": true
+    },
+    {
+      "check": "loyalty_redemption",
+      "passed": true
+    },
+    {
+      "check": "redemption_balance_and_ledger",
+      "passed": true
+    },
+    {
+      "check": "admin_audited_loyalty_correction",
+      "passed": true
+    },
+    {
+      "check": "loyalty_correction_persisted_in_fixture",
+      "passed": true
+    },
+    {
+      "check": "fixture__api_stock",
+      "passed": true
+    },
+    {
+      "check": "fixture__api_stock_movements",
+      "passed": true
+    },
+    {
+      "check": "fixture__api_analytics_stock-forecast",
+      "passed": true
+    },
+    {
+      "check": "fixture__api_analytics_sql",
+      "passed": true
+    },
+    {
+      "check": "fixture__api_loyalty?paged=true",
+      "passed": true
+    },
+    {
+      "check": "customer_stock_permission",
+      "passed": true
+    },
+    {
+      "check": "staff_accounts_permission",
+      "passed": true
+    },
+    {
+      "check": "admin_accounts_permission",
+      "passed": true
+    }
+  ],
+  "scope": "ASGI API processing and real MariaDB transactions in UUID-isolated schema; not public HTTP write transactions or benchmarks",
+  "operational_databases_written": false,
+  "mongo_operations_performed": false
+}

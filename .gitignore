@@ -55,3 +55,15 @@ evidence/*.json
 !evidence/phase7d_atlas_network_probe.json
 !evidence/team_release_audit.json
 !evidence/phase7d_release_evidence.json
+!evidence/phase7e_public_api.json
+!evidence/phase7e_browser_checks.json
+!evidence/phase7e_sql_fixture.json
+!evidence/phase7e_sql_fixture_cleanup.json
+!evidence/phase7e_preservation.json
+!evidence/phase7e_restart_verification.json
+!evidence/phase7e_release_metadata.json
+!evidence/phase7e_release_evidence.json
+!evidence/phase7e_release_security.json
+# Full native browser windows can contain personal Chrome UI; keep them local.
+evidence/phase7e_browser_feedback.png
+evidence/phase7e_browser_secure_screenshot-0.png

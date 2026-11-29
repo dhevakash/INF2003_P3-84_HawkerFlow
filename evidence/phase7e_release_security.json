@@ -1,0 +1,8 @@
+{
+  "checked_at_utc": "2026-11-29T07:21:47.377789+00:00",
+  "indexed_files_scanned": 410,
+  "production_secret_values_compared_in_memory": 60,
+  "matching_staged_files": [],
+  "plaintext_files_created_by_audit": false,
+  "passed": true
+}
