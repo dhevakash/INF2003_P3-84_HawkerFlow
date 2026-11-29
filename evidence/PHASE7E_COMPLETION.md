@@ -14,6 +14,8 @@ Task 1 was committed and pushed **before** HTTPS work continued:
 
 Subsequent Phase 7E source/configuration and sanitized evidence accompany this report in the follow-up release commit. Its staged contents passed a second complete index audit, plus an in-memory comparison against **60 secret values**, including all 54 rotated passwords and runtime/Atlas secrets, with zero matches. See `phase7e_release_security.json`. Private keys, Atlas URI/password, JWT/database secrets, backup archives, credential files, personal account details and raw database snapshots remain excluded. Known public local/test defaults remain explicitly local-only; production uses different secrets/passwords.
 
+A final published-byte audit caught one Windows CRLF/LF checksum mismatch in the public API JSON. The file was normalized to Git's required LF format and the summary hashes regenerated; parsed test results were verified unchanged. A follow-up packaging commit preserves history, and future public evidence writes explicitly use LF.
+
 ## 2. Certificate and public entry point
 
 Selected publicly trusted **Let’s Encrypt IP certificate**, avoiding a domain purchase and DNS dependency. Official current guidance confirms IP support and the required short-lived profile; Certbot **5.10.0** supports webroot issuance. Issuance used a separate staging configuration first, then production, without disabling TLS validation. The Nginx installer was not used for IP certificate installation. Sources and alternatives are documented in the [runbook](../docs/PHASE7E_SECURE_PUBLIC_RELEASE.md).

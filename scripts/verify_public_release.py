@@ -80,7 +80,7 @@ def main():
             'checks':checks,'tls_protocol':protocol,'certificate':certificate,'trust_store':'Certifi public CA bundle; certificate validation enabled','port_reachability':ports,
             'login_rate_statuses':rate_statuses,'no_operational_crud_performed':True,
             'intentional_mutations':'Logout increments selected accounts session_version only.'}
-    args.output.write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
+    args.output.write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8',newline='\n')
     print(json.dumps({'passed':result['passed'],'checks':len(checks),'failed':[c['check'] for c in checks if not c['passed']]}))
     raise SystemExit(0 if result['passed'] else 1)
 
