@@ -77,7 +77,7 @@ def main():
             'source_sha256':{name:hashlib.sha256((EVIDENCE/name).read_bytes()).hexdigest() for name in files},
             'python_files_parsed':len(paths),'shell_files_parsed':len(shells),'broken_links':broken,
             'limitations':['Counts are functional assertions, not independent benchmark requests.','Source snapshots and private recovery material remain local and excluded from Git.','Certificate trust was tested at the evidence timestamp; future validity requires actual renewal.']}
-    (EVIDENCE/'phase7e_release_evidence.json').write_text(json.dumps(result,indent=2)+'\n')
+    (EVIDENCE/'phase7e_release_evidence.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8',newline='\n')
     print(json.dumps({'passed':result['passed'],'checks':len(checks),'failed':[k for k,v in checks.items() if not v],'broken_links':broken}))
     raise SystemExit(0 if result['passed'] else 1)
 
