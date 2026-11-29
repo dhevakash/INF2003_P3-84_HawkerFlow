@@ -6,9 +6,11 @@ MongoDB service is the local development default; the released AWS application
 uses Atlas. The primary demonstration is https://hawkerflow.app/ through Cloudflare;
 https://3.27.224.75/ remains the direct fallback. See the [Phase 8D configuration](PHASE8D_DOMAIN_CONFIGURATION.md)
 and [read-only verification](../evidence/PHASE8D_COMPLETION.md). Phase 7E evidence remains historical.
-Phase 8D synchronises documentation/configuration only, without deploying the Phase 8C candidate.
-HF8B-06 fixes the refresh authentication rendering flicker in the integrated candidate.
-Production rollout remains separate and requires owner approval.
+Phase 8D recorded the manual infrastructure configuration. The approved integrated
+application, including HF8B-06, was deployed in [Phase 8F](../evidence/PHASE8F_FINAL_PRODUCTION_RELEASE.md).
+Three-role browser refresh checks passed; both databases and infrastructure were preserved.
+The active source directory is `/home/ubuntu/hawkerflow-releases/3f914e2`;
+the older source/image remains available for rollback. Local app remains stopped.
 The active roles are Admin, Staff and Customer. The current permission matrix is
 ROLE_PERMISSIONS.md; historical implementation notes are in evidence/HISTORY.md.
 

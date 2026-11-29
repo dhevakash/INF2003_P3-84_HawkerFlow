@@ -1,8 +1,8 @@
 ﻿# HawkerFlow
 
 The [final Phase 8 integration](evidence/PHASE8_INTEGRATION_COMPLETION.md) combines
-HF8B-06 with the domain/Cloudflare configuration. Production rollout remains a
-separate owner-approved task.
+HF8B-06 with the domain/Cloudflare configuration. The approved application is now
+deployed: see the [Phase 8F final production release](evidence/PHASE8F_FINAL_PRODUCTION_RELEASE.md).
 
 INF2003 Team 84. A local food-business application using **MariaDB** for accounts,
 orders, recipes, ingredient balances and points, and **MongoDB** for purchase
@@ -15,7 +15,7 @@ For the final database engineering evidence, see the
 [curated evidence index](evidence/EVIDENCE_INDEX.md). Local MongoDB remains
 the local development default; the production deployment uses Atlas.
 
-The shared team demonstration is **https://hawkerflow.app/** through Cloudflare, with **https://3.27.224.75/** retained as a direct fallback. AWS EC2 ARM64 hosts Nginx, FastAPI and MariaDB; MongoDB is on Atlas. The owner manually implemented Phase 8D; this branch records the configuration without redeployment. Obtain designated access privately from the project owner. Local Compose uses separate databases and volumes. See the [domain configuration](docs/PHASE8D_DOMAIN_CONFIGURATION.md), [Phase 8D verification](evidence/PHASE8D_COMPLETION.md), [operations runbook](docs/PHASE7E_SECURE_PUBLIC_RELEASE.md) and [release-candidate factsheet](docs/FINAL_PROJECT_FACTSHEET.md).
+The shared team demonstration is **https://hawkerflow.app/** through Cloudflare, with **https://3.27.224.75/** retained as a direct fallback. AWS EC2 ARM64 hosts Nginx, FastAPI and MariaDB; MongoDB is on Atlas. The owner implemented Phase 8D infrastructure; Phase 8F deployed the integrated application while preserving it. Obtain designated access privately from the project owner. Local Compose uses separate databases and volumes. See the [domain configuration](docs/PHASE8D_DOMAIN_CONFIGURATION.md), [Phase 8F release](evidence/PHASE8F_FINAL_PRODUCTION_RELEASE.md), [operations runbook](docs/PHASE7E_SECURE_PUBLIC_RELEASE.md) and [project factsheet](docs/FINAL_PROJECT_FACTSHEET.md).
 The [Phase 7B backup and restoration rehearsal](docs/PHASE7B_BACKUP_RESTORATION.md) records the verified archives, isolated restores and remaining production cutover checks.
 
 ## Run it

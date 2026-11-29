@@ -1,5 +1,11 @@
 # Phase 8C infrastructure-owner handover
 
+**Executed release:** the integrated application was deployed in
+[Phase 8F](../evidence/PHASE8F_FINAL_PRODUCTION_RELEASE.md), including HF8B-06.
+The procedure below is retained for context. Current active source is
+`/home/ubuntu/hawkerflow-releases/3f914e2`; use the final report's rollback image
+and preserve both databases/Nginx sites. Do not replay deployment unnecessarily.
+
 Phase 8C is on `main`. The initial tested application commit was `ab086e03100ab59652c7d586d9d332beddb3b2d5`. The HF8B-06 refresh follow-up is included at `476f2dfbaab2cff9d382bcd10cc6fdc856c09a77`, with [separate regression evidence](../evidence/PHASE8C_REGRESSION_RESULTS.md#hf8b-06-refresh-follow-up). Review the final integrated revision before release.
 
 **Phase 8D infrastructure notice:** primary https://hawkerflow.app/, direct
