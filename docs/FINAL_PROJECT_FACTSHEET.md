@@ -1,6 +1,6 @@
 # HawkerFlow verified project facts
 
-Release candidate `codex/phase8c-final-qa`, based on `5c082139ae970c75bc32c75ef137454b1819f8ed`. This sheet distinguishes the Phase 8C isolated regression, the prior independent Phase 8A audit, and dated production release records.
+Phase 8C is on local `main`, based on `5c082139ae970c75bc32c75ef137454b1819f8ed`. This sheet distinguishes the Phase 8C isolated regression, the prior independent Phase 8A audit, and dated production release records.
 
 ## Database design and queries
 

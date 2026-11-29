@@ -1,6 +1,6 @@
 # Phase 8C infrastructure-owner handover
 
-Branch `codex/phase8c-final-qa`. Tested application commit `ab086e03100ab59652c7d586d9d332beddb3b2d5`. The subsequent handover commit is documentation only. Resolve the exact branch tip with `git rev-parse codex/phase8c-final-qa` and review it against `origin/main` before approving a merge.
+Phase 8C is on local `main`. Tested application commit `ab086e03100ab59652c7d586d9d332beddb3b2d5`. The subsequent commits update documentation only. Review `git log origin/main..main` and `git diff origin/main...main` before approving a push.
 
 ## Scope and files
 

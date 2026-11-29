@@ -1,6 +1,6 @@
 # Phase 8C completion
 
-29 November 2026 (Singapore). Release candidate `codex/phase8c-final-qa`, tested application commit `ab086e03100ab59652c7d586d9d332beddb3b2d5`. At final fetch, `origin/main` matched the Phase 7E handover base. Phase 8C is ready for infrastructure-owner review.
+29 November 2026 (Singapore). Phase 8C is on local `main`, with tested application commit `ab086e03100ab59652c7d586d9d332beddb3b2d5`. At final fetch, `origin/main` matched the Phase 7E handover base. Phase 8C is ready for infrastructure-owner review.
 
 ## Resolved backlog
 
@@ -21,6 +21,6 @@ Phase 8A/8B established no critical production defect. The corrected files add n
 - A8-01/A8-03 require the finished Version 0.3 PDF, corrected deck/script, recorded MP4 and package verification. See the [section-by-section actions](../docs/FINAL_REPORT_CORRECTIONS.md).
 - A8-05 production validator metadata and A8-07 private sources remain outside Phase 8C. Historical reports and isolated regression provide the support recorded in the [factsheet](../docs/FINAL_PROJECT_FACTSHEET.md).
 - A8-12 current production readiness, resource use and unattended renewal remain owner checks. Phase 8C validated the local deployment-shaped Compose files, local functionality, security and data integrity.
-- Review and release remain with the infrastructure owner. The branch was created and committed locally. Push requires owner authorisation. Merge, deployment and DNS were outside this phase.
+- Review and release remain with the infrastructure owner. Local `main` was fast-forwarded to the Phase 8C commits at the team's request. Pushing to GitHub requires owner authorisation. Deployment and DNS remain separate.
 
 [Final regression evidence](PHASE8C_REGRESSION_RESULTS.md) · [Owner deployment and rollback procedure](../docs/PHASE8C_DEPLOYMENT_HANDOVER.md)
