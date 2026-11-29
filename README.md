@@ -9,8 +9,20 @@ changes across branches.
 
 **Live application: [hawkerflow.app](https://hawkerflow.app/)**
 
-Direct HTTPS fallback: [3.27.224.75](https://3.27.224.75/). Obtain a designated
-Customer, Staff or Admin account privately from the project owner.
+Direct HTTPS fallback: [3.27.224.75](https://3.27.224.75/).
+
+### Lecturer demonstration accounts
+
+Use the following accounts at the live application for lecturer and team testing.
+These publicly shared demo accounts access the live application, including Staff
+and Admin actions that can change records. Please preserve existing demonstration
+data.
+
+| Role | Sign-in email | Password |
+|---|---|---|
+| Customer | alicia.tan@hawkerflow.local | `L134_Hgu0qeNnumqVwSskCoJuTiBgDPj` |
+| Staff | manager@hawkerflow.local | `LGz7aPYVv917BxvCEG3DjdsvEkvnAdLF` |
+| Admin | admin@hawkerflow.local | `MbeOgyKQ4VDLnOlufCG0VBTKV8U7SYaf` |
 
 The deployed application commit is
 `3f914e21e79dab8333672c883da3f5ac4afd08fd`. [Phase 8F release evidence](evidence/PHASE8F_FINAL_PRODUCTION_RELEASE.md)
