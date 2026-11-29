@@ -54,3 +54,4 @@ evidence/*.json
 !evidence/phase7d_server_before.json
 !evidence/phase7d_atlas_network_probe.json
 !evidence/team_release_audit.json
+!evidence/phase7d_release_evidence.json

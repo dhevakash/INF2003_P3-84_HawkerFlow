@@ -134,7 +134,9 @@ Later preparation and intentional dataset changes:
 [ARM64 compatibility](PHASE7C_COMPATIBILITY_AUDIT.md),
 [ARM64 metadata](phase7c_arm64_compatibility.json),
 [ARM64 verification](phase7c_verification.json),
-[AWS deployment checkpoint](PHASE7D_DEPLOYMENT_STATUS.md).
+[AWS deployment status](PHASE7D_DEPLOYMENT_STATUS.md),
+[AWS deployment completion and verification](PHASE7D_COMPLETION.md),
+[AWS reproduction and recovery runbook](../docs/PHASE7D_AWS_DEPLOYMENT.md).
 
 **Package boundary:** Do not include the actual `backups/` archives,
 `secrets/`, `.env`, Docker volumes, credentials, passwords, JWT material,

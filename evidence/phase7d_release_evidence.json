@@ -1,0 +1,119 @@
+{
+  "scope": "Sanitized presentation summary; source snapshots, backups and operational documents excluded",
+  "source_sha256": {
+    "phase7d_verification.json": "fc4d7d1e38dbadf67cf7005bd972acfe5151cabea24d921c1b0ba22eadf8d089",
+    "phase7d_restore_verification.json": "ef0a914cb1f452dea0bdf3ad06620ddb3bb30c557a22dd6504036c648a183bbc",
+    "phase7d_api_checks.json": "561e2e6772966d54496df54c57dfeb7c797ad0f19ee73a234335305c1fb7ca35",
+    "phase7d_atlas_api_checks.json": "d551d869ca7cb807a84d70b836fbd76d07dcec08badd62d39777de30918e11f6",
+    "phase7d_runtime.json": "c32f4e4515e0fe35300ae93e70d01814e31fc479d081e50f32ad4ea5f59509b0"
+  },
+  "verification": {
+    "checked_at_utc": "2026-11-29T06:47:21.382889+00:00",
+    "passed": true,
+    "checks": {
+      "local_final_all_sql_content_and_metadata": true,
+      "local_final_mongo_content_validators_and_indexes": true,
+      "restored_all_sql_content_and_metadata": true,
+      "restored_mongo_content_validators_and_indexes": true,
+      "production_final_all_sql_content_and_metadata": true,
+      "production_final_mongo_content_validators_and_indexes": true,
+      "fourteen_tables_two_views": true,
+      "expected_mongo_counts": true,
+      "fifty_reconciled_names_and_emails_preserved": true,
+      "phase7d_api_checks.json": true,
+      "phase7d_atlas_api_checks.json": true,
+      "healthy_arm64_without_oom_or_restarts": true,
+      "cross_database_links_valid": true,
+      "public_boundary": true,
+      "all_sixty_one_transferred_files_match_local": true,
+      "temporary_plaintext_transfer_removed": true,
+      "recovery_key_not_uploaded": true,
+      "phase7d_deployment_20261129T061429Z.hfenc_authenticated_roundtrip_and_tamper_rejection": true,
+      "phase7d_deployment_20261129T061429Z.hfenc_local_and_remote_checksums": true,
+      "phase7d_runtime_secrets_20261129.hfenc_authenticated_roundtrip_and_tamper_rejection": true,
+      "phase7d_runtime_secrets_20261129.hfenc_local_and_remote_checksums": true,
+      "recovery_key_present_32_bytes_and_git_ignored": true,
+      "saved_phase7d_json_has_no_credential_uri_private_key_or_jwt_pattern": true,
+      "python_syntax": true,
+      "bash_syntax": true,
+      "production_compose_config": true
+    },
+    "counts": {
+      "sql_tables": 14,
+      "sql_rows": 1630,
+      "sql_views": 2,
+      "api_checks": 84,
+      "python_files_parsed": 12,
+      "shell_files_parsed": 7,
+      "json_evidence_files_scanned": 33
+    },
+    "limitations": [
+      "Pattern scan is not a complete security audit.",
+      "Snapshots demonstrate equality at their recorded times; subsequent writes require reconciliation."
+    ]
+  },
+  "restoration": {
+    "passed": true,
+    "sql_tables": 14,
+    "sql_views": 2,
+    "all_records_schema_indexes_constraints_and_auto_increment_match": true,
+    "all_50_reconciled_customer_account_fields_match": true,
+    "atlas_matches_fresh_local_snapshot": true,
+    "source_sql_version": "11.4.13-MariaDB-ubu2404",
+    "target_sql_version": "11.4.14-MariaDB-ubu2404",
+    "sql_row_counts": {
+      "branch_stock": 75,
+      "branches": 5,
+      "customers": 50,
+      "ingredients": 15,
+      "loyalty_adjustments": 1,
+      "loyalty_transactions": 200,
+      "menu_items": 20,
+      "order_lines": 200,
+      "orders": 200,
+      "recipe_components": 60,
+      "stock_adjustments": 0,
+      "stock_movements": 675,
+      "stock_receipts": 75,
+      "users": 54
+    },
+    "mongo_counts": {
+      "external_examples": 1000,
+      "profiles": 50,
+      "reviews": 40
+    }
+  },
+  "api_checks": {
+    "phase7d_api_checks.json": {
+      "passed": true,
+      "checks": 25
+    },
+    "phase7d_atlas_api_checks.json": {
+      "passed": true,
+      "checks": 59
+    }
+  },
+  "runtime": {
+    "app_environment": "production",
+    "architecture": "aarch64",
+    "python": "3.12.16",
+    "package_versions": {
+      "fastapi": "0.162.0",
+      "SQLAlchemy": "2.0.55",
+      "PyMySQL": "1.2.3",
+      "pymongo": "4.19.0",
+      "vaderSentiment": "3.3.2",
+      "uvicorn": "0.54.0"
+    },
+    "mariadb": {
+      "version": "11.4.14-MariaDB-ubu2404",
+      "innodb_buffer_pool_bytes": 134217728,
+      "max_connections": 40,
+      "transaction_isolation": "REPEATABLE-READ"
+    },
+    "atlas_version": "8.0.39-patch-a3d00565977",
+    "invalid_cross_database_review_links": 0,
+    "invalid_profile_customer_links": 0
+  },
+  "public_release_status": "Restricted only; HTTPS and credential rotation pending Phase 7E"
+}

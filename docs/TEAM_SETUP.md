@@ -1,6 +1,6 @@
 # Teammate setup and presentation preparation
 
-Current shared branch: `main` in `dhevakash/INF2003_P3-84_HawkerFlow`. The application is a working local Docker demonstration. AWS production deployment is paused; the EC2 host has been inspected, but no application/data has been transferred and HTTPS is not yet configured. Do not describe it as publicly deployed.
+Current shared branch: `main` in `dhevakash/INF2003_P3-84_HawkerFlow`. The application is a working local Docker demonstration. Phase 7D has restored and verified the AWS application with MariaDB and Atlas, behind a deliberate public HTTP 503 holding response. Public HTTPS and credential rotation are being prepared in Phase 7E; do not describe the website as publicly released yet. See [deployment evidence](../evidence/PHASE7D_COMPLETION.md).
 
 ## Get and run the code
 
@@ -46,7 +46,7 @@ Start with [the evidence index](../evidence/EVIDENCE_INDEX.md), [master technica
 - Query definitions: `docs/ADVANCED_QUERIES.md`, `database/sql/queries.sql`, `database/nosql/aggregation-pipelines.json`, `docs/FEEDBACK_INSIGHTS.md`.
 - Data dictionaries: `docs/RELATIONAL_DATA_DICTIONARY.md`, `docs/RELATIONAL_INDEXES.md`, `docs/MONGODB_DOCUMENT_DICTIONARY.md`.
 - VADER evaluation/confusion matrix: `evidence/yelp_evaluation.json`, `evidence/DATASET_INTEGRATION.md`. Results are an English benchmark, not estimates of actual HawkerFlow customer sentiment.
-- Deployment: `evidence/PHASE7C_COMPATIBILITY_AUDIT.md` and `evidence/PHASE7D_DEPLOYMENT_STATUS.md`. Clearly distinguish verified local/Atlas functionality from incomplete AWS deployment.
+- Deployment: `evidence/PHASE7C_COMPATIBILITY_AUDIT.md`, `evidence/PHASE7D_COMPLETION.md` and `docs/PHASE7D_AWS_DEPLOYMENT.md`. Clearly distinguish verified restricted AWS operation from the pending public HTTPS release.
 
 To recheck the saved numerical evidence without contacting databases or rerunning benchmarks:
 

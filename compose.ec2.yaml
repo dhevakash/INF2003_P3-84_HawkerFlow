@@ -1,0 +1,26 @@
+# Additional limits for the authorised 2-vCPU / 2-GiB AWS deployment only.
+# Use with compose.production.yaml, never with the local compose.yaml.
+services:
+  mariadb:
+    mem_limit: 768m
+    memswap_limit: 1024m
+    cpus: '0.75'
+    command:
+      - --innodb-buffer-pool-size=134217728
+      - --max-connections=40
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  app:
+    mem_limit: 512m
+    memswap_limit: 768m
+    cpus: '0.75'
+    environment:
+      WEB_CONCURRENCY: '1'
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'

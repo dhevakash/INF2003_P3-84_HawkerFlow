@@ -1,12 +1,15 @@
-"""Run a reviewed script over SSH stdin; never read or copy the private key."""
+"""Run a reviewed script over SSH; never read or copy the private key."""
 import argparse
 import json
 from pathlib import Path
 import subprocess
+import sys
+import shlex
 from datetime import datetime, timezone
 
 
 def main():
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--identity', type=Path, required=True)
     parser.add_argument('--host', required=True)
@@ -16,9 +19,16 @@ def main():
     args = parser.parse_args()
     payload = args.script.read_text(encoding='utf-8').replace('\r\n', '\n')
     command = ['ssh', '-i', str(args.identity), '-o', 'BatchMode=yes', '-o',
-               'ConnectTimeout=12', '-o', 'StrictHostKeyChecking=yes', args.host,
-               args.interpreter, '-s' if args.interpreter == 'bash' else '-']
-    result = subprocess.run(command, input=payload.encode(), capture_output=True)
+               'ConnectTimeout=12', '-o', 'StrictHostKeyChecking=yes', args.host]
+    if args.interpreter == 'bash':
+        # Keep Docker/apt child processes from consuming the remaining script
+        # on SSH stdin. shlex.quote preserves the reviewed script as one argument.
+        command.append('bash -c ' + shlex.quote(payload))
+        input_bytes = b''
+    else:
+        command.extend(['python3', '-'])
+        input_bytes = payload.encode()
+    result = subprocess.run(command, input=input_bytes, capture_output=True)
     # Only invoke this helper with scripts designed to produce redacted evidence.
     stdout = result.stdout.decode('utf-8', errors='replace')
     stderr = result.stderr.decode('utf-8', errors='replace')
