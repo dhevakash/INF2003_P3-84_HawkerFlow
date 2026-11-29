@@ -16,6 +16,13 @@
 
 Phase 8A/8B established no critical production defect. The corrected files add no application features, dependencies or database changes. The staged index was reviewed for credential patterns, secret/backup paths, database snapshots and temporary files. Local fixture addresses and published test defaults are the only test identities needed by the candidate.
 
+## HF8B-06 refresh follow-up
+
+The HF8B-06 follow-up fixed the homepage flash on refresh. The initial HTML
+shows a pending status while the existing cookie session is checked. Native
+Chrome verified the result for all three roles. See the
+[follow-up regression results](PHASE8C_REGRESSION_RESULTS.md#hf8b-06-refresh-follow-up).
+
 ## Owner sign-off and remaining work
 
 - A8-01/A8-03 require the finished Version 0.3 PDF, corrected deck/script, recorded MP4 and package verification. See the [section-by-section actions](../docs/FINAL_REPORT_CORRECTIONS.md).

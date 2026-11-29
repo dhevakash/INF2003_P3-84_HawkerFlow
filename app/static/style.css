@@ -89,6 +89,10 @@ textarea:focus-visible {
 [hidden] {
   display: none !important;
 }
+#session-check {
+  padding: 120px 24px 32px;
+  text-align: center;
+}
 .skip-link {
   position: fixed;
   left: 20px;
@@ -587,12 +591,6 @@ pre {
 }
 .is-authenticated .brand-period {
   color: var(--accent);
-}
-.is-authenticated .landing-link,
-.is-authenticated .experience,
-.is-authenticated .landing-section,
-.is-authenticated .access-section {
-  display: none;
 }
 .is-authenticated .workspace-label {
   display: block;
