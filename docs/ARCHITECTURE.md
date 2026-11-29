@@ -1,5 +1,17 @@
 # Architecture and business rules
 
+## Current deployed ingress (Phase 8D)
+
+The primary website is **https://hawkerflow.app/**: browser → Cloudflare edge TLS →
+Full (strict) HTTPS to EC2 Nginx → loopback FastAPI → persistent EC2 MariaDB / MongoDB
+Atlas. The existing **https://3.27.224.75/** route intentionally bypasses Cloudflare
+and remains a fallback. The owner reports Full (strict); the read-only inspection
+independently validates both origin certificates, enabled sites and public endpoints.
+The updated [system diagram](diagrams/system-architecture.svg) shows this topology.
+Local Docker Compose remains an independent development stack with local MongoDB.
+See [exact configuration and verification boundaries](PHASE8D_DOMAIN_CONFIGURATION.md).
+Phase 8D makes no application deployment; earlier logical descriptions remain applicable.
+
 For the complete Phase 2 design pack, see [DATABASE_DESIGN.md](DATABASE_DESIGN.md),
 the [diagram catalogue](diagrams/README.md), [relational dictionary](RELATIONAL_DATA_DICTIONARY.md),
 [document dictionary](MONGODB_DOCUMENT_DICTIONARY.md) and [query catalogue](ADVANCED_QUERIES.md).
@@ -47,8 +59,8 @@ The benchmark uses uniquely named `bench_*` tables and collections for each run,
 ## Operating scope
 
 Local Compose uses its own MariaDB and MongoDB volumes and fictional demo records.
-Phase 7E published a shared academic demo. The recorded topology is browser HTTPS
-to Nginx on Sydney EC2, then FastAPI and persistent MariaDB on the same host.
+Phase 7E published a shared academic demo; Phase 8D added the custom domain and
+Cloudflare route shown above. Nginx, FastAPI and persistent MariaDB run on Sydney EC2.
 FastAPI uses TLS to reach MongoDB Atlas, reported in Singapore. The architecture
 graphic depicts logical query ownership. The [release evidence](../evidence/PHASE7E_COMPLETION.md)
 documents the network boundary. The two environments maintain independent data.

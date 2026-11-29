@@ -1,0 +1,356 @@
+{
+  "checked_at_utc": "2026-11-29T08:50:41.234255+00:00",
+  "scope": "Read-only SSH, anonymous HTTP GET and verified TLS; no authentication or database writes",
+  "base_commit": "fec663346d78047b15ef2cf5965413336124c66f",
+  "configuration_files": {
+    "/etc/nginx/sites-available/hawkerflow": {
+      "repository_path": "deployment/nginx/hawkerflow-ip.conf",
+      "sha256": "67eb271f191b4431d34e8e36219279ad1bf65e638babfbd47f6b108788897fe0"
+    },
+    "/etc/nginx/sites-available/hawkerflow-domain": {
+      "repository_path": "deployment/nginx/hawkerflow-domain.conf",
+      "sha256": "71a1a44cd383145b5c671e2312bdbed8e1343ec7b3ec118698bf7df64feaf221"
+    },
+    "/etc/nginx/conf.d/cloudflare-realip.conf": {
+      "repository_path": "deployment/nginx/cloudflare-realip.conf",
+      "sha256": "2b6f689c42c7603b9347d210e204f74fbc55a37230d2151c921ad4c6090c9406"
+    }
+  },
+  "server": {
+    "enabled_sites": {
+      "hawkerflow-domain": "/etc/nginx/sites-available/hawkerflow-domain",
+      "hawkerflow": "/etc/nginx/sites-available/hawkerflow"
+    },
+    "nginx_test": {
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+    },
+    "services": {
+      "exit_code": 0,
+      "stdout": "active\nactive",
+      "stderr": ""
+    },
+    "timer": {
+      "exit_code": 0,
+      "stdout": "# /etc/systemd/system/hawkerflow-certbot-renew.timer\n[Unit]\nDescription=Check HawkerFlow certificate renewal four times daily\n[Timer]\nOnCalendar=*-*-* 00,06,12,18:00:00\nRandomizedDelaySec=15m\nPersistent=true\n[Install]\nWantedBy=timers.target",
+      "stderr": ""
+    },
+    "renew_service": {
+      "exit_code": 0,
+      "stdout": "# /etc/systemd/system/hawkerflow-certbot-renew.service\n[Unit]\nDescription=Renew HawkerFlow short-lived IP certificate\nWants=network-online.target\nAfter=network-online.target nginx.service\n[Service]\nType=oneshot\nExecStart=/opt/hawkerflow-certbot/bin/certbot renew --quiet\nMemoryMax=256M\nCPUQuota=50%",
+      "stderr": ""
+    },
+    "deploy_hook": {
+      "exit_code": 0,
+      "stdout": "#!/bin/sh\nset -eu\n/usr/sbin/nginx -t\n/usr/bin/systemctl reload nginx",
+      "stderr": ""
+    },
+    "certbot_version": {
+      "exit_code": 0,
+      "stdout": "certbot 5.10.0",
+      "stderr": ""
+    },
+    "certificates": {
+      "hawkerflow-ip": {
+        "exit_code": 0,
+        "stdout": "notBefore=Nov 29 05:51:31 2026 GMT\nnotAfter=Dec  5 21:51:30 2026 GMT\nsubject=\nissuer=C = US, O = Let's Encrypt, CN = YE2\nsha256 Fingerprint=01:8A:BC:8D:E8:63:15:9D:B7:98:DB:21:06:AA:A5:45:1D:39:19:03:94:4D:D2:57:78:BE:A1:6C:6F:EC:22:97",
+        "stderr": ""
+      },
+      "hawkerflow-domain": {
+        "exit_code": 0,
+        "stdout": "notBefore=Nov 29 07:25:41 2026 GMT\nnotAfter=Feb 27 07:25:40 2027 GMT\nsubject=CN = hawkerflow.app\nissuer=C = US, O = Let's Encrypt, CN = YE2\nsha256 Fingerprint=91:57:19:57:18:88:FC:C9:57:86:2E:11:82:13:28:DE:C8:B7:1A:35:1B:8F:4B:B4:68:F6:86:A8:52:0B:DD:E2",
+        "stderr": ""
+      }
+    },
+    "private_readiness_status": {
+      "exit_code": 0,
+      "stdout": "200",
+      "stderr": ""
+    }
+  },
+  "http": [
+    {
+      "host": "hawkerflow.app",
+      "path": "/",
+      "status": 200,
+      "http_version": 1.1,
+      "headers": {
+        "server": "cloudflare",
+        "cf-ray": "a6205d85883bfd28-SIN",
+        "strict-transport-security": "max-age=86400",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "host": "hawkerflow.app",
+      "path": "/api/ready",
+      "status": 404,
+      "http_version": 1.1,
+      "headers": {
+        "server": "cloudflare",
+        "cf-ray": "a6205d88b8a5407f-SIN",
+        "strict-transport-security": "max-age=86400",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "host": "hawkerflow.app",
+      "path": "/api/health",
+      "status": 404,
+      "http_version": 1.1,
+      "headers": {
+        "server": "cloudflare",
+        "cf-ray": "a6205d8bdf0b3bdd-SIN",
+        "strict-transport-security": "max-age=86400",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "host": "hawkerflow.app",
+      "path": "/docs",
+      "status": 404,
+      "http_version": 1.1,
+      "headers": {
+        "server": "cloudflare",
+        "cf-ray": "a6205d8edad8ff7d-SIN",
+        "strict-transport-security": "max-age=86400",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "host": "hawkerflow.app",
+      "path": "/redoc",
+      "status": 404,
+      "http_version": 1.1,
+      "headers": {
+        "server": "cloudflare",
+        "cf-ray": "a6205d91ce08b00b-SIN",
+        "strict-transport-security": "max-age=86400",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "host": "hawkerflow.app",
+      "path": "/openapi.json",
+      "status": 404,
+      "http_version": 1.1,
+      "headers": {
+        "server": "cloudflare",
+        "cf-ray": "a6205d94c91afd0e-SIN",
+        "strict-transport-security": "max-age=86400",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "host": "hawkerflow.app",
+      "scheme": "http",
+      "path": "/",
+      "status": 301,
+      "location": "https://hawkerflow.app/"
+    },
+    {
+      "host": "3.27.224.75",
+      "path": "/",
+      "status": 200,
+      "http_version": 1.1,
+      "headers": {
+        "server": "nginx",
+        "strict-transport-security": "max-age=86400",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "host": "3.27.224.75",
+      "path": "/api/ready",
+      "status": 404,
+      "http_version": 1.1,
+      "headers": {
+        "server": "nginx",
+        "strict-transport-security": "max-age=86400",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "host": "3.27.224.75",
+      "path": "/api/health",
+      "status": 404,
+      "http_version": 1.1,
+      "headers": {
+        "server": "nginx",
+        "strict-transport-security": "max-age=86400",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "host": "3.27.224.75",
+      "path": "/docs",
+      "status": 404,
+      "http_version": 1.1,
+      "headers": {
+        "server": "nginx",
+        "strict-transport-security": "max-age=86400",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "host": "3.27.224.75",
+      "path": "/redoc",
+      "status": 404,
+      "http_version": 1.1,
+      "headers": {
+        "server": "nginx",
+        "strict-transport-security": "max-age=86400",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "host": "3.27.224.75",
+      "path": "/openapi.json",
+      "status": 404,
+      "http_version": 1.1,
+      "headers": {
+        "server": "nginx",
+        "strict-transport-security": "max-age=86400",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "host": "3.27.224.75",
+      "scheme": "http",
+      "path": "/",
+      "status": 301,
+      "location": "https://3.27.224.75/"
+    }
+  ],
+  "tls": {
+    "edge": {
+      "hostname_validated": "hawkerflow.app",
+      "protocol": "TLSv1.3",
+      "issuer": [
+        [
+          [
+            "countryName",
+            "US"
+          ]
+        ],
+        [
+          [
+            "organizationName",
+            "Let's Encrypt"
+          ]
+        ],
+        [
+          [
+            "commonName",
+            "YE2"
+          ]
+        ]
+      ],
+      "not_before": "Nov 29 07:17:46 2026 GMT",
+      "not_after": "Feb 27 07:17:45 2027 GMT",
+      "sha256": "8c498acf3d1172168d4cd5acfc8a8e4fcd4f334ea7e6d7170e3cea28885f30b8"
+    },
+    "domain_origin": {
+      "hostname_validated": "hawkerflow.app",
+      "protocol": "TLSv1.3",
+      "issuer": [
+        [
+          [
+            "countryName",
+            "US"
+          ]
+        ],
+        [
+          [
+            "organizationName",
+            "Let's Encrypt"
+          ]
+        ],
+        [
+          [
+            "commonName",
+            "YE2"
+          ]
+        ]
+      ],
+      "not_before": "Nov 29 07:25:41 2026 GMT",
+      "not_after": "Feb 27 07:25:40 2027 GMT",
+      "sha256": "915719571888fcc957862e11821328dec8b71a351b8f4bb468f686a8520bdde2",
+      "http_status_line": "HTTP/1.1 200 OK"
+    },
+    "ip_fallback": {
+      "hostname_validated": "3.27.224.75",
+      "protocol": "TLSv1.3",
+      "issuer": [
+        [
+          [
+            "countryName",
+            "US"
+          ]
+        ],
+        [
+          [
+            "organizationName",
+            "Let's Encrypt"
+          ]
+        ],
+        [
+          [
+            "commonName",
+            "YE2"
+          ]
+        ]
+      ],
+      "not_before": "Nov 29 05:51:31 2026 GMT",
+      "not_after": "Dec  5 21:51:30 2026 GMT",
+      "sha256": "018abc8de863159db798db2106aaa5451d391903944dd25778bea16c6fec2297"
+    }
+  },
+  "cloudflare_ranges": {
+    "official_sources": [
+      "https://www.cloudflare.com/ips-v4",
+      "https://www.cloudflare.com/ips-v6"
+    ],
+    "configured_count": 22,
+    "matches_official": true
+  },
+  "owner_reported_not_reexecuted": [
+    "Cloudflare Full (strict), DNS A origin, Proxied / Auto settings",
+    "domain purchase/renewal settings and prices",
+    "both renewal dry runs and deploy hooks passed",
+    "HTTP/2 200 via SYD edge",
+    "browser authentication",
+    "unchanged AWS and database configurations"
+  ],
+  "not_verified": [
+    "actual visitor IP restoration",
+    "future unattended certificate renewal",
+    "Cloudflare dashboard/account settings",
+    "Phase 8C application deployment revision"
+  ]
+}

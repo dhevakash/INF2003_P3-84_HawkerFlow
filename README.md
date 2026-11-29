@@ -9,9 +9,9 @@ For the final database engineering evidence, see the
 [performance synthesis](docs/FINAL_PERFORMANCE_EVIDENCE.md),
 [academic audit](docs/ACADEMIC_REQUIREMENTS_AUDIT.md) and
 [curated evidence index](evidence/EVIDENCE_INDEX.md). Local MongoDB remains
-the default; Atlas is a verified, explicit alternative, not a public deployment.
+the local development default; the production deployment uses Atlas.
 
-Phase 7E published the shared team demonstration at **https://3.27.224.75/** using AWS EC2 ARM64, MariaDB on EC2 and MongoDB Atlas. The release evidence records trusted Let's Encrypt IP HTTPS, a configured renewal timer and production password rotation. Obtain designated access privately from the project owner. Local Compose uses separate databases and volumes. See the [Phase 7E release evidence](evidence/PHASE7E_COMPLETION.md), [operations runbook](docs/PHASE7E_SECURE_PUBLIC_RELEASE.md) and [current release-candidate factsheet](docs/FINAL_PROJECT_FACTSHEET.md).
+The shared team demonstration is **https://hawkerflow.app/** through Cloudflare, with **https://3.27.224.75/** retained as a direct fallback. AWS EC2 ARM64 hosts Nginx, FastAPI and MariaDB; MongoDB is on Atlas. The owner manually implemented Phase 8D; this branch records the configuration without redeployment. Obtain designated access privately from the project owner. Local Compose uses separate databases and volumes. See the [domain configuration](docs/PHASE8D_DOMAIN_CONFIGURATION.md), [Phase 8D verification](evidence/PHASE8D_COMPLETION.md), [operations runbook](docs/PHASE7E_SECURE_PUBLIC_RELEASE.md) and [release-candidate factsheet](docs/FINAL_PROJECT_FACTSHEET.md).
 The [Phase 7B backup and restoration rehearsal](docs/PHASE7B_BACKUP_RESTORATION.md) records the verified archives, isolated restores and remaining production cutover checks.
 
 ## Run it

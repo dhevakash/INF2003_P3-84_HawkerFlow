@@ -1,23 +1,29 @@
 digraph G {
-  graph [rankdir=TB, bgcolor="white", pad=0.4, nodesep=0.6, ranksep=0.7, fontname="Arial", fontsize=24, labelloc=t, label="HawkerFlow | System architecture"];
+  graph [rankdir=TB, bgcolor="white", pad=0.4, nodesep=0.6, ranksep=0.7, fontname="Arial", fontsize=24, labelloc=t, label="HawkerFlow | Current production architecture (Phase 8D)"];
   node [shape=box, style="rounded,filled", fillcolor="#edf4f8", color="#b7cad8", fontname="Arial", fontsize=15, margin="0.22,0.16"];
   edge [fontname="Arial", fontsize=12, color="#657e91", arrowsize=0.8];
   browser [label="BROWSER\nHTML / CSS / vanilla JavaScript\nLocally served Three.js illustration\nForms, receipts and analytical charts", fillcolor="#173b57", fontcolor="white"];
+  cloudflare [label="CLOUDFLARE\nhawkerflow.app (primary)\nProxied DNS; edge HTTPS\nFull (strict) to origin - owner reported", fillcolor="#fff2d8", color="#ddc286"];
+  nginx [label="AWS EC2 SYDNEY / ARM64 UBUNTU\nNginx: domain + direct IP HTTPS\nSeparate Let's Encrypt certificates\nTrusted Cloudflare ranges + CF-Connecting-IP\nLogin/signup limits; private diagnostics"];
   subgraph cluster_api {
-    label="FastAPI application container"; fontname="Arial"; fontsize=17; color="#b7cad8"; style="rounded";
+    label="EC2 FastAPI container - loopback ingress only"; fontname="Arial"; fontsize=17; color="#b7cad8"; style="rounded";
     api [label="HTTP /api routes + static files\nPydantic input validation\nJWT identity + current SQL role / session check"];
     services [label="BUSINESS SERVICES\nCheckout / inventory / recipes / points / accounts\nRequest-scoped SQLAlchemy sessions\nPyMongo document operations\nOffline VADER sentiment"];
     reports [label="ANALYTICS\nSQL views, CTEs, ranking, forecast query\nMongoDB filtered aggregation facets\nYelp dashboard + shared keyword themes"];
     api -> services [label="authorised operations"];
     api -> reports [label="Staff / Admin reports"];
   }
-  maria [shape=cylinder, label="MariaDB / InnoDB\n14 relational tables + 2 views\nAccounts, orders, inventory, points\nFK / CHECK / UNIQUE constraints\nRow locks + atomic SQL commits", fillcolor="#173b57", fontcolor="white"];
-  mongo [shape=cylinder, label="MongoDB\nreviews + profiles + external_examples\nEmbedded replies and optional fields\nJSON Schema validators + unique indexes\nAtomic single-document writes", fillcolor="#14665e", fontcolor="white"];
+  maria [shape=cylinder, label="Self-managed EC2 MariaDB / InnoDB\nPersistent Docker volume; no public port\n14 relational tables + 2 views\nAccounts, orders, inventory, points\nFK / CHECK / UNIQUE; locks + SQL commits", fillcolor="#173b57", fontcolor="white"];
+  mongo [shape=cylinder, label="MongoDB Atlas / Singapore\nreviews + profiles + external_examples\nEmbedded replies and optional fields\nJSON Schema validators + unique indexes\nAtomic single-document writes", fillcolor="#14665e", fontcolor="white"];
+  local [shape=note, label="SEPARATE LOCAL DEVELOPMENT\nCompose: FastAPI + MariaDB + local MongoDB\nIndependent volumes; no automatic synchronisation\nOwner's local app remains stopped", fillcolor="#fff2d8", color="#ddc286"];
   cli [label="EXPLICIT CLI / DOCUMENTED SCRIPTS\nSetup, migrations, synthetic fixtures\nUCI import + VADER evaluation\nSeparate isolated benchmark fixtures", fillcolor="#fff2d8", color="#ddc286"];
   boundary [shape=note, label="CONSISTENCY BOUNDARY\nThe browser never connects to either database.\nSQL and MongoDB do not share a transaction or FK.\nA failed review write cannot reverse a committed sale.", fillcolor="#fff2d8", color="#ddc286"];
-  browser -> api [label="HTTP requests / JSON; static assets", dir=both];
+  browser -> cloudflare [label="HTTPS hawkerflow.app", dir=both];
+  cloudflare -> nginx [label="origin HTTPS / domain certificate", dir=both];
+  browser -> nginx [label="HTTPS 3.27.224.75\nintentional direct fallback", dir=both, style=dashed];
+  nginx -> api [label="HTTP 127.0.0.1:8080\noverwritten forwarding headers", dir=both];
   services -> maria [label="SQLAlchemy / PyMySQL"];
-  services -> mongo [label="PyMongo"];
+  services -> mongo [label="PyMongo / TLS"];
   reports -> maria [label="read SQL aggregates"];
   reports -> mongo [label="read document aggregates"];
   cli -> services [style=dashed, label="reuses services"];
