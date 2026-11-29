@@ -1,17 +1,20 @@
 # Phase 8C infrastructure-owner handover
 
-Phase 8C is on local `main`. Tested application commit `ab086e03100ab59652c7d586d9d332beddb3b2d5`. The subsequent commits update documentation only. Review `git log origin/main..main` and `git diff origin/main...main` before approving a push.
+Phase 8C is on `main`. The initial tested application commit was `ab086e03100ab59652c7d586d9d332beddb3b2d5`. The refresh follow-up has [separate regression evidence](../evidence/PHASE8C_REGRESSION_RESULTS.md#hf8b-06-refresh-follow-up). Review the latest local and remote revisions before release.
 
 ## Scope and files
 
-HF8B-01 clarifies operational contact versus login email. HF8B-02 enforces report years 1001–9998 on both boundaries. HF8B-03 through HF8B-05 repair test isolation and stale assertions. See [completion details](../evidence/PHASE8C_COMPLETION.md). No application dependency, schema, migration, data conversion, seed, runtime secret, deployment configuration or Nginx change is needed for this candidate. Production needs an app-only update if the owner chooses to release the two application corrections. Documentation and test changes require no runtime deployment.
+HF8B-01 clarifies operational contact versus login email. HF8B-02 enforces report years 1001–9998 on both boundaries. HF8B-03 through HF8B-05 repair test isolation and stale assertions. HF8B-06 prevents the homepage flash while the browser checks an existing session. See [completion details](../evidence/PHASE8C_COMPLETION.md). No application dependency, schema, migration, data conversion, seed, runtime secret, deployment configuration or Nginx change is needed. Production needs an app-only update to release the application corrections.
 
 Exact changed paths against the handover baseline:
 
 ```text
 README.md
 app/reporting.py
+app/static/app.js
+app/static/experience.js
 app/static/index.html
+app/static/style.css
 database/nosql/README.md
 docs/ACADEMIC_REQUIREMENTS_AUDIT.md
 docs/ADVANCED_QUERIES.md
@@ -39,6 +42,9 @@ evidence/PHASE8C_REGRESSION_RESULTS.md
 evidence/phase8c_canonical_performance_sha256.json
 tests/integration/test_backend_roles_real.py
 tests/test_reporting.py
+tests/ui/auth-persistence.test.mjs
+tests/ui/experience.test.mjs
+tests/ui/package.json
 tests/ui/real-api.test.mjs
 ```
 
@@ -74,7 +80,7 @@ If readiness or a core smoke check fails, pause demo traffic. From the preserved
 
 - Confirm FastAPI and MariaDB are healthy and the private readiness check covers both stores.
 - Confirm a browser trusts HTTPS and HTTP redirects as documented. Check the present certificate expiry and scheduled renewal. Public diagnostics should remain restricted.
-- Sign in with designated Customer, Staff and Admin accounts, refresh, and verify protected navigation and one logout. Inspect session-cookie attributes without copying values.
+- Sign in with designated Customer, Staff and Admin accounts, refresh, and verify the pending screen leads directly to the workspace, protected navigation works and logout returns to sign-in. Inspect session-cookie attributes without copying values.
 - Verify **Contact email** in Customers, and Admin-only Accounts. Use read-only report filters to check 422 for year 9999 and normal results for a supported date range.
 - Check order history, stock forecast, feedback insights and Yelp results against a known existing fixture. Record any legitimate count changes since the old release baseline.
 - Keep rollback assets until the owner signs off. DNS work remains separate.

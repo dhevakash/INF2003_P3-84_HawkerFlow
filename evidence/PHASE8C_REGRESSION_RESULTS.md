@@ -57,3 +57,20 @@ Run `python scripts/verify_phase5e_evidence.py` only in a disposable copy for a 
 - The browser's real MariaDB-backed report calls returned 422 on both year-9999 reproductions and 200 for the allowed endpoint range. Unit tests exercise both bounds and reverse chronological input.
 - Real-engine runs exercised checkout atomicity, concurrency, request-key retries, stock receipts and thresholds, loyalty adjustments, MongoDB validators and indexes, role CRUD and cross-database review checks. Dataset integrations checked aggregation and legacy validator upgrade. The import and evaluation reproduced all 1,000 Yelp examples and the [published metrics](../docs/FINAL_PROJECT_FACTSHEET.md#data-and-sentiment).
 - Local security tests exercise Origin enforcement, private readiness, secure-cookie configuration, and expiry. Native smoke used development HTTP and checked the HttpOnly cookie. Public HTTPS, Atlas configuration, renewal and live credentials were outside 8C scope. No new capacity, production or benchmark results are claimed.
+
+## HF8B-06 refresh follow-up
+
+The prior HTML exposed the homepage and sign-in before the first `/api/auth/me`
+response. The original Chrome fixture reproduced the visible flash when that
+response was held. All three new role tests also observed the public screen
+while the session request was pending on the original frontend.
+
+The corrected HTML starts with both screens hidden and an accessible session
+status. JavaScript reveals the appropriate view after session validation.
+Anonymous sessions and a failed session-check request still show sign-in.
+The existing API, cookie handling and logout request remain in use.
+
+- `npm.cmd test --prefix tests/ui` passed 104 of 104. This now includes delayed-session tests for all three roles, anonymous and failed checks, and the existing refresh and logout test.
+- `node --test tests/ui/private-health.test.mjs` passed 2 of 2.
+- `npm.cmd run test:api --prefix tests/ui` passed 15 of 15 on the corrected loopback fixture.
+- Chrome 158.0.8127.37 held both the main JavaScript asset and the session response in separate steps. At 390 px for Customer and 1366 px for Staff/Admin, neither the public screen nor the dashboard showed while pending. All three roles restored the correct workspace, opened a second signed-in tab, and returned to sign-in on reload after logout. No uncaught page errors occurred. All traffic used isolated local fixtures.

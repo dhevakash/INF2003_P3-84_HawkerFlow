@@ -48,6 +48,7 @@ const frameInterval = 1000 / 30;
 function canRun() {
   return (
     inView &&
+    !root.hidden &&
     !signedIn &&
     !document.hidden &&
     !suspended &&

@@ -362,9 +362,14 @@
       else button.removeAttribute('aria-current');
     });
   }
+  function showSessionView(signedIn) {
+    document.body.classList.toggle('is-authenticated', signedIn);
+    document.querySelectorAll('[data-signed-out]').forEach(element => { element.hidden = signedIn; });
+    byId('session-check').hidden = true;
+    byId('site-footer').hidden = false;
+    document.dispatchEvent(new CustomEvent('hawkerflow:session', {detail: {signedIn}}));
+  }
   function endSession() {
-    document.body.classList.remove('is-authenticated');
-    document.dispatchEvent(new CustomEvent('hawkerflow:session', {detail: {signedIn: false}}));
     token = null; principal = null; pendingSale = null; pendingDelivery = null; stockRows = []; loyaltyBalances = []; accountRows = []; clearRecipeCache();
     sidebarState(false);
     sessionVersion++; viewVersion++; currentView = 'menu';
@@ -375,6 +380,7 @@
     document.querySelectorAll('form[id]').forEach(form => resetEditor(form));
     if (byId('confirmation').open) byId('confirmation').close('cancel');
     updateVisibility();
+    showSessionView(false);
     byId('access')?.scrollIntoView({block: 'start'});
   }
   function applyPrincipal(user) {
@@ -384,8 +390,6 @@
     }
     const changed = !principal || principal.id !== user.id || principal.role !== user.role;
     principal = user;
-    document.body.classList.add('is-authenticated');
-    document.dispatchEvent(new CustomEvent('hawkerflow:session', {detail: {signedIn: true}}));
     byId('workspace-role').textContent = titleCase(user.role);
     if (changed) {
       recordStates.clear();
@@ -397,7 +401,6 @@
       if (!allowed(VIEWS[currentView][1])) currentView = 'menu';
     }
     byId('workspace').hidden = false; byId('login-card').hidden = true; byId('signup-card').hidden = true;
-    if (changed) byId('workspace').scrollIntoView({block: 'start'});
     byId('welcome').textContent = titleCase(user.role) + ' workspace';
     byId('view-title').textContent = VIEWS[currentView][0];
     byId('role-description').textContent = {
@@ -406,6 +409,8 @@
       customer: 'Your purchases, points, reviews and food preferences.'
     }[user.role];
     updateVisibility();
+    showSessionView(true);
+    if (changed) byId('workspace').scrollIntoView({block: 'start'});
   }
   async function api(path, method = 'GET', body, quiet401 = false) {
     // The anonymous diagnostic remains independent of session initialisation.
@@ -1593,7 +1598,9 @@
   updateVisibility();
   token = 'cookie';
   syncPrincipal(true).then(() => loadView('menu')).catch(error => {
-    if (!(error instanceof Cancelled) && !principal) endSession();
+    if (principal) return;
+    if (error instanceof Cancelled) showSessionView(false);
+    else endSession();
   });
   api('health').then(status => {
     const ready = status.sql === 'connected' && status.mongo === 'connected';

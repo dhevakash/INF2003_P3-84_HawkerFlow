@@ -15,15 +15,15 @@
       type="font/woff2"
       crossorigin=""
     />
-    <link rel="stylesheet" href="/static/style.css?v=20261125-insights" />
-    <script src="/static/app.js?v=20261125-insights" defer=""></script>
+    <link rel="stylesheet" href="/static/style.css?v=20261129-session" />
+    <script src="/static/app.js?v=20261129-session" defer=""></script>
     <script
       type="module"
-      src="/static/experience.js?v=20261125-insights"
+      src="/static/experience.js?v=20261129-session"
     ></script>
   </head>
   <body>
-    <a class="skip-link" href="#access">Skip to sign in</a>
+    <a class="skip-link" href="#access" data-signed-out hidden="">Skip to sign in</a>
     <header class="site-header">
       <button
         type="button"
@@ -55,8 +55,8 @@
         >hawkerflow<span class="brand-period">.</span></a
       >
       <nav class="site-links" aria-label="Main navigation">
-        <a href="#experience" class="landing-link">Overview</a
-        ><a href="#access" class="header-access landing-link">Open workspace</a
+        <a href="#experience" class="landing-link" data-signed-out hidden="">Overview</a
+        ><a href="#access" class="header-access landing-link" data-signed-out hidden="">Open workspace</a
         ><span class="workspace-label">A good day starts here.</span>
       </nav>
     </header>
@@ -69,10 +69,13 @@
       hidden
     ></button>
     <main id="main-content">
+      <p id="session-check" role="status">Checking your session…</p>
       <section
         id="experience"
         class="experience"
         aria-label="The HawkerFlow experience"
+        data-signed-out
+        hidden=""
       >
         <div class="experience-stage" id="experience-stage">
           <div class="story-layout">
@@ -141,7 +144,7 @@
         </div>
       </section>
 
-      <section id="access" class="access-section">
+      <section id="access" class="access-section" data-signed-out hidden="">
         <div class="access-copy">
           <h2>Your workspace.<br /><em>Your kind of day.</em></h2>
           <p>Sign in to continue.</p>
@@ -1130,7 +1133,7 @@
         </form>
       </dialog>
     </main>
-    <footer class="site-footer">
+    <footer id="site-footer" class="site-footer" hidden="">
       <a href="/" class="footer-brand">hawkerflow.</a
       ><span>Good food. Great flow.</span>
       <div>

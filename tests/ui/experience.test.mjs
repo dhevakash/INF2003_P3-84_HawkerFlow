@@ -14,6 +14,7 @@ function experience(t, {reduced = false, short = false, saveData = false, webgl 
   const dom = new JSDOM(html, {url: 'http://localhost/', runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole});
   t.after(() => { dom.window.close(); assert.deepEqual(errors, []); });
   const {window} = dom, root = window.document.getElementById('experience');
+  root.hidden = false; // The session check has already resolved to signed out.
   let scroll = 0, hidden = false, nextId = 0, time = 0, intersection;
   const frames = new Map(), idles = new Map(), renders = [], settings = {};
   window.requestAnimationFrame = callback => { const id = ++nextId; frames.set(id, callback); return id; };
