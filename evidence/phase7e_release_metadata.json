@@ -1,0 +1,19 @@
+{
+  "checked_at_utc": "2026-11-29T07:07:15.755592+00:00",
+  "certbot_version": "certbot 5.10.0",
+  "certificate_metadata": "issuer=C = US, O = Let's Encrypt, CN = YE2\nnotBefore=Nov 29 05:51:31 2026 GMT\nnotAfter=Dec  5 21:51:30 2026 GMT\nX509v3 Subject Alternative Name: critical\n    IP Address:3.27.224.75\nsha256 Fingerprint=01:8A:BC:8D:E8:63:15:9D:B7:98:DB:21:06:AA:A5:45:1D:39:19:03:94:4D:D2:57:78:BE:A1:6C:6F:EC:22:97",
+  "certificate_chain_and_ip_verified": true,
+  "renew_timer": "NextElapseUSecRealtime=Sun 2026-11-29 12:11:13 UTC\nLastTriggerUSec=\nActiveState=active\nUnitFileState=enabled",
+  "renew_service": "Result=success\nExecMainStatus=0",
+  "nginx_configuration_valid": true,
+  "nginx_source_sha256": "67eb271f191b4431d34e8e36219279ad1bf65e638babfbd47f6b108788897fe0",
+  "app_js_sha256": "7dee62f87b05d8a685aeedc4d19005ffbed71e17cbe11c3c314f798e1a92da19",
+  "certificate_private_key_mode": "600",
+  "certificate_private_key_owner_uid": "0",
+  "private_readiness": {
+    "sql": "connected",
+    "mongo": "connected",
+    "sql_dialect": "mysql"
+  },
+  "api_docs_disabled": true
+}

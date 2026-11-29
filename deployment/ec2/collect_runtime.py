@@ -1,5 +1,6 @@
 """Collect whitelisted deployment metadata; never emit Docker environments/log bodies."""
 from datetime import datetime, timezone
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -15,6 +16,9 @@ def command(args):
 
 
 home = Path.home()
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--output',choices=('phase7d_runtime.json','phase7e_runtime.json'),default='phase7d_runtime.json')
+args = parser.parse_args()
 services = {}
 for service in ('app', 'mariadb'):
     name = f'hawkerflow_production-{service}-1'
@@ -92,5 +96,5 @@ result = {'checked_at_utc': datetime.now(timezone.utc).isoformat(), 'services': 
           'encrypted_off_host_backup_checks': encrypted,
           'public_holding_status': command(['curl','--silent','--output','/dev/null','--write-out','%{http_code}','http://127.0.0.1/']),
           'private_readiness_status': command(['curl','--silent','--output','/dev/null','--write-out','%{http_code}','http://127.0.0.1:8080/api/ready'])}
-(home/'hawkerflow/evidence/phase7d_runtime.json').write_text(json.dumps(result,indent=2)+'\n')
+(home/'hawkerflow/evidence'/args.output).write_text(json.dumps(result,indent=2)+'\n')
 print(json.dumps(result,indent=2))

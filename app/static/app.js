@@ -408,7 +408,8 @@
     updateVisibility();
   }
   async function api(path, method = 'GET', body, quiet401 = false) {
-    const requestToken = path === 'auth/login' || path === 'auth/signup' ? null : token;
+    // The anonymous diagnostic remains independent of session initialisation.
+    const requestToken = ['auth/login', 'auth/signup', 'health'].includes(path) ? null : token;
     const version = sessionVersion;
     const response = await fetch('/api/' + path, {
       method,
@@ -1599,5 +1600,10 @@
     byId('health').textContent = ready ? 'All systems ready' : 'Some services are unavailable';
     byId('health').dataset.status = ready ? 'ready' : 'unavailable';
     byId('health').title = 'SQL: ' + status.sql + ' · MongoDB: ' + status.mongo;
-  }).catch(() => { byId('health').textContent = 'Service unavailable'; });
+  }).catch(error => {
+    // Public deployments deliberately keep database diagnostics private.
+    // An unavailable diagnostic URL is not evidence of a database outage.
+    if (error.status === 404) { byId('health').hidden = true; return; }
+    byId('health').textContent = 'Service unavailable';
+  });
 })();

@@ -2,7 +2,9 @@
 
 HawkerFlow uses 14 MariaDB application tables and three MongoDB application
 collections: reviews, profiles and external_examples. The local Compose
-MongoDB service is the current default; Atlas is a verified opt-in alternative.
+MongoDB service is the local development default; the released AWS application
+uses Atlas. The public demonstration is https://3.27.224.75/; deployment, certificate
+renewal and test evidence are in [Phase 7E](../evidence/PHASE7E_COMPLETION.md).
 The active roles are Admin, Staff and Customer. The current permission matrix is
 ROLE_PERMISSIONS.md; historical implementation notes are in evidence/HISTORY.md.
 
@@ -27,10 +29,11 @@ balances. It is explicitly created through the CLI and never runs on app startup
 - SQL and MongoDB do not share a distributed transaction. Review creation verifies
   the SQL purchase first; MongoDB failure does not reverse a completed SQL sale.
 - Pagination uses offsets. New records can shift later pages while someone browses.
-- Expiry batches, supplier purchase orders, stock transfers and production hosting
-  remain outside this implementation.
-- A native-browser visual audit and a teammate's fresh-machine rehearsal require
-  access to those environments; DOM checks are not screenshot proof.
+- Expiry batches, supplier purchase orders and stock transfers remain outside
+  this implementation. Hosting is a single-VPS university demonstration, not a
+  highly available production service.
+- Phase 7E includes actual native Chrome screenshots and session checks. A teammate's
+  fresh-machine setup rehearsal remains distinct and has not been claimed here.
 - The supplied 1,000-row UCI Yelp subset is imported and evaluated separately in
   `external_examples`. Four repeated source rows are preserved; source identities
   remain unique. See data/README.md and evidence/DATASET_INTEGRATION.md.

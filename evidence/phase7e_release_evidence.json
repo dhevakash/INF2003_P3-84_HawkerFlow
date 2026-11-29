@@ -1,0 +1,116 @@
+{
+  "checked_at_utc": "2026-11-29T07:19:43.681483+00:00",
+  "passed": true,
+  "checks": {
+    "phase7e_public_api.json": true,
+    "phase7e_api_checks.json": true,
+    "phase7e_atlas_api_checks.json": true,
+    "phase7e_sql_fixture.json": true,
+    "phase7e_browser_checks.json": true,
+    "data_preservation": true,
+    "restart_persistence": true,
+    "all_rotated_passwords_verified_and_old_tokens_rejected": true,
+    "local_sql_unchanged": true,
+    "local_mongo_unchanged": true,
+    "certificate_chain_ip_and_private_key_permissions": true,
+    "renewal_timer_enabled_and_service_successful": true,
+    "issuance_and_simulated_renewal": true,
+    "source_matches_deployed_patch": true,
+    "containers_healthy_and_no_oom": true,
+    "cross_database_links_valid": true,
+    "private_readiness_both_databases": true,
+    "phase7e_runtime_secrets_20261129.hfenc": true,
+    "phase7e_production_sql_20261129.hfenc": true,
+    "python_syntax": true,
+    "bash_syntax": true,
+    "documentation_links": true,
+    "private_files_git_ignored": true
+  },
+  "scope": "Saved release evidence; offline; no databases, SSH, benchmarks or password output",
+  "task1_pushed_commit": "0bf40aa145bc9bdd49dd23c5faccce9c2e3fd34c",
+  "public_url": "https://3.27.224.75/",
+  "functional_assertion_counts_by_layer": {
+    "phase7e_public_api.json": 72,
+    "phase7e_api_checks.json": 25,
+    "phase7e_atlas_api_checks.json": 59,
+    "phase7e_sql_fixture.json": 25,
+    "phase7e_browser_checks.json": 16
+  },
+  "rotation": {
+    "accounts_rotated": 54,
+    "unique_random_passwords": 54,
+    "password_entropy_bits": 192,
+    "obsolete_tokens_rejected": 54,
+    "only_password_hash_and_session_version_changed": true
+  },
+  "sql_rows": 1630,
+  "mongo_counts": {
+    "reviews": 40,
+    "profiles": 50,
+    "external_examples": 1000
+  },
+  "certificate_issuer_and_dates": "issuer=C = US, O = Let's Encrypt, CN = YE2\nnotBefore=Nov 29 05:51:31 2026 GMT\nnotAfter=Dec  5 21:51:30 2026 GMT\nX509v3 Subject Alternative Name: critical\n    IP Address:3.27.224.75\nsha256 Fingerprint=01:8A:BC:8D:E8:63:15:9D:B7:98:DB:21:06:AA:A5:45:1D:39:19:03:94:4D:D2:57:78:BE:A1:6C:6F:EC:22:97",
+  "renewal_timer": "NextElapseUSecRealtime=Sun 2026-11-29 12:11:13 UTC\nLastTriggerUSec=\nActiveState=active\nUnitFileState=enabled",
+  "point_in_time_docker_stats": [
+    {
+      "BlockIO": "61.4kB / 0B",
+      "CPUPerc": "0.31%",
+      "Container": "hawkerflow_production-app-1",
+      "ID": "54ff81013fc0",
+      "MemPerc": "13.04%",
+      "MemUsage": "66.79MiB / 512MiB",
+      "Name": "hawkerflow_production-app-1",
+      "NetIO": "315kB / 72.7kB",
+      "PIDs": "10"
+    },
+    {
+      "BlockIO": "6.53MB / 24.9MB",
+      "CPUPerc": "0.01%",
+      "Container": "hawkerflow_production-mariadb-1",
+      "ID": "8f8fbcbf46c5",
+      "MemPerc": "12.49%",
+      "MemUsage": "95.96MiB / 768MiB",
+      "Name": "hawkerflow_production-mariadb-1",
+      "NetIO": "513kB / 2.1MB",
+      "PIDs": "14"
+    }
+  ],
+  "app_image_digest": "sha256:a3856a309486a660668ba9d38ea7055155c1866b24cb2e2cfdbf2eafd10aef79",
+  "encrypted_backup_verification": {
+    "phase7e_runtime_secrets_20261129.hfenc": {
+      "encrypted_bytes": 20532,
+      "encrypted_sha256": "9af863ad056c8aef53637af4660b923a485211c8205a5265431ab94b5af76200",
+      "authenticated_roundtrip_passed": true,
+      "tamper_rejection_passed": true,
+      "recovery_key_uploaded": false
+    },
+    "phase7e_production_sql_20261129.hfenc": {
+      "encrypted_bytes": 133172,
+      "encrypted_sha256": "b437e44e6dc44e63eec21ae0520d3d559a0129e0419931824ff9ae12583ff53d",
+      "authenticated_roundtrip_passed": true,
+      "tamper_rejection_passed": true,
+      "recovery_key_uploaded": false
+    }
+  },
+  "source_sha256": {
+    "phase7e_public_api.json": "84764953b1c0bac5b5cf999c0a21481bd7bed5168671e45b5f96fe2a101f455e",
+    "phase7e_api_checks.json": "5fdeeb1f6639b83e3d2dd6642fdd279a1ca0d61b7f8271a3541c1ef181232708",
+    "phase7e_atlas_api_checks.json": "3ce93b5def8421cd4785f2964bf2fbbf99df72907040304c086345fe0b9e82c7",
+    "phase7e_sql_fixture.json": "0d5685a5cf57d7dde2848349aa2946006c01387f9e2cb1c9c2425e89e8588df9",
+    "phase7e_browser_checks.json": "f5ac1d1a1313228d1a88d8c3d6bef85a0abf3a91e716c05a636278585daeaed0",
+    "phase7e_preservation.json": "6a87457f3f43f39068b97cd4569fa8ed7f42cae97ac039daaa291fc64945fc2d",
+    "phase7e_restart_verification.json": "b16e0cde23cf4cc97eb965f22350088e98a5df274dc600e960760bd42516873d",
+    "phase7e_release_metadata.json": "25d38e807208bab7e62a68de058b752b6014c354669a144d4af480c63cafdbb7",
+    "phase7e_account_rotation.json": "a9dc58ac18185b7e858670d04347108bafaaff264e5906161327e2beb4cc8a75",
+    "phase7e_sql_fixture_cleanup.json": "c27424fd3b1608948b54eb3828105fcfbf3ce1790a05381b2f7cfe121f16d2dc",
+    "phase7e_runtime.json": "0cc228cf5925ee6d35967dcb738f3cb5fbf657912d45e86d85e270e450b06795"
+  },
+  "python_files_parsed": 13,
+  "shell_files_parsed": 16,
+  "broken_links": [],
+  "limitations": [
+    "Counts are functional assertions, not independent benchmark requests.",
+    "Source snapshots and private recovery material remain local and excluded from Git.",
+    "Certificate trust was tested at the evidence timestamp; future validity requires actual renewal."
+  ]
+}
