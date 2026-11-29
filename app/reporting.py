@@ -7,7 +7,7 @@ SG = timezone(timedelta(hours=8))
 
 
 def date_bounds(start_date: date | None, end_date: date | None, *, aware=False):
-    if (start_date and start_date.year < 1001) or (end_date and (end_date.year < 1001 or end_date == date.max)):
+    if any(day is not None and not 1001 <= day.year <= 9998 for day in (start_date, end_date)):
         raise HTTPException(422, 'Use calendar years from 1001 through 9998 for date filters.')
     if start_date and end_date and start_date > end_date:
         raise HTTPException(422, 'Start date must be on or before end date.')

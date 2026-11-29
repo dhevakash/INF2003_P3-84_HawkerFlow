@@ -31,6 +31,15 @@ Other historical integration suites in tests/integration remain opt-in and have
 separate environment/database guards. Running the command above does not mean
 those suites were run. Consult the source and current evidence before quoting a pass.
 
+The opt-in role suite uses local MariaDB and MongoDB. Set
+`RUN_BACKEND_ROLE_INTEGRATION=1`, `ROLE_API_TEST_DATABASE_URL` to a local
+SQLAlchemy URL ending in a `_test` database, and `ROLE_API_TEST_MONGO_URI`
+to a local standalone MongoDB server. Use dedicated Docker test servers; the
+SQL user needs permission to create and drop the fixture databases. Each test
+creates and removes its UUID-named SQL and MongoDB databases. No demo seed
+is required. See [Phase 8C regression results](../evidence/PHASE8C_REGRESSION_RESULTS.md)
+for the exact invocation and the separate real-HTTP UI fixture.
+
 ## Sentiment spot-check
 
 ```powershell

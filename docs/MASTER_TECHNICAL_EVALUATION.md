@@ -36,14 +36,13 @@ MongoDB write; there is **no cross-database foreign key or distributed
 transaction**. A later SQL or MongoDB failure cannot be made globally atomic
 by the current implementation. See [design and consistency notes](DATABASE_DESIGN.md).
 
-The **current default** is a local Docker Compose app, MariaDB and local
-MongoDB on persistent volumes. Atlas is a tested, explicit
-[Compose override](ATLAS_APPLICATION_INTEGRATION.md), with MariaDB still local;
-it is **not** the default. A future public/production architecture would need
-managed secrets, hardened authentication and network access, backup/restore
-rehearsal, monitoring, deployment and a reconciled data cutover. No website
-has been publicly deployed in this evidence. The proposed architecture is not
-a completed deployment.
+Local development defaults to a Docker Compose app, MariaDB and MongoDB on
+persistent volumes. The [Atlas integration experiment](ATLAS_APPLICATION_INTEGRATION.md)
+used an explicit local Compose override. The later [Phase 7E release](../evidence/PHASE7E_COMPLETION.md)
+records the separate public deployment with Nginx and MariaDB on Sydney EC2 and
+Atlas reported in Singapore. It records the production security and recovery
+checks available at release time. The [verified factsheet](FINAL_PROJECT_FACTSHEET.md)
+states which observations came from Phase 8A and which remain historical.
 
 ## Real and synthetic data, sentiment and feedback analytics
 
@@ -162,8 +161,8 @@ route at HTTP 200 with `mongo=unavailable`; clients must inspect its fields.
 local/Atlas equality. **Subsequent writes are not automatically synchronised**;
 any future switch requires a new consistency and write-reconciliation plan.
 
-Use the [Compass inspection guide](MONGODB_COMPASS_GUIDE.md) to collect genuine
-database screenshots for the final submission. Before production, address the
-[academic and deployment gaps](ACADEMIC_REQUIREMENTS_AUDIT.md) and obtain
-separate approval for deployment. Keep backup archives, URI secrets, passwords,
-connection strings and personal data out of the report/evidence package.
+Use the [Compass inspection guide](MONGODB_COMPASS_GUIDE.md) to collect redacted
+database screenshots for submission. The Phase 8C release candidate is for owner
+review. See the [final report corrections](FINAL_REPORT_CORRECTIONS.md) and
+[deployment handover](PHASE8C_DEPLOYMENT_HANDOVER.md). Exclude private backup
+archives, credentials, connection settings and personal data from the package.

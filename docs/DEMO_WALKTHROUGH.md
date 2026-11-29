@@ -11,6 +11,8 @@ time limit, and give every team member a clear contribution to explain.
    points and order history. Show that management reports are unavailable to them.
 4. Admin creates a Staff account or explains its protected creation. Demonstrate
    that Staff cannot manage accounts, correct points or edit recipes.
+   On Customers, **Contact email** is the operational address. Change the
+   sign-in email in **Accounts** as Admin.
 5. Staff adds/edits a dish; Admin configures its recipe. Explain the menu/ingredient
    many-to-many relationship and why a sale needs a configured recipe.
 6. Staff selects named branch/customer choices and adds two different dishes to

@@ -11,7 +11,7 @@ For the final database engineering evidence, see the
 [curated evidence index](evidence/EVIDENCE_INDEX.md). Local MongoDB remains
 the default; Atlas is a verified, explicit alternative, not a public deployment.
 
-The team demonstration is publicly available at **https://3.27.224.75/**, using AWS EC2 ARM64, MariaDB and the verified Atlas database. Phase 7E added trusted Let's Encrypt IP HTTPS, automatic renewal and unique production account passwords. Obtain production credentials privately from the project owner; the local demo passwords below do not work there. See the [secure release report](evidence/PHASE7E_COMPLETION.md) and [HTTPS/operations runbook](docs/PHASE7E_SECURE_PUBLIC_RELEASE.md). Local development still defaults to local MongoDB; local and production records do not automatically synchronise.
+Phase 7E published the shared team demonstration at **https://3.27.224.75/** using AWS EC2 ARM64, MariaDB on EC2 and MongoDB Atlas. The release evidence records trusted Let's Encrypt IP HTTPS, a configured renewal timer and production password rotation. Obtain designated access privately from the project owner. Local Compose uses separate databases and volumes. See the [Phase 7E release evidence](evidence/PHASE7E_COMPLETION.md), [operations runbook](docs/PHASE7E_SECURE_PUBLIC_RELEASE.md) and [current release-candidate factsheet](docs/FINAL_PROJECT_FACTSHEET.md).
 The [Phase 7B backup and restoration rehearsal](docs/PHASE7B_BACKUP_RESTORATION.md) records the verified archives, isolated restores and remaining production cutover checks.
 
 ## Run it

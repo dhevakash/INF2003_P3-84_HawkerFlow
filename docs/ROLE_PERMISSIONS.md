@@ -33,7 +33,8 @@ Store role values as `admin`, `staff`, and `customer`. Display them as Admin, St
 | Edit or delete review content, ratings, or tags | Any review | No | Own reviews only |
 | Moderate reviews or edit/delete business replies | Yes | No | No |
 | Read customer preference profiles | Any profile | No | Own profile only |
-| Create, edit, or delete customer preference profiles | Any profile | No | Own profile through supported self-service actions only |
+| Create or update customer preference profiles | Any profile | No | Own profile through `PUT /api/profiles/me` |
+| Delete customer preference profiles | Any profile | No | No |
 | List/search accounts, create Customer/Staff/additional Admin accounts | Yes, through protected administration | No | No |
 | Edit login details, reset passwords, reactivate accounts, delete unused disabled accounts | Yes; linked history is protected | No | No |
 | Change account roles or deactivate login accounts | Yes | No | No |

@@ -2,31 +2,59 @@
 from datetime import datetime, timezone
 import os
 import uuid
+from urllib.parse import urlsplit
 
 from fastapi.testclient import TestClient
 from pymongo import MongoClient
 import pytest
-from sqlalchemy import create_engine, event, func, select
+from sqlalchemy import create_engine, event, func, select, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 
 from app.auth import hash_password
-from app.models import Customer, Order, User
+from app.database import Base
+from app.models import Branch, Customer, Order, User
 
 pytestmark = pytest.mark.integration
 
 
 @pytest.fixture
-def role_api(monkeypatch, password_hash):
+def role_sql():
+    # A transaction on one shared connection cannot isolate real nested sessions.
+    url = make_url(os.environ['ROLE_API_TEST_DATABASE_URL'])
+    assert url.get_backend_name() in {'mysql', 'mariadb'}
+    assert url.host in {'localhost', '127.0.0.1', 'mariadb'}
+    assert url.database and url.database.endswith('_test')
+    name = 'hawkerflow_roles_api_' + uuid.uuid4().hex + '_test'
+    server = create_engine(url.set(database='mysql'), isolation_level='AUTOCOMMIT')
+    engine = create_engine(url.set(database=name))
+    created = False
+    try:
+        with server.connect() as connection:
+            connection.execute(text(f'CREATE DATABASE `{name}`'))
+        created = True
+        Base.metadata.create_all(engine)
+        yield engine
+    finally:
+        engine.dispose()
+        if created:
+            with server.connect() as connection:
+                connection.execute(text(f'DROP DATABASE `{name}`'))
+        server.dispose()
+
+
+@pytest.fixture
+def role_api(monkeypatch, password_hash, request):
     if os.getenv('RUN_BACKEND_ROLE_INTEGRATION') != '1':
-        pytest.skip('Enable RUN_BACKEND_ROLE_INTEGRATION with a migrated SQL test copy.')
-    engine = create_engine(os.environ['ROLE_API_TEST_DATABASE_URL'])
-    assert engine.dialect.name in {'mysql', 'mariadb'}
-    assert engine.url.database.endswith('_test') and engine.url.database != 'hawkerflow'
-    connection = engine.connect()
-    transaction = connection.begin()
-    factory = sessionmaker(bind=connection, expire_on_commit=False, join_transaction_mode='create_savepoint')
-    client = MongoClient(os.environ['ROLE_API_TEST_MONGO_URI'], serverSelectionTimeoutMS=5000, tz_aware=True)
+        pytest.skip('Enable RUN_BACKEND_ROLE_INTEGRATION with dedicated local test servers.')
+    engine = request.getfixturevalue('role_sql')
+    factory = sessionmaker(bind=engine, expire_on_commit=False)
+    mongo_uri = os.environ['ROLE_API_TEST_MONGO_URI']
+    mongo_url = urlsplit(mongo_uri)
+    assert mongo_url.scheme == 'mongodb' and mongo_url.hostname in {'localhost', '127.0.0.1', 'mongo'}
+    assert ',' not in mongo_url.netloc
+    client = MongoClient(mongo_uri, directConnection=True, serverSelectionTimeoutMS=5000, tz_aware=True)
     mongo_name = 'hawkerflow_roles_api_' + uuid.uuid4().hex + '_test'
     db = client[mongo_name]
     from app.database import get_session
@@ -46,15 +74,24 @@ def role_api(monkeypatch, password_hash):
     try:
         nosql.initialize_mongo()
         with factory.begin() as session:
-            orders = list(session.scalars(select(Order).order_by(Order.id)))
-            first = orders[0]
-            second = next(order for order in orders if order.customer_id != first.customer_id)
-            third = next(order for order in orders if order.id not in {first.id, second.id})
-            buyer = session.scalar(select(User).where(User.customer_id == first.customer_id, User.role == 'customer'))
-            other = session.scalar(select(User).where(User.customer_id == second.customer_id, User.role == 'customer'))
-            staff = session.scalar(select(User).where(User.role == 'staff').order_by(User.id))
+            branch = Branch(name='Role test branch', address='Fictional')
+            customer = Customer(name='Buyer', email='buyer@example.test')
+            second_customer = Customer(name='Other buyer', email='other@example.test')
+            session.add_all([branch, customer, second_customer])
+            session.flush()
+            buyer = User(email=customer.email, role='customer', customer_id=customer.id, password_hash=password_hash)
+            other = User(email=second_customer.email, role='customer', customer_id=second_customer.id,
+                         password_hash=password_hash)
+            staff = User(email='staff@example.test', role='staff', password_hash=password_hash)
             admin = User(email=uuid.uuid4().hex + '@admin.test', role='admin', password_hash=password_hash)
-            session.add(admin)
+            session.add_all([buyer, other, staff, admin])
+            session.flush()
+            first, second, third = [
+                Order(request_key=f'role-order-{number}', request_hash='a' * 64, branch_id=branch.id,
+                      customer_id=owner.id, cashier_user_id=staff.id, subtotal=5, discount=0, total=5)
+                for number, owner in enumerate((customer, second_customer, customer), start=1)
+            ]
+            session.add_all([first, second, third])
             session.flush()
             info = {'buyer': buyer, 'other': other, 'staff': staff, 'admin': admin,
                     'first': first, 'second': second, 'third': third, 'factory': factory, 'db': db}
@@ -69,17 +106,14 @@ def role_api(monkeypatch, password_hash):
             info['headers'] = {}
             for name in ('buyer', 'other', 'staff', 'admin'):
                 login = api.post('/api/auth/login', json={'email': info[name].email,
-                    'password': 'TestPass123!' if name == 'admin' else 'DemoPass123!'})
+                    'password': 'TestPass123!'})
                 assert login.status_code == 200, login.text
                 info['headers'][name] = {'Authorization': 'Bearer ' + login.json()['access_token']}
+                api.cookies.clear()
             yield info
     finally:
         app.dependency_overrides.clear()
         app.dependency_overrides.update(original_overrides)
-        if transaction.is_active:
-            transaction.rollback()
-        connection.close()
-        engine.dispose()
         # Only the fresh, uniquely named fixture database can be removed here.
         assert mongo_name.startswith('hawkerflow_roles_api_') and mongo_name.endswith('_test')
         client.drop_database(mongo_name)
@@ -370,7 +404,7 @@ def test_real_account_listing_excludes_passwords_and_requires_admin(role_api):
     x = role_api
     result = x['api'].get('/api/accounts', headers=x['headers']['admin'])
     assert result.status_code == 200
-    assert all(set(row) == {'id', 'email', 'role', 'customer_id', 'active'} for row in result.json())
+    assert all(set(row) == {'id', 'email', 'role', 'customer_id', 'active', 'name'} for row in result.json())
     assert 'password' not in result.text
     assert x['api'].get('/api/accounts').status_code == 401
     for name in ('staff', 'buyer'):
@@ -387,10 +421,10 @@ def test_real_deactivation_revokes_sessions_and_preserves_historical_actor(role_
     assert api.put(f'/api/accounts/{account_id}/status', headers=x['headers']['buyer'], json={'active': False}).status_code == 403
     assert api.put(f'/api/accounts/{account_id}/status', headers=admin, json={'active': False}).status_code == 200
     assert api.get('/api/stock', headers=x['headers']['staff']).status_code == 401
-    assert api.post('/api/auth/login', json={'email': x['staff'].email, 'password': 'DemoPass123!'}).status_code == 401
+    assert api.post('/api/auth/login', json={'email': x['staff'].email, 'password': 'TestPass123!'}).status_code == 401
     assert api.put(f'/api/accounts/{account_id}/status', headers=admin, json={'active': True}).status_code == 200
     assert api.get('/api/stock', headers=x['headers']['staff']).status_code == 401
-    assert api.post('/api/auth/login', json={'email': x['staff'].email, 'password': 'DemoPass123!'}).status_code == 200
+    assert api.post('/api/auth/login', json={'email': x['staff'].email, 'password': 'TestPass123!'}).status_code == 200
     with x['factory']() as session:
         user = session.get(User, account_id)
         assert (user.id, user.email, user.password_hash, user.role, user.customer_id) == identity

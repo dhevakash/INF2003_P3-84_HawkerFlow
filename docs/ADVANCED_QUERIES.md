@@ -1,5 +1,9 @@
 # Advanced SQL and MongoDB operations
 
+Phase 8C aligns the shared SQL and MongoDB report date guard with its documented
+year range of 1001–9998. Date filters use half-open UTC query bounds converted
+from Singapore calendar dates. Review-rating trend buckets use UTC months.
+
 This catalogue describes implemented queries, not proposed features. Exact SQL is
 generated in [queries.sql](../database/sql/queries.sql); JSON pipelines are generated
 in [aggregation-pipelines.json](../database/nosql/aggregation-pipelines.json). The

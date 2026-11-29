@@ -1,5 +1,8 @@
 # Phase 7D AWS deployment and recovery runbook
 
+Historical checkpoint. For the later public release see [Phase 7E](PHASE7E_SECURE_PUBLIC_RELEASE.md).
+For an approved update to the existing deployment see the [Phase 8C handover](PHASE8C_DEPLOYMENT_HANDOVER.md).
+
 Executed 2026-11-29 on the approved existing EC2 t4g.small ARM64 Ubuntu 24.04 host. This records the actual sequence and paths; it is **not an instruction to rerun destructive restoration or initial preparation on the already deployed host**. Current state: app and MariaDB healthy privately, Atlas connected, public Nginx holding response 503. See [completion/evidence](../evidence/PHASE7D_COMPLETION.md). Production launch remains Phase 7E.
 
 ## Local prerequisites and read-only checks
