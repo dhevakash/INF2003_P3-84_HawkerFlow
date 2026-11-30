@@ -29,6 +29,16 @@ respectively. They were not guessed. Identity evidence:
 [Ryan commit](https://github.com/ri3n/data-vis-lab2/commit/f912dc253c31dfa02ee0ad70cfa215fe039dea28).
 These verify commit email association, not independent proof of project participation.
 
+GitHub's rendered commit pages now independently resolve all four rewritten
+commits to **footballerpilot34, felixxtng and ri3n**, preserving the original
+primary author. [Observed identity evidence](../evidence/git_history/github_identities.json)
+records each checked commit URL and the three GitHub login identities.
+
+The review branch is published for owner inspection. Its automated
+[Actions runs](https://github.com/dhevakash/INF2003_P3-84_HawkerFlow/actions?query=branch%3Areview%2Fcoauthor-attribution-2026-12-01)
+are separate from original historical test runs. Consult the latest run for the
+exact proposed review tip; no historical CI result is transferred to a new SHA.
+
 ## Complete original-to-rewritten commit mapping
 
 All 32 original main commits are included, including unchanged commits:
@@ -179,5 +189,6 @@ git push --force-with-lease=refs/heads/main:e19b025560ea2b015f848ae28768606cf22d
   metadata alone cannot independently establish offline collaboration.
 - Old commit SHAs in immutable historical records intentionally remain old SHAs. Use
   the mapping for their metadata-equivalent identities; do not relabel original CI runs.
-- Actions and GitHub identity recognition for the new branch require remote publication;
-  their observed status is recorded separately after that step.
+- GitHub identity recognition passed on all four remote rewritten commits. Actions
+  status must be verified against the exact final review tip; main replacement
+  still requires owner approval and a fresh remote/backup-tag check.
