@@ -35,3 +35,12 @@ AWS SSH keys, Atlas runtime URI/password, local/production environment secrets, 
 AWS EC2 is the selected ARM64 target. Phase 7D only verified SSH, the host and Atlas DNS/TCP/TLS; the TLS handshake failed pending an Atlas network-access check. No app, secrets or operational data were transferred to the VPS. Production application/HTTPS deployment is incomplete and **explicitly paused by the user**. An Atlas allowlist change alone does not authorise resuming it.
 
 Before the release, fetching `origin` showed no incoming commits relative to `23f34c3`. Fetch again before commit/push; use an ordinary fast-forward push, stop on a merge conflict, and do not force-push or rewrite teammate history. Teammates should save their local changes and use `git pull --ff-only origin main`. Existing databases need backup/schema review and guarded enhancement commands from the README; fresh clones use the separate empty-installation path. Git does not synchronise database volumes or loyalty balances.
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](../docs/GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `23f34c3` | `065d716a059f2e6a242b7e29ad5d02309aef3f02` |

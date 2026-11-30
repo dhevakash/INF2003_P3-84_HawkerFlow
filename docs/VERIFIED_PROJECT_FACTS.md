@@ -21,3 +21,12 @@ Use this wording against commit `5c082139ae970c75bc32c75ef137454b1819f8ed`. Deta
 | Submission | 15 visible presentation slides, six hidden supporting slides. The 9:24 script target still needs an actual normal-speed MP4 length check and names for all five participants. Update obsolete pre-release material. Final report PDF, MP4 and ZIP were not available for Phase 8A sign-off. |
 
 Suggested assessment phrasing: “For the matched review-tag query, both engines returned the same answers. The indexed median was higher at 10k and lower at 100k in our saved run, while MongoDB's 100k p95 rose. We measured latency for this query in this environment; we did not measure production throughput.” Keep the separate per-action checkout timings in the performance section and the 7E point-in-time resource values in the deployment section.
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `5c082139ae970c75bc32c75ef137454b1819f8ed` | `c229f6a3086491c21ce7c5952d303bd4538c2ed5` |

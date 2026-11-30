@@ -49,3 +49,12 @@ An earlier isolated restore and a later post-rotation encrypted archive roundtri
 ## Final verification and submission
 
 Local results: 452 backend passes with six skipped and 56 deselected in the default invocation, 53 real-engine integration passes, 10 analytics-module passes, 98 standard DOM passes, three session/health DOM passes, 15 real-HTTP UI passes and three roles verified in desktop/mobile-width Chromium. See the [detailed regression counts](../evidence/PHASE8C_REGRESSION_RESULTS.md) for overlap and limits. Final PDF, MP4 and submission archive still need assessment verification. [Report corrections](FINAL_REPORT_CORRECTIONS.md)
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `5c082139ae970c75bc32c75ef137454b1819f8ed` | `c229f6a3086491c21ce7c5952d303bd4538c2ed5` |

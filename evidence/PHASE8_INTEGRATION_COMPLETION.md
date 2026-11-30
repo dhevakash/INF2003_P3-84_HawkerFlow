@@ -170,3 +170,15 @@ unattended renewal remain unverified; direct IP bypasses Cloudflare; ranges requ
 maintenance; EC2 IPv4 can change on stop/start; AWS charges continue and domain
 auto-renew is disabled. Academic submission gaps remain those in Phase 8C.
 Stop after verified GitHub push; owner approval is required before deployment.
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](../docs/GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `476f2dfbaab2cff9d382bcd10cc6fdc856c09a77` | `c311af04dea5fb753d408f5aab346b316bb3edaa` |
+| `5e219e8e89e1437a13401f9d4fe94d8d02e91035` | `977a711571de8263ab392f1b6dadfee27beb5a1a` |
+| `f6e4028` | `d4ec8aa76ac6925b8b811560671c49c9b79848d6` |
+| `f6e4028b04f8909e291204e7eb6a1127a0910d6c` | `d4ec8aa76ac6925b8b811560671c49c9b79848d6` |

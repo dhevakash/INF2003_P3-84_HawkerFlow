@@ -61,3 +61,12 @@ For the real-HTTP UI run, `python -m tests.ui.serve_fixture` was launched with `
 Outstanding: designated-account production browser workflows, actual mobile/desktop layout and console, and native screenshots. A two-hour production session soak was outside the run; expiry was checked with local test fixtures. Automatic approval review blocked the attempted `docker compose -p hfphase8b ... stop mongo` command with “blocked by policy”; no container was stopped by the rejected command. Simulated readiness/degradation tests were used in its place.
 
 No application fix, deployment, commit or push. Phase 8C requires approval.
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](../docs/GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `5c082139ae970c75bc32c75ef137454b1819f8ed` | `c229f6a3086491c21ce7c5952d303bd4538c2ed5` |

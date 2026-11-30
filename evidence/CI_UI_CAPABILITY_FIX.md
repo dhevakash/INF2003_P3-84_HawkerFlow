@@ -30,3 +30,12 @@ verification, not inferred from the local result. No application, dependency or
 workflow configuration changed; no failures were suppressed. Only the fixture
 and this evidence file are committed. No production access, database changes,
 benchmarks or redeployment were performed or required.
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](../docs/GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `52777174f0bbb5bb4181a0e19265fee9187b794c` | `dc085adb090569869b137cd2f9c66ae5009e02f6` |

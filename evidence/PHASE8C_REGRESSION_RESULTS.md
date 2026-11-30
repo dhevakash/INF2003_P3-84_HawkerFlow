@@ -74,3 +74,12 @@ The existing API, cookie handling and logout request remain in use.
 - `node --test tests/ui/private-health.test.mjs` passed 2 of 2.
 - `npm.cmd run test:api --prefix tests/ui` passed 15 of 15 on the corrected loopback fixture.
 - Chrome 158.0.8127.37 held both the main JavaScript asset and the session response in separate steps. At 390 px for Customer and 1366 px for Staff/Admin, neither the public screen nor the dashboard showed while pending. All three roles restored the correct workspace, opened a second signed-in tab, and returned to sign-in on reload after logout. No uncaught page errors occurred. All traffic used isolated local fixtures.
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](../docs/GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `5c082139ae970c75bc32c75ef137454b1819f8ed` | `c229f6a3086491c21ce7c5952d303bd4538c2ed5` |

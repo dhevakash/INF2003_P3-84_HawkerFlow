@@ -31,3 +31,12 @@ Chrome verified the result for all three roles. See the
 - Review and release remain with the infrastructure owner. Local `main` was fast-forwarded to the Phase 8C commits at the team's request. Pushing to GitHub requires owner authorisation. Deployment and DNS remain separate.
 
 [Final regression evidence](PHASE8C_REGRESSION_RESULTS.md) · [Owner deployment and rollback procedure](../docs/PHASE8C_DEPLOYMENT_HANDOVER.md)
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](../docs/GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `ab086e03100ab59652c7d586d9d332beddb3b2d5` | `00353cf2db45bc594e800b8805aa8ae5d83b47fc` |

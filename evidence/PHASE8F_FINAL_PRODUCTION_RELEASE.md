@@ -159,3 +159,14 @@ AWS costs continue and domain auto-renew is disabled. Final preservation verific
 completed at **14:14:07 UTC**. Only sanitised evidence/status documentation is
 published; the deployed runtime commit stays pinned to the approved revision.
 Team testing may resume after this release handover.
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](../docs/GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `3f914e2` | `5c07ff05cb64971ee54f2f19d95e1882c1448153` |
+| `3f914e21e79dab8333672c883da3f5ac4afd08fd` | `5c07ff05cb64971ee54f2f19d95e1882c1448153` |
+| `bbb9eb9b6c9c2cbee57d45b24cf959dd1c62a11c` | `929373a5bf8d1ae783f8c10bab58a94f358763dc` |

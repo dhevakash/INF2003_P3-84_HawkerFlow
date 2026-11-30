@@ -44,3 +44,12 @@ The JSON artifacts remain locally retained under the existing ignore policy. No 
 Actual VPS host/key/SSH details and resources, DNS/domain control, OCI/host firewall verification, Atlas allowlisting from the server, native build/import checks, a fresh restored backup comparison, retained Admin access and demonstration credential rotation, HTTPS certificate issuance/renewal, final-domain browser/role/ownership checks, and encrypted off-host backups remain outstanding. There is no demonstrated architecture incompatibility in the inspected artifacts; artifact availability does not prove runtime success. Tags remain mutable and must be recorded again at deployment.
 
 Use the command sequence in the linked runbook only after the actual server details and deployment authorization are supplied. Local MongoDB remains the local default; no Atlas cutover occurred.
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](../docs/GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `23f34c3` | `065d716a059f2e6a242b7e29ad5d02309aef3f02` |

@@ -79,3 +79,12 @@ authentication rendering flicker remains with the Phase 8B–8C teammate.
 Ready for branch review. Push the separate branch without force and do not merge into
 main. Commit hash and verified branch link are supplied in the GitHub handover. Stop
 after that handover; no deployment follows this documentation synchronisation.
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](../docs/GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `fec6633` | `592db3d1f8ea8e7d85cfc599a50c1f60375102ac` |

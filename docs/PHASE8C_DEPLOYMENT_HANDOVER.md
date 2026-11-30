@@ -96,3 +96,14 @@ If readiness or a core smoke check fails, pause demo traffic. From the preserved
 - Verify **Contact email** in Customers, and Admin-only Accounts. Use read-only report filters to check 422 for year 9999 and normal results for a supported date range.
 - Check order history, stock forecast, feedback insights and Yelp results against a known existing fixture. Record any legitimate count changes since the old release baseline.
 - Keep rollback assets until the owner signs off. DNS work remains separate.
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `3f914e2` | `5c07ff05cb64971ee54f2f19d95e1882c1448153` |
+| `476f2dfbaab2cff9d382bcd10cc6fdc856c09a77` | `c311af04dea5fb753d408f5aab346b316bb3edaa` |
+| `ab086e03100ab59652c7d586d9d332beddb3b2d5` | `00353cf2db45bc594e800b8805aa8ae5d83b47fc` |

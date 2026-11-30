@@ -105,3 +105,12 @@ Application change: `app/static/app.js` only, plus `tests/ui/private-health.test
 README, team setup, current status, production readiness and evidence index now distinguish the actual public release from historical preparation phases. The [operations runbook](../docs/PHASE7E_SECURE_PUBLIC_RELEASE.md) records executed commands, safe local credential retrieval, renewal checks, backup/recovery boundaries and safe stopping/removal procedures. Sanitized `phase7e_release_evidence.json` consolidates checks with source hashes; private snapshots/backups/logs are excluded from the presentation package.
 
 Teammates obtain the current code using `git switch main`, `git pull --ff-only origin main`, then follow README for independent local setup. To use the central demonstration, open **https://3.27.224.75/** and use privately assigned credentials. Do not put passwords on slides or connect personal databases to production as a shortcut. Read the runbook before pausing/removing the deployment: container stop preserves volumes but does not stop EC2 billing; termination can irreversibly remove EBS data. No stop, termination, volume deletion or Atlas deletion was executed in Phase 7E.
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](../docs/GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `0bf40aa145bc9bdd49dd23c5faccce9c2e3fd34c` | `2c3c1540a69a395af9a5930ad1c3700edf20dca3` |

@@ -274,3 +274,13 @@ The audit contacts public registries only and reads existing local artifacts. It
 - [PyPI JSON API](https://docs.pypi.org/api/json/); exact package release URLs appear in the evidence JSON.
 - [MariaDB: logical versus physical backup portability](https://mariadb.com/docs/server/server-usage/backup-and-restore/backup-and-restore-overview)
 - [Certbot Nginx/snap instructions](https://certbot.eff.org/instructions?os=snap&ws=nginx), [Ubuntu TLS certificate guidance](https://ubuntu.com/server/docs/how-to/security/obtain-tls-certificates/)
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `23f34c3` | `065d716a059f2e6a242b7e29ad5d02309aef3f02` |
+| `23f34c343a2b1ca37bd756ac7831109165fa15c7` | `065d716a059f2e6a242b7e29ad5d02309aef3f02` |

@@ -101,3 +101,12 @@ Reviewed all eight SVG/PNG pairs against their axis labels, series definitions, 
 Reviewed the README, team setup, design and query catalogues, schema exports, current status, master evaluation, academic audit, evidence index and phase records covering import, schema synchronisation, benchmarks, Atlas and public release. The eight diagram pairs reviewed were full ERD, sales/loyalty, stock, reviews, profiles, external examples, system architecture and cross-store references. The individual model diagrams are fit for their named scope. The architecture figure describes software flow and must be captioned as logical; its direct browser-to-FastAPI line does not represent the production Nginx/HTTPS deployment. Use focused diagrams at normal report scale and the full diagram as an enlarged appendix.
 
 The supplied PPTX and DOCX script contain the core assessed sequence and analysis, but their closing architecture/roadmap predates Phase 7E. The old start guide and progress report are historical. A final report, final MP4 and final submission ZIP were not located in the supplied project/deliverables; their contents, timing and completeness cannot be signed off. No fixes or report rewrites were made in Phase 8A.
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](../docs/GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `5c082139ae970c75bc32c75ef137454b1819f8ed` | `c229f6a3086491c21ce7c5952d303bd4538c2ed5` |

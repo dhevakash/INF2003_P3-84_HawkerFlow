@@ -56,3 +56,13 @@ The comparison passed: complete-record fingerprints match for **all 14 MariaDB t
 Manual Chrome/Edge testing on the rebuilt app and HTTPS VPS is still required; the procedure is in `docs/PHASE7B1_PREDEPLOYMENT.md`. The local app container was recreated from the new image and its readiness check passed; MariaDB and MongoDB were not recreated. A logout request made while the service is unavailable cannot guarantee server-side revocation; the UI reports this condition. The cookie expires after two hours and requires sign-in again. The teammate's dataset has not been exported or compared at ledger level. Production must still choose and verify the authoritative data source, rotate inherited demonstration credentials, obtain TLS and perform cutover checks.
 
 **Ready for approval of the authentication fix and reconciliation proposal.** Operational customer-name changes require separate approval. Production deployment has not begun.
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](../docs/GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `102b408` | `f907c5180704b739c132f1e1b3acbcbdb08f91eb` |
+| `9fc620f` | `ded13977aeec8bb519c103d7be664f85c0b7b046` |

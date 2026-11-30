@@ -35,3 +35,13 @@ Do not run it separately against independent team volumes expecting their points
 ## Shared production database
 
 GitHub synchronises code and tracked files; Docker named volumes hold MariaDB/MongoDB records outside Git. Two laptops therefore have independent database histories even at the same commit. The planned VPS gives all users one centrally hosted FastAPI application with one MariaDB persistent volume and the verified MongoDB Atlas database. Browsers connect to that application, not to each laptop's databases. This is a single-authority deployment, with no automatic bidirectional local/Atlas synchronisation. A final quiesced backup, selected authoritative data source and Atlas difference audit are still required before cutover.
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `9fc620f` | `ded13977aeec8bb519c103d7be664f85c0b7b046` |
+| `f017b2b` | `aa68aa7eedd5f7979381d396b06fc29fb700ee57` |

@@ -48,3 +48,12 @@ Use the [final evidence index](../evidence/EVIDENCE_INDEX.md) and
 [master technical evaluation](MASTER_TECHNICAL_EVALUATION.md) for current
 phase-specific results. `evidence/CURRENT_VERIFICATION.md` is an older
 historical verification snapshot. Do not quote its pass counts as a new run.
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `3f914e2` | `5c07ff05cb64971ee54f2f19d95e1882c1448153` |

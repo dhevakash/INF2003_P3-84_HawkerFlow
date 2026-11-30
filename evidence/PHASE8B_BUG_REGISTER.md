@@ -12,3 +12,12 @@ Baseline `5c082139ae970c75bc32c75ef137454b1819f8ed`. All reproductions below use
 | **HF8B-06 Medium · Confirmed refresh flash** | Customer, Staff and Admin. Reported on the shared site and reproduced on the previous isolated Chrome fixture. | Sign in, hold the next `GET /api/auth/me`, and refresh. The public homepage and sign-in are visible until validation completes. The session then restores successfully. | Keep public content hidden until the session check settles. Existing sessions should open their workspace directly. | [Initial markup](../app/static/index.html), [session bootstrap](../app/static/app.js). Visible presentation defect. No loss of session or disclosure of private data observed. | Render a neutral pending state from the initial HTML. Reveal the authorised workspace or the signed-out page once the check completes. |
 
 Scope boundaries: Customer cart/checkout, Staff stock corrections and recipe writes, branch CRUD and standalone ingredient CRUD are outside the supported permissions/routes as applicable. Their absence is not a defect. The public 404 for diagnostics is deliberate. Phase 8A's local Yelp validator drift was environment-specific; the fresh Phase 8B stack ran the current initializer and imported/evaluated all 1,000 examples.
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](../docs/GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `5c082139ae970c75bc32c75ef137454b1819f8ed` | `c229f6a3086491c21ce7c5952d303bd4538c2ed5` |

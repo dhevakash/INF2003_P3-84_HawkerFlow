@@ -267,3 +267,13 @@ This README-only update does not rerun deployment, seed data or heavy benchmarks
 ## Contributors
 
 Akash, Saketh, Rui Feng, Ryan and Felix.
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](docs/GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `228eb943` | `f1e0f12b883cd7777c4df3dffcbb7851aff7682d` |
+| `3f914e21e79dab8333672c883da3f5ac4afd08fd` | `5c07ff05cb64971ee54f2f19d95e1882c1448153` |

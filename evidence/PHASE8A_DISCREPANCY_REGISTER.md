@@ -19,3 +19,12 @@ Baseline `5c082139ae970c75bc32c75ef137454b1819f8ed`. **Critical: none establishe
 | **A8-13 Medium — behaviour to confirm in Phase 8B** | [Staff customer contact edit](../app/routes.py#L335) writes `customers.email` only; [Admin account edit](../app/services/account_management.py#L36) aligns login and contact email. | These are distinct paths by design in the code. It is possible for the displayed contact and sign-in email to differ. Whether the UI/demo wording sufficiently explains that distinction has not been tested. No role login in this phase. | In 8B verify both screens and sign-in expectations using isolated fixtures. Clarify labels if user expectations differ from the implemented split. | Application UX, manual, presentation |
 
 Review-first shortlist: correct **A8-01 to A8-03** for assessment; inspect **A8-05/A8-13** in the approved local workflow; preserve the distinction between numerical evidence (passed) and public-release historical/private evidence (bounded).
+
+
+## Commit history reconciliation
+
+Commit identifiers above retain their original historical meaning. A co-author-only history rewrite has equivalent identifiers below; **the rewritten commits were not newly deployed or tested by those historical checks**. Source trees and benchmark measurements are unchanged. See the [complete mapping and verification](../docs/GIT_HISTORY_RECONCILIATION.md).
+
+| Original identifier | Rewritten equivalent |
+|---|---|
+| `5c082139ae970c75bc32c75ef137454b1819f8ed` | `c229f6a3086491c21ce7c5952d303bd4538c2ed5` |
